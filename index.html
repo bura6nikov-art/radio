@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#2b1d16">
+  <title>Светлый эфир</title>
+  <style>
+    :root {
+      --bg: #f7f1ea;
+      --card: #fffaf4;
+      --ink: #2b1d16;
+      --muted: #7d695a;
+      --line: #e7d9c9;
+      --accent: #b85b2c;
+      --accent2: #e3a03d;
+      --shadow: 0 10px 28px rgba(55, 32, 18, .09);
+      --reader-size: 19px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      padding-bottom: 150px;
+    }
+
+    body.no-mini { padding-bottom: 92px; }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    .hero {
+      position: relative;
+      background: radial-gradient(120% 95% at 88% 0%, #7a3c20 0%, #3b251a 58%, #2b1d16 100%);
+      color: #fff7ee;
+      padding: 24px 20px 22px;
+      border-radius: 0 0 28px 28px;
+      overflow: hidden;
+    }
+
+    .hero-ico {
+      position: absolute;
+      right: 22px;
+      top: 20px;
+      font-size: 54px;
+      user-select: none;
+    }
+
+    .kicker {
+      font-size: 11px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #f2c68e;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 6px 0 4px;
+      font-size: 28px;
+      line-height: 1.12;
+      max-width: 76%;
+    }
+
+    .tag {
+      color: #ead8c7;
+      margin: 0 0 14px;
+      max-width: 78%;
+      font-size: 14.5px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff1a;
+      border: 1px solid #ffffff26;
+      padding: 7px 13px;
+      border-radius: 99px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #7bd88f;
+      box-shadow: 0 0 0 4px #7bd88f33;
+    }
+
+    .status.idle .dot { background: #e3a03d; box-shadow: 0 0 0 4px #e3a03d33; }
+    .status.err .dot { background: #ff8a7a; box-shadow: 0 0 0 4px #ff8a7a33; }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 16px 6px;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .pill-btn {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+      padding: 6px 16px 14px;
+    }
+
+    .station {
+      display: flex;
+      gap: 13px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .station.active {
+      border-color: var(--accent);
+      background: #fff6ec;
+    }
+
+    .pic {
+      flex: none;
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+    }
+
+    .info { flex: 1; min-width: 0; }
+    .name { font-weight: 850; font-size: 17px; }
+    .desc { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
+
+    .play-btn {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .play-btn.playing { background: var(--ink); }
+
+    /* Карточки постов в ленте */
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform .12s ease, border-color .15s ease;
+    }
+
+    .post-card:active {
+      transform: scale(.99);
+      border-color: var(--accent);
+    }
+
+    .post-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 750;
+      color: var(--accent);
+      margin-bottom: 7px;
+    }
+
+    .post-title {
+      margin: 0 0 7px;
+      font-size: 19px;
+      line-height: 1.28;
+      font-weight: 850;
+    }
+
+    .post-preview {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .post-open {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .mini {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--ink);
+      color: #fff7ee;
+      border-radius: 18px;
+      padding: 10px 13px;
+      box-shadow: 0 12px 28px #2b1d1655;
+      transform: translateY(200%);
+      transition: transform .28s ease;
+    }
+
+    .mini.show { transform: none; }
+
+    .mini-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .mini-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #ffffff1a;
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      flex: none;
+    }
+
+    .mini-text { min-width: 0; }
+    .mini-text b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-text small { display: block; color: #decab8; font-size: 12px; }
+
+    .mini-go {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--accent2);
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 850;
+      display: grid;
+      place-items: center;
+    }
+
+    .tabbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 9;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 7px 6px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 750;
+      color: var(--muted);
+    }
+
+    .tab-btn span { font-size: 20px; line-height: 1; }
+    .tab-btn.on { background: #f5eadc; color: var(--ink); }
+
+    .shade {
+      position: fixed;
+      inset: 0;
+      background: #1a0f0a80;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s;
+    }
+
+    .shade.show { opacity: 1; pointer-events: auto; }
+
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 11;
+      background: var(--bg);
+      border-radius: 26px 26px 0 0;
+      padding: 10px 18px calc(24px + env(safe-area-inset-bottom));
+      transform: translateY(105%);
+      transition: transform .28s ease;
+    }
+
+    .sheet.show { transform: none; }
+    .grab { width: 42px; height: 5px; border-radius: 9px; background: #d8c7b6; margin: 4px auto 14px; }
+    .sheet h2 { margin: 0 0 12px; font-size: 21px; line-height: 1.28; }
+
+    /* Полноэкранная читалка поста внутри приложения */
+    .reader-sheet {
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .reader-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--accent);
+    }
+
+    .font-ctl {
+      display: flex;
+      gap: 6px;
+    }
+
+    .reader-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 12px;
+      font-size: var(--reader-size);
+      line-height: 1.72;
+    }
+
+    .reader-scroll p {
+      margin: 0 0 14px;
+    }
+
+    .reader-scroll p:last-child {
+      margin-bottom: 0;
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .vol-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    .field {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 13px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .primary { background: var(--accent); color: #fff; }
+    .alt { background: var(--card); border: 1px solid var(--line); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 140px;
+      transform: translate(-50%, 14px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 14px;
+      opacity: 0;
+      transition: .22s;
+      z-index: 20;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body class="no-mini">
+
+  <header class="hero">
+    <div class="hero-ico" id="heroIcon" aria-hidden="true">🕊️</div>
+    <div class="kicker" id="heroKicker">Радио · Вера и книги</div>
+    <h1 id="heroTitle">Светлый эфир</h1>
+    <p class="tag" id="heroTag">Спокойное радио и посты на каждый день.</p>
+    <div class="status idle" id="status">
+      <span class="dot"></span>
+      <span id="statusText">Нажмите на волну, чтобы включить</span>
+    </div>
+  </header>
+
+  <div class="top-bar" id="topBar"></div>
+  <main class="list" id="content"></main>
+
+  <div class="mini" id="mini">
+    <div class="mini-info" id="openPlayerBtn">
+      <div class="mini-ico" id="miniIcon">🕊️</div>
+      <div class="mini-text">
+        <b id="miniTitle">Радио Вера</b>
+        <small id="miniSub">Громкость и переключение</small>
+      </div>
+    </div>
+    <button class="mini-go" id="miniToggle" aria-label="Пауза или воспроизведение">▶</button>
+  </div>
+
+  <nav class="tabbar">
+    <button class="tab-btn on" data-tab="radio"><span>📻</span>Радио</button>
+    <button class="tab-btn" data-tab="read"><span>📖</span>Почитать</button>
+  </nav>
+
+  <div class="shade" id="shade"></div>
+
+  <section class="sheet" id="playerSheet" aria-modal="true" role="dialog">
+    <div class="grab"></div>
+    <h2 id="npTitle">Радио Вера</h2>
+    <div class="vol-row">
+      <span>🔊</span>
+      <input type="range" id="volRange" min="0" max="1" step="0.02" value="0.85">
+      <span id="volPct" style="font-weight:800;min-width:40px;text-align:right">85%</span>
+    </div>
+    <button class="btn primary" id="npToggle">Пауза / Включить</button>
+    <button class="btn alt" id="closePlayerBtn">Закрыть</button>
+  </section>
+
+  <section class="sheet reader-sheet" id="readerSheet" aria-modal="true" role="dialog">
+    <div class="grab"></div>
+    <div class="reader-head">
+      <span id="readerMeta"></span>
+      <div class="font-ctl">
+        <button class="pill-btn" data-font="-2" aria-label="Уменьшить шрифт">А−</button>
+        <button class="pill-btn" data-font="2" aria-label="Увеличить шрифт">А+</button>
+      </div>
+    </div>
+    <h2 id="readerTitle"></h2>
+    <div class="reader-scroll" id="readerBody"></div>
+    <button class="btn alt" id="closeReaderBtn">Закрыть</button>
+  </section>
+
+  <section class="sheet" id="addSheet" aria-modal="true" role="dialog">
+    <div class="grab"></div>
+    <h2>Добавить волну</h2>
+    <input class="field" id="customName" placeholder="Название станции">
+    <input class="field" id="customUrl" type="url" placeholder="Ссылка https://...">
+    <button class="btn primary" id="saveCustomBtn">Сохранить и включить</button>
+    <button class="btn alt" id="cancelAddBtn">Отмена</button>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    var STATIONS = [
+      { id: 'vera', e: '🕊️', bg: '#f1dfcc', name: 'Радио Вера', desc: 'Беседы о вере, семье и жизни', url: 'https://radiovera.hostingradio.ru:8007/radiovera_128' },
+      { id: 'kniga', e: '📖', bg: '#e6d0c1', name: 'Радио Книга 105.0', desc: 'Чтения, рассказы и классика', url: 'https://bookradio.hostingradio.ru:8069/fm' }
+    ];
+
+    var RSS_FEEDS = [
+      { source: 'Радио ВЕРА', url: 'https://radiovera.ru/feed/' },
+      { source: 'Фома', url: 'https://foma.ru/feed' }
+    ];
+
+    var FALLBACK_POSTS = [
+      {
+        source: 'На каждый день',
+        date: 'Сегодня',
+        title: 'О тихом утре',
+        paragraphs: [
+          'Не обязательно начинать день с тревоги и спешки. Достаточно нескольких спокойных минут, прежде чем откроется телефон.',
+          'Господи, дай сил провести этот день с миром в сердце и терпением к близким. Помоги не обижаться по мелочам и заметить добро рядом.'
+        ]
+      },
+      {
+        source: 'Притча',
+        date: 'Вчера',
+        title: 'Два кувшина',
+        paragraphs: [
+          'Один человек нёс два кувшина — с водой и с маслом. На узкой тропе оба ударились о камень и разбились.',
+          'В испытаниях всегда видно, чем на самом деле наполнено сердце: обидой или теплом.'
+        ]
+      },
+      {
+        source: 'Слово',
+        date: 'Недавно',
+        title: 'Не спешить с выводом',
+        paragraphs: [
+          'Мы редко знаем всю историю человека по одной резкой фразе. Иногда за усталостью стоит обычная боль.',
+          'Пауза перед ответом часто бережёт отношения лучше любых слов.'
+        ]
+      }
+    ];
+
+    var STORE = 'svetly_posts_v2';
+    var CACHE_TTL = 6 * 60 * 60 * 1000;
+
+    var state = {
+      tab: 'radio',
+      customStations: [],
+      volume: 0.85,
+      fontSize: 19,
+      lastStationId: 'vera',
+      postsCache: { updatedAt: 0, items: [] }
+    };
+
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORE) || '{}');
+      if (saved.tab === 'read' || saved.tab === 'radio') state.tab = saved.tab;
+      if (Array.isArray(saved.customStations)) state.customStations = saved.customStations;
+      if (typeof saved.volume === 'number') state.volume = saved.volume;
+      if (typeof saved.fontSize === 'number') state.fontSize = Math.min(25, Math.max(16, saved.fontSize));
+      if (saved.lastStationId) state.lastStationId = saved.lastStationId;
+      if (saved.postsCache && Array.isArray(saved.postsCache.items)) state.postsCache = saved.postsCache;
+    } catch (e) {}
+
+    var audio = new Audio();
+    audio.preload = 'none';
+    audio.volume = state.volume;
+
+    var currentId = state.lastStationId;
+    var playState = 'idle';
+    var syncing = false;
+
+    function el(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORE, JSON.stringify({
+          tab: state.tab,
+          customStations: state.customStations,
+          volume: state.volume,
+          fontSize: state.fontSize,
+          lastStationId: currentId,
+          postsCache: state.postsCache
+        }));
+      } catch (e) {}
+    }
+
+    var toastTimer;
+    function toast(msg) {
+      var t = el('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2000);
+    }
+
+    function stations() { return STATIONS.concat(state.customStations); }
+    function currentStation() {
+      var list = stations();
+      for (var i = 0; i < list.length; i++) if (list[i].id === currentId) return list[i];
+      return list[0];
+    }
+
+    function plainText(html) {
+      var d = document.createElement('div');
+      d.innerHTML = html || '';
+      return (d.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function extractParagraphs(item) {
+      var d = document.createElement('div');
+      d.innerHTML = item.content || item.description || '';
+      var paras = [];
+      d.querySelectorAll('p, blockquote').forEach(function (node) {
+        var txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt.length > 1) paras.push(txt);
+      });
+      if (!paras.length) {
+        var raw = plainText(item.content || item.description || '');
+        if (raw) {
+          raw.split(/(?<=[.!?…])\s+/).forEach(function (chunk) {
+            if (chunk.trim()) paras.push(chunk.trim());
+          });
+        }
+      }
+      return paras;
+    }
+
+    function toPost(item, source) {
+      var paras = extractParagraphs(item);
+      var dateStr = '';
+      if (item.pubDate) {
+        var dt = new Date(item.pubDate.replace(' ', 'T'));
+        if (!isNaN(dt)) dateStr = dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+      }
+      return {
+        source: source,
+        date: dateStr,
+        title: plainText(item.title || ''),
+        paragraphs: paras.length ? paras : [plainText(item.description || '')]
+      };
+    }
+
+    function getPosts() {
+      return (state.postsCache.items && state.postsCache.items.length)
+        ? state.postsCache.items
+        : FALLBACK_POSTS;
+    }
+
+    function syncPosts(force) {
+      if (syncing) return;
+      var fresh = state.postsCache.updatedAt && (Date.now() - state.postsCache.updatedAt < CACHE_TTL);
+      if (!force && fresh && state.postsCache.items.length) return;
+
+      syncing = true;
+      renderTopBar('Загружаем посты...');
+
+      Promise.allSettled(RSS_FEEDS.map(function (f) {
+        return fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f.url))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.items)) return [];
+            return data.items.slice(0, 8).map(function (it) { return toPost(it, f.source); });
+          });
+      })).then(function (res) {
+        var posts = [];
+        var seen = {};
+        res.forEach(function (r) {
+          if (r.status !== 'fulfilled') return;
+          r.value.forEach(function (p) {
+            if (!p.title || seen[p.title]) return;
+            seen[p.title] = true;
+            posts.push(p);
+          });
+        });
+        if (posts.length) {
+          state.postsCache = { updatedAt: Date.now(), items: posts };
+          saveState();
+          if (force) toast('Посты обновлены');
+        } else if (force) {
+          toast('Нет связи — показаны сохранённые');
+        }
+      }).finally(function () {
+        syncing = false;
+        renderTopBar();
+        if (state.tab === 'read') renderContent();
+      });
+    }
+
+    function playStation(id) {
+      var st = stations().find(function (x) { return x.id === id; });
+      if (!st) return;
+      if (currentId === id && playState === 'playing') { pauseRadio(); return; }
+
+      currentId = id;
+      saveState();
+      playState = 'loading';
+      updateAudioUI();
+
+      audio.pause();
+      var sep = st.url.indexOf('?') === -1 ? '?' : '&';
+      audio.src = st.url + sep + '_t=' + Date.now();
+      audio.load();
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { playState = 'error'; updateAudioUI(); });
+    }
+
+    function pauseRadio() {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      playState = 'paused';
+      updateAudioUI();
+    }
+
+    function togglePlay() {
+      if (playState === 'playing' || playState === 'loading') pauseRadio();
+      else playStation(currentId || STATIONS[0].id);
+    }
+
+    audio.addEventListener('playing', function () { playState = 'playing'; updateAudioUI(); });
+    audio.addEventListener('waiting', function () { if (playState !== 'paused') { playState = 'loading'; updateAudioUI(); } });
+    audio.addEventListener('error', function () { if (audio.getAttribute('src')) { playState = 'error'; updateAudioUI(); } });
+
+    function renderTopBar(note) {
+      var bar = el('topBar');
+      if (state.tab === 'radio') {
+        bar.innerHTML = '<span>Волны</span><button class="pill-btn" id="openAddBtn">+ Своя волна</button>';
+      } else {
+        var stamp = note || (state.postsCache.updatedAt
+          ? 'Обновлено: ' + new Date(state.postsCache.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+          : 'Посты');
+        bar.innerHTML =
+          '<span>' + esc(stamp) + '</span>' +
+          '<button class="pill-btn" id="refreshBtn">Обновить</button>';
+      }
+    }
+
+    function renderContent() {
+      if (state.tab === 'radio') {
+        el('heroKicker').textContent = 'Радио · Вера и книги';
+        el('heroTitle').textContent = 'Светлый эфир';
+        el('heroTag').textContent = 'Спокойное радио и посты на каждый день.';
+        el('heroIcon').textContent = '🕊️';
+
+        el('content').innerHTML = stations().map(function (st) {
+          var active = st.id === currentId;
+          var playing = active && (playState === 'playing' || playState === 'loading');
+          return (
+            '<article class="station' + (active ? ' active' : '') + '" data-play="' + st.id + '">' +
+              '<div class="pic" style="background:' + st.bg + '">' + st.e + '</div>' +
+              '<div class="info"><div class="name">' + esc(st.name) + '</div><div class="desc">' + esc(st.desc) + '</div></div>' +
+              '<button class="play-btn' + (playing ? ' playing' : '') + '" aria-label="Слушать">' + (playing ? '⏸' : '▶') + '</button>' +
+            '</article>'
+          );
+        }).join('');
+      } else {
+        el('heroKicker').textContent = 'Лента';
+        el('heroTitle').textContent = 'Почитать';
+        el('heroTag').textContent = 'Нажмите на карточку, чтобы открыть пост целиком.';
+        el('heroIcon').textContent = '📖';
+
+        var posts = getPosts();
+        el('content').innerHTML = posts.map(function (p, idx) {
+          var preview = p.paragraphs.join(' ');
+          return (
+            '<article class="post-card" data-post="' + idx + '">' +
+              '<div class="post-meta"><span>' + esc(p.source) + '</span><span>' + esc(p.date) + '</span></div>' +
+              '<h2 class="post-title">' + esc(p.title) + '</h2>' +
+              '<p class="post-preview">' + esc(preview) + '</p>' +
+              '<div class="post-open">Читать полностью →</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+    }
+
+    function openPost(idx) {
+      var p = getPosts()[idx];
+      if (!p) return;
+      el('readerMeta').textContent = [p.source, p.date].filter(Boolean).join(' · ');
+      el('readerTitle').textContent = p.title;
+      document.documentElement.style.setProperty('--reader-size', state.fontSize + 'px');
+      el('readerBody').innerHTML = p.paragraphs.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+      el('readerBody').scrollTop = 0;
+      openSheet('readerSheet');
+    }
+
+    function updateAudioUI() {
+      var st = currentStation();
+      var status = el('status');
+      status.classList.remove('idle', 'err');
+      if (playState === 'playing') el('statusText').textContent = 'В эфире: ' + st.name;
+      else if (playState === 'loading') el('statusText').textContent = 'Подключение: ' + st.name + '…';
+      else if (playState === 'error') { status.classList.add('err'); el('statusText').textContent = 'Поток недоступен'; }
+      else { status.classList.add('idle'); el('statusText').textContent = st ? 'Пауза · ' + st.name : 'Выберите волну'; }
+
+      if (st) {
+        el('mini').classList.add('show');
+        document.body.classList.remove('no-mini');
+        el('miniIcon').textContent = st.e;
+        el('miniTitle').textContent = st.name;
+        el('miniSub').textContent = playState === 'playing' ? 'В эфире' : 'На паузе';
+        el('miniToggle').textContent = (playState === 'playing' || playState === 'loading') ? '⏸' : '▶';
+        el('npTitle').textContent = st.name;
+      }
+      if (state.tab === 'radio') renderContent();
+    }
+
+    function openSheet(id) { el('shade').classList.add('show'); el(id).classList.add('show'); }
+    function closeSheets() {
+      el('shade').classList.remove('show');
+      el('playerSheet').classList.remove('show');
+      el('readerSheet').classList.remove('show');
+      el('addSheet').classList.remove('show');
+    }
+
+    document.addEventListener('click', function (ev) {
+      var tab = ev.target.closest('[data-tab]');
+      if (tab) {
+        state.tab = tab.getAttribute('data-tab');
+        saveState();
+        document.querySelectorAll('.tabbar .tab-btn').forEach(function (b) {
+          b.classList.toggle('on', b.getAttribute('data-tab') === state.tab);
+        });
+        renderTopBar();
+        renderContent();
+        if (state.tab === 'read') syncPosts(false);
+        return;
+      }
+
+      var stCard = ev.target.closest('[data-play]');
+      if (stCard) { playStation(stCard.getAttribute('data-play')); return; }
+
+      var postCard = ev.target.closest('[data-post]');
+      if (postCard) { openPost(Number(postCard.getAttribute('data-post'))); return; }
+
+      var fontBtn = ev.target.closest('[data-font]');
+      if (fontBtn) {
+        state.fontSize = Math.min(25, Math.max(16, state.fontSize + Number(fontBtn.getAttribute('data-font'))));
+        saveState();
+        document.documentElement.style.setProperty('--reader-size', state.fontSize + 'px');
+        return;
+      }
+
+      if (ev.target.closest('#openAddBtn')) { openSheet('addSheet'); return; }
+      if (ev.target.closest('#refreshBtn')) { syncPosts(true); return; }
+    });
+
+    el('miniToggle').onclick = togglePlay;
+    el('npToggle').onclick = togglePlay;
+    el('openPlayerBtn').onclick = function () { openSheet('playerSheet'); };
+    el('closePlayerBtn').onclick = closeSheets;
+    el('closeReaderBtn').onclick = closeSheets;
+    el('cancelAddBtn').onclick = closeSheets;
+    el('shade').onclick = closeSheets;
+
+    el('volRange').value = state.volume;
+    el('volPct').textContent = Math.round(state.volume * 100) + '%';
+    el('volRange').addEventListener('input', function () {
+      state.volume = parseFloat(this.value);
+      audio.volume = state.volume;
+      el('volPct').textContent = Math.round(state.volume * 100) + '%';
+      saveState();
+    });
+
+    el('saveCustomBtn').onclick = function () {
+      var name = el('customName').value.trim();
+      var url = el('customUrl').value.trim();
+      if (!name || !/^https:\/\//i.test(url)) { toast('Нужны название и ссылка https://'); return; }
+      var st = { id: 'custom_' + Date.now(), e: '📡', bg: '#f4e5cc', name: name, desc: 'Своя волна', url: url };
+      state.customStations.unshift(st);
+      saveState();
+      el('customName').value = '';
+      el('customUrl').value = '';
+      closeSheets();
+      playStation(st.id);
+    };
+
+    renderTopBar();
+    renderContent();
+    updateAudioUI();
+    syncPosts(false);
+  </script>
+</body>
+</html>
