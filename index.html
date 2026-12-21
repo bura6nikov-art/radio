@@ -115,6 +115,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html { overflow-anchor: none; }
+
     body {
       margin: 0;
       background: var(--bg);
@@ -151,7 +153,7 @@
       padding: 24px 20px 22px;
       border-radius: 0 0 28px 28px;
       overflow: hidden;
-      transition: padding .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1);
+      transition: padding .5s cubic-bezier(.65,0,.35,1), box-shadow .5s cubic-bezier(.65,0,.35,1);
     }
 
     .hero.compact {
@@ -188,7 +190,7 @@
       line-height: 1.12;
       letter-spacing: -.02em;
       max-width: 76%;
-      transition: font-size .45s cubic-bezier(.22,1,.36,1);
+      transition: font-size .5s cubic-bezier(.65,0,.35,1);
     }
 
     .tag {
@@ -209,7 +211,7 @@
       border-radius: 99px;
       font-size: calc(13.5px * var(--ui-scale));
       font-weight: 700;
-      transition: padding .45s cubic-bezier(.22,1,.36,1), font-size .45s cubic-bezier(.22,1,.36,1);
+      transition: padding .5s cubic-bezier(.65,0,.35,1), font-size .5s cubic-bezier(.65,0,.35,1);
     }
 
     .dot {
@@ -238,7 +240,7 @@
       background: #ffffff1a;
       border: 1px solid #ffffff26;
       border-radius: 18px;
-      transition: margin .45s cubic-bezier(.22,1,.36,1), padding .45s cubic-bezier(.22,1,.36,1);
+      transition: margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1);
     }
 
     .header-player-top {
@@ -275,14 +277,14 @@
       align-items: center;
       gap: 10px;
       margin-top: 10px;
-      transition: margin .45s cubic-bezier(.22,1,.36,1);
+      transition: margin .5s cubic-bezier(.65,0,.35,1);
     }
 
     .header-volume input[type="range"] {
       flex: 1;
       height: 32px;
       accent-color: var(--accent2);
-      transition: height .45s cubic-bezier(.22,1,.36,1);
+      transition: height .5s cubic-bezier(.65,0,.35,1);
     }
 
     .header-volume input[type="range"]::-webkit-slider-thumb {
@@ -294,7 +296,7 @@
       max-height: 60px;
       opacity: 1;
       overflow: hidden;
-      transition: max-height .45s cubic-bezier(.22,1,.36,1), opacity .45s cubic-bezier(.22,1,.36,1), margin .45s cubic-bezier(.22,1,.36,1);
+      transition: max-height .5s cubic-bezier(.65,0,.35,1), opacity .5s cubic-bezier(.65,0,.35,1), margin .5s cubic-bezier(.65,0,.35,1);
     }
 
     .hero.compact h1 { font-size: calc(22px * var(--ui-scale)); }
@@ -308,7 +310,7 @@
     .hero.compact .header-player {
       margin-top: 8px;
       padding: 8px 10px;
-      transition: margin .45s cubic-bezier(.22,1,.36,1), padding .45s cubic-bezier(.22,1,.36,1);
+      transition: margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1);
     }
     .hero.compact .header-volume { margin-top: 6px; }
     .hero.compact .header-volume input[type="range"] { height: 24px; }
@@ -458,7 +460,7 @@
 
     .toggle-icon {
       display: inline-block;
-      transition: transform .45s cubic-bezier(.22,1,.36,1);
+      transition: transform .5s cubic-bezier(.65,0,.35,1);
     }
 
     .setting-toggle[aria-expanded="true"] .toggle-icon { transform: rotate(90deg); }
