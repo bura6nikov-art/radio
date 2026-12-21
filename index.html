@@ -265,6 +265,57 @@
       color: var(--ink);
     }
 
+    .post-featured {
+      background: linear-gradient(135deg, #fff6ec, #f5eadc);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-accent);
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+
+    .post-featured:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .post-featured:active { transform: scale(.995); }
+    .post-featured .post-title { font-size: 22px; }
+    .post-featured .post-preview { -webkit-line-clamp: 4; }
+
+    .post-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .post-list-title {
+      margin: 2px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .post-compact {
+      padding: 14px;
+      border-radius: 18px;
+      box-shadow: none;
+    }
+
+    .post-compact .post-title { font-size: 17px; }
+    .post-compact .post-preview { -webkit-line-clamp: 2; }
+
+    .empty-state {
+      padding: 24px 18px;
+      border: 1px dashed var(--line);
+      border-radius: 20px;
+      color: var(--muted);
+      text-align: center;
+    }
+
     .mini {
       position: fixed;
       left: 12px;
@@ -394,7 +445,7 @@
 
     /* Полноэкранная читалка поста внутри приложения */
     .reader-sheet {
-      max-height: 92vh;
+      max-height: 94vh;
       display: flex;
       flex-direction: column;
     }
@@ -415,7 +466,24 @@
       gap: 6px;
     }
 
+    .reader-title {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .reader-close {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 12px;
+      font-size: 20px;
+      line-height: 1;
+    }
+
     .reader-scroll {
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       background: var(--card);
@@ -523,7 +591,7 @@
 
   <nav class="tabbar">
     <button class="tab-btn on" data-tab="radio"><span>📻</span>Радио</button>
-    <button class="tab-btn" data-tab="read"><span>📖</span>Почитать</button>
+    <button class="tab-btn" data-tab="read"><span>📖</span>Чтение</button>
   </nav>
 
   <div class="shade" id="shade"></div>
@@ -547,9 +615,10 @@
       <div class="font-ctl">
         <button class="pill-btn" data-font="-2" aria-label="Уменьшить шрифт">А−</button>
         <button class="pill-btn" data-font="2" aria-label="Увеличить шрифт">А+</button>
+        <button class="pill-btn reader-close" id="closeReaderTopBtn" aria-label="Закрыть">×</button>
       </div>
     </div>
-    <h2 id="readerTitle"></h2>
+    <h2 class="reader-title" id="readerTitle"></h2>
     <div class="reader-scroll" id="readerBody"></div>
     <button class="btn alt" id="closeReaderBtn">Закрыть</button>
   </section>
@@ -851,7 +920,7 @@
       } else {
         var stamp = note || (state.postsCache.updatedAt
           ? 'Обновлено: ' + new Date(state.postsCache.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-          : 'Посты');
+          : 'Чтение');
         bar.innerHTML =
           '<span>' + esc(stamp) + '</span>' +
           '<button class="pill-btn" id="refreshBtn">Обновить</button>';
@@ -880,23 +949,45 @@
           );
         }).join('');
       } else {
-        el('heroKicker').textContent = 'Лента';
-        el('heroTitle').textContent = 'Почитать';
-        el('heroTag').textContent = 'Нажмите на карточку, чтобы открыть пост целиком.';
+        el('heroKicker').textContent = 'Для души';
+        el('heroTitle').textContent = 'Чтение на сегодня';
+        el('heroTag').textContent = 'Спокойные тексты на каждый день.';
         el('heroIcon').textContent = '📖';
 
         var posts = getPosts();
-        el('content').innerHTML = posts.map(function (p, idx) {
-          var preview = p.paragraphs.join(' ');
-          return (
-            '<article class="post-card" data-post="' + idx + '">' +
-              '<div class="post-meta"><span>' + esc(p.source) + '</span><span>' + esc(p.date) + '</span></div>' +
-              '<h2 class="post-title">' + esc(p.title) + '</h2>' +
-              '<p class="post-preview">' + esc(preview) + '</p>' +
-              '<div class="post-open">Читать полностью →</div>' +
-            '</article>'
-          );
-        }).join('');
+        if (!posts.length) {
+          el('content').innerHTML = '<div class="empty-state">Посты пока не загрузились. Нажми «Обновить».</div>';
+          return;
+        }
+
+        var featured = posts[0];
+        var rest = posts.slice(1);
+        var featuredHtml =
+          '<article class="post-featured" data-post="0">' +
+            '<div class="post-meta"><span>' + esc(featured.source) + '</span><span>' + esc(featured.date) + '</span></div>' +
+            '<h2 class="post-title">' + esc(featured.title) + '</h2>' +
+            '<p class="post-preview">' + esc(featured.paragraphs.join(' ')) + '</p>' +
+            '<div class="post-open">Читать →</div>' +
+          '</article>';
+
+        var listHtml = '';
+        if (rest.length) {
+          listHtml =
+            '<div class="post-list">' +
+              '<div class="post-list-title">Ещё почитать</div>' +
+              rest.map(function (p, idx) {
+                return (
+                  '<article class="post-card post-compact" data-post="' + (idx + 1) + '">' +
+                    '<div class="post-meta"><span>' + esc(p.source) + '</span><span>' + esc(p.date) + '</span></div>' +
+                    '<h2 class="post-title">' + esc(p.title) + '</h2>' +
+                    '<p class="post-preview">' + esc(p.paragraphs.join(' ')) + '</p>' +
+                  '</article>'
+                );
+              }).join('') +
+            '</div>';
+        }
+
+        el('content').innerHTML = featuredHtml + listHtml;
       }
     }
 
@@ -998,6 +1089,7 @@
     el('openPlayerBtn').onclick = function () { openSheet('playerSheet'); };
     el('closePlayerBtn').onclick = closeSheets;
     el('closeReaderBtn').onclick = closeSheets;
+    el('closeReaderTopBtn').onclick = closeSheets;
     el('cancelAddBtn').onclick = closeSheets;
     el('shade').onclick = closeSheets;
 
