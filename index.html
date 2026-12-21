@@ -157,7 +157,7 @@
     }
 
     .hero.compact {
-      padding: 8px 12px;
+      padding: 4px 8px;
       box-shadow: 0 8px 24px rgba(43, 29, 22, .18);
     }
 
@@ -248,6 +248,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      transition: gap .5s cubic-bezier(.65,0,.35,1);
     }
 
     .header-player-name {
@@ -258,6 +259,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: font-size .5s cubic-bezier(.65,0,.35,1);
     }
 
     .header-btn {
@@ -271,6 +273,7 @@
       font-weight: 800;
       display: grid;
       place-items: center;
+      transition: width .5s cubic-bezier(.65,0,.35,1), height .5s cubic-bezier(.65,0,.35,1), font-size .5s cubic-bezier(.65,0,.35,1), border-radius .5s cubic-bezier(.65,0,.35,1);
     }
 
     .header-volume {
@@ -278,7 +281,7 @@
       align-items: center;
       gap: 10px;
       margin-top: 10px;
-      transition: margin .5s cubic-bezier(.65,0,.35,1);
+      transition: margin .5s cubic-bezier(.65,0,.35,1), gap .5s cubic-bezier(.65,0,.35,1);
     }
 
     .header-volume input[type="range"] {
@@ -314,10 +317,22 @@
 
     .hero.compact .header-player {
       margin-top: 0;
-      padding: 8px 10px;
+      padding: 6px 8px;
     }
-    .hero.compact .header-volume { margin-top: 6px; }
-    .hero.compact .header-volume input[type="range"] { height: 24px; }
+    .hero.compact .header-player-top { gap: 8px; }
+    .hero.compact .header-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      font-size: 18px;
+    }
+    .hero.compact .header-player-name { font-size: calc(14px * var(--ui-scale)); }
+    .hero.compact .header-volume { margin-top: 4px; gap: 8px; }
+    .hero.compact .header-volume input[type="range"] { height: 20px; }
+    .hero.compact .volume-pct {
+      min-width: 44px;
+      font-size: calc(14px * var(--ui-scale));
+    }
     .hero.compact .hero-settings {
       opacity: 0;
       pointer-events: none;
@@ -328,6 +343,7 @@
       text-align: center;
       font-size: calc(18px * var(--ui-scale));
       font-weight: 800;
+      transition: min-width .5s cubic-bezier(.65,0,.35,1), font-size .5s cubic-bezier(.65,0,.35,1);
     }
 
     #fxCanvas {
