@@ -33,6 +33,7 @@
     }
 
     body.no-mini { padding-bottom: 92px; }
+    body.sheet-open { overflow: hidden; }
 
     button, input {
       font: inherit;
@@ -435,6 +436,7 @@
       border-radius: 26px 26px 0 0;
       padding: 10px 18px calc(24px + env(safe-area-inset-bottom));
       box-shadow: 0 -16px 40px rgba(43, 29, 22, .16);
+      overscroll-behavior: contain;
       transform: translateY(105%);
       transition: transform .28s ease;
     }
@@ -485,6 +487,7 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       background: var(--card);
       border: 1px solid var(--line);
@@ -648,7 +651,10 @@
 
     var RSS_FEEDS = [
       { source: 'Радио ВЕРА', url: 'https://radiovera.ru/feed/' },
-      { source: 'Фома', url: 'https://foma.ru/feed' }
+      { source: 'Фома', url: 'https://foma.ru/feed' },
+      { source: 'Азбука веры', url: 'https://azbyka.ru/feed/' },
+      { source: 'Правмир', url: 'https://www.pravmir.ru/feed/' },
+      { source: 'Екатеринбургская епархия', url: 'https://www.ekaterinburg-eparhia.ru/feed/' }
     ];
 
     var FALLBACK_POSTS = [
@@ -828,7 +834,7 @@
         : FALLBACK_POSTS;
     }
 
-    function syncPosts(force) {
+    function syncPosts(force, silent) {
       if (syncing) return;
       var fresh = state.postsCache.updatedAt &&
         (Date.now() - state.postsCache.updatedAt < CACHE_TTL);
@@ -860,8 +866,8 @@
         if (posts.length) {
           state.postsCache = { updatedAt: Date.now(), items: posts };
           saveState();
-          if (force) toast('Посты обновлены');
-        } else if (force) {
+          if (force && !silent) toast('Посты обновлены');
+        } else if (force && !silent) {
           toast('Нет связи — показаны сохранённые');
         }
       }).then(done, done);
@@ -1046,8 +1052,14 @@
       if (state.tab === 'radio') renderContent();
     }
 
-    function openSheet(id) { el('shade').classList.add('show'); el(id).classList.add('show'); }
+    function openSheet(id) {
+      document.body.classList.add('sheet-open');
+      el('shade').classList.add('show');
+      el(id).classList.add('show');
+    }
+
     function closeSheets() {
+      document.body.classList.remove('sheet-open');
       el('shade').classList.remove('show');
       el('playerSheet').classList.remove('show');
       el('readerSheet').classList.remove('show');
@@ -1119,7 +1131,7 @@
     renderTopBar();
     renderContent();
     updateAudioUI();
-    syncPosts(false);
+    syncPosts(true, true);
   </script>
 </body>
 </html>
