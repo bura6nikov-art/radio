@@ -236,23 +236,20 @@
     }
 
     .header-player {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-top: 12px;
       padding: 12px;
       background: #ffffff1a;
       border: 1px solid #ffffff26;
       border-radius: 18px;
-      transition: margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1);
-    }
-
-    .header-player-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: gap .5s cubic-bezier(.65,0,.35,1);
+      transition: margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1), gap .5s cubic-bezier(.65,0,.35,1);
     }
 
     .header-player-name {
-      flex: 1;
+      flex: 1 1 120px;
       min-width: 0;
       font-size: calc(16px * var(--ui-scale));
       font-weight: 800;
@@ -273,19 +270,28 @@
       font-weight: 800;
       display: grid;
       place-items: center;
-      transition: width .5s cubic-bezier(.65,0,.35,1), height .5s cubic-bezier(.65,0,.35,1), font-size .5s cubic-bezier(.65,0,.35,1), border-radius .5s cubic-bezier(.65,0,.35,1);
+      transition: width .5s cubic-bezier(.65,0,.35,1), height .5s cubic-bezier(.65,0,.35,1), font-size .5s cubic-bezier(.65,0,.35,1), border-radius .5s cubic-bezier(.65,0,.35,1), opacity .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1), margin .5s cubic-bezier(.65,0,.35,1);
     }
+
+    .volume-icon {
+      flex: none;
+      transition: opacity .5s cubic-bezier(.65,0,.35,1), width .5s cubic-bezier(.65,0,.35,1), min-width .5s cubic-bezier(.65,0,.35,1), margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1);
+    }
+
+    .compact-toggle { flex: none; }
 
     .header-volume {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-top: 10px;
-      transition: margin .5s cubic-bezier(.65,0,.35,1), gap .5s cubic-bezier(.65,0,.35,1);
+      gap: 8px;
+      flex: 1 1 160px;
+      min-width: 0;
+      transition: gap .5s cubic-bezier(.65,0,.35,1);
     }
 
     .header-volume input[type="range"] {
       flex: 1;
+      min-width: 60px;
       height: 32px;
       accent-color: var(--accent2);
       transition: height .5s cubic-bezier(.65,0,.35,1);
@@ -316,22 +322,39 @@
     }
 
     .hero.compact .header-player {
+      flex-wrap: nowrap;
+      gap: 8px;
       margin-top: 0;
       padding: 6px 8px;
     }
-    .hero.compact .header-player-top { gap: 8px; }
     .hero.compact .header-btn {
       width: 36px;
       height: 36px;
       border-radius: 12px;
       font-size: 18px;
     }
+    .hero.compact #headerToggle {
+      width: 0;
+      min-width: 0;
+      height: 36px;
+      padding: 0;
+      margin: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
     .hero.compact .header-player-name { font-size: calc(14px * var(--ui-scale)); }
-    .hero.compact .header-volume { margin-top: 4px; gap: 8px; }
+    .hero.compact .header-volume { gap: 0; }
     .hero.compact .header-volume input[type="range"] { height: 20px; }
+    .hero.compact .volume-icon,
     .hero.compact .volume-pct {
-      min-width: 44px;
-      font-size: calc(14px * var(--ui-scale));
+      width: 0;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
     }
     .hero.compact .hero-settings {
       opacity: 0;
@@ -343,7 +366,7 @@
       text-align: center;
       font-size: calc(18px * var(--ui-scale));
       font-weight: 800;
-      transition: min-width .5s cubic-bezier(.65,0,.35,1), font-size .5s cubic-bezier(.65,0,.35,1);
+      transition: width .5s cubic-bezier(.65,0,.35,1), min-width .5s cubic-bezier(.65,0,.35,1), font-size .5s cubic-bezier(.65,0,.35,1), opacity .5s cubic-bezier(.65,0,.35,1), margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1);
     }
 
     #fxCanvas {
@@ -582,15 +605,14 @@
       <span id="statusText">Нажмите на волну, чтобы включить</span>
     </div>
     <div class="header-player" id="headerPlayer">
-      <div class="header-player-top">
-        <span class="header-player-name" id="headerStationName">Радио Вера</span>
-        <button class="header-btn" id="headerToggle" aria-label="Пауза или воспроизведение">▶</button>
-      </div>
+      <span class="header-player-name" id="headerStationName">Радио Вера</span>
+      <button class="header-btn" id="headerToggle" aria-label="Пауза или воспроизведение">▶</button>
       <div class="header-volume">
-        <span aria-hidden="true">🔊</span>
+        <span class="volume-icon" aria-hidden="true">🔊</span>
         <input type="range" id="volRange" min="0" max="1" step="0.02" value="0.85" aria-label="Громкость">
         <span class="volume-pct" id="volPct">85%</span>
       </div>
+      <button class="header-btn compact-toggle" id="toggleCompactBtn" aria-label="Свернуть панель" aria-expanded="true">⌃</button>
     </div>
   </header>
 
@@ -738,14 +760,13 @@
       document.documentElement.style.setProperty('--ui-scale', scale);
     }
 
-    function updateHeroCompact() {
-      var y = window.scrollY || window.pageYOffset || 0;
+    function toggleHeroCompact() {
       var hero = el('hero');
-      if (!hero.classList.contains('compact') && y > 80) {
-        hero.classList.add('compact');
-      } else if (hero.classList.contains('compact') && y < 20) {
-        hero.classList.remove('compact');
-      }
+      var compact = hero.classList.toggle('compact');
+      var btn = el('toggleCompactBtn');
+      btn.textContent = compact ? '⌄' : '⌃';
+      btn.setAttribute('aria-label', compact ? 'Развернуть панель' : 'Свернуть панель');
+      btn.setAttribute('aria-expanded', String(!compact));
     }
 
     var fxCanvas = el('fxCanvas');
@@ -1046,6 +1067,7 @@
     });
 
     el('headerToggle').onclick = togglePlay;
+    el('toggleCompactBtn').onclick = toggleHeroCompact;
     el('openSettingsBtn').onclick = function () { openSheet('settingsSheet'); };
     el('closeSettingsBtn').onclick = closeSheets;
     el('toggleCustomBtn').onclick = function () {
@@ -1077,14 +1099,12 @@
       toast('Волна добавлена');
     };
 
-    window.addEventListener('scroll', updateHeroCompact, { passive: true });
     window.addEventListener('resize', function () {
       if (fxType !== 'none') {
         resizeFxCanvas();
         initFxParticles(fxType);
       }
     });
-    updateHeroCompact();
     renderSettings();
     renderContent();
     updateAudioUI();
