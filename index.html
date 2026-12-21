@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="classic">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#2b1d16">
-  <title>Светлый эфир</title>
+  <title>Светлый эфир — православное радио</title>
   <style>
     :root {
       --bg: #f7f1ea;
@@ -12,10 +12,102 @@
       --ink: #2b1d16;
       --muted: #7d695a;
       --line: #e7d9c9;
+      --line-strong: #d9c3ac;
       --accent: #b85b2c;
       --accent2: #e3a03d;
-      --shadow: 0 10px 28px rgba(55, 32, 18, .09);
-      --reader-size: 19px;
+      --on-accent: #fff;
+      --on-accent2: #2b1d16;
+      --active-bg: #fff6ec;
+      --hero-from: #6b3520;
+      --hero-mid: #3b251a;
+      --hero-to: #2b1d16;
+      --hero-ink: #fff7ee;
+      --kicker: #f2c68e;
+      --tag: #ead8c7;
+      --shadow: 0 8px 24px rgba(55, 32, 18, .07);
+      --shadow-accent: 0 8px 24px rgba(184, 91, 44, .10);
+      --ui-scale: 1;
+    }
+
+    :root[data-theme="pastel"] {
+      --bg: #fdf1f5;
+      --card: #fff8fb;
+      --ink: #4a2c3a;
+      --muted: #8a6475;
+      --line: #f0d4df;
+      --line-strong: #e5b8c8;
+      --accent: #c86b8a;
+      --accent2: #e8a0b4;
+      --on-accent: #fff;
+      --on-accent2: #4a2c3a;
+      --active-bg: #fdeaf1;
+      --hero-from: #8a5a6e;
+      --hero-mid: #5a3a48;
+      --hero-to: #3a2430;
+      --hero-ink: #fff7fa;
+      --kicker: #f3c6d4;
+      --tag: #f0d4df;
+    }
+
+    :root[data-theme="lilac"] {
+      --bg: #f4f1fa;
+      --card: #fbf9ff;
+      --ink: #332b45;
+      --muted: #746a86;
+      --line: #ded6ec;
+      --line-strong: #c9bce0;
+      --accent: #8a6fb8;
+      --accent2: #b39ddb;
+      --on-accent: #fff;
+      --on-accent2: #332b45;
+      --active-bg: #f0eafb;
+      --hero-from: #6a558a;
+      --hero-mid: #453657;
+      --hero-to: #2e2540;
+      --hero-ink: #f8f4ff;
+      --kicker: #d8c8f0;
+      --tag: #ded6ec;
+    }
+
+    :root[data-theme="sea"] {
+      --bg: #eef7f7;
+      --card: #f8fdfd;
+      --ink: #203b3f;
+      --muted: #5f7d82;
+      --line: #d2e5e7;
+      --line-strong: #b5d6d9;
+      --accent: #3f8f96;
+      --accent2: #7fc8c9;
+      --on-accent: #fff;
+      --on-accent2: #203b3f;
+      --active-bg: #e6f4f4;
+      --hero-from: #3f8f96;
+      --hero-mid: #2f6f78;
+      --hero-to: #17363c;
+      --hero-ink: #f2ffff;
+      --kicker: #bfe8e8;
+      --tag: #d2e5e7;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #15181d;
+      --card: #20252c;
+      --ink: #f2f0ea;
+      --muted: #a8b0ba;
+      --line: #343b45;
+      --line-strong: #4a5560;
+      --accent: #d08a5a;
+      --accent2: #e3b341;
+      --on-accent: #15181d;
+      --on-accent2: #15181d;
+      --active-bg: #2a3038;
+      --hero-from: #4a352c;
+      --hero-mid: #2a211d;
+      --hero-to: #101216;
+      --hero-ink: #f2f0ea;
+      --kicker: #e3b341;
+      --tag: #a8b0ba;
     }
 
     * {
@@ -23,15 +115,17 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html { overflow-anchor: none; }
+
     body {
       margin: 0;
       background: var(--bg);
       color: var(--ink);
       font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      padding-bottom: 150px;
+      padding-bottom: 24px;
     }
 
-    body.no-mini { padding-bottom: 92px; }
+    body.sheet-open { overflow: hidden; }
 
     button, input {
       font: inherit;
@@ -45,43 +139,67 @@
       touch-action: manipulation;
     }
 
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent2);
+      outline-offset: 2px;
+    }
+
     .hero {
-      position: relative;
-      background: radial-gradient(120% 95% at 88% 0%, #7a3c20 0%, #3b251a 58%, #2b1d16 100%);
-      color: #fff7ee;
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      background: radial-gradient(120% 95% at 88% 0%, var(--hero-from) 0%, var(--hero-mid) 58%, var(--hero-to) 100%);
+      color: var(--hero-ink);
       padding: 24px 20px 22px;
       border-radius: 0 0 28px 28px;
       overflow: hidden;
+      transition: padding .5s cubic-bezier(.65,0,.35,1), box-shadow .5s cubic-bezier(.65,0,.35,1);
     }
 
-    .hero-ico {
+    .hero.compact {
+      padding: 4px 8px;
+      box-shadow: 0 8px 24px rgba(43, 29, 22, .18);
+    }
+
+    .hero-settings {
       position: absolute;
-      right: 22px;
-      top: 20px;
-      font-size: 54px;
-      user-select: none;
+      right: 16px;
+      top: 16px;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #ffffff26;
+      border-radius: 14px;
+      background: #ffffff1a;
+      color: var(--hero-ink);
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+      transition: opacity .5s cubic-bezier(.65,0,.35,1), transform .2s ease, box-shadow .25s ease;
     }
 
     .kicker {
       font-size: 11px;
       letter-spacing: 2.2px;
       text-transform: uppercase;
-      color: #f2c68e;
+      color: var(--kicker);
       font-weight: 800;
     }
 
     h1 {
       margin: 6px 0 4px;
-      font-size: 28px;
+      font-size: calc(30px * var(--ui-scale));
       line-height: 1.12;
+      letter-spacing: -.02em;
       max-width: 76%;
+      transition: font-size .5s cubic-bezier(.65,0,.35,1);
     }
 
     .tag {
-      color: #ead8c7;
+      color: var(--tag);
       margin: 0 0 14px;
       max-width: 78%;
-      font-size: 14.5px;
+      font-size: calc(14.5px * var(--ui-scale));
+      line-height: 1.45;
     }
 
     .status {
@@ -92,8 +210,9 @@
       border: 1px solid #ffffff26;
       padding: 7px 13px;
       border-radius: 99px;
-      font-size: 13.5px;
+      font-size: calc(13.5px * var(--ui-scale));
       font-weight: 700;
+      transition: padding .5s cubic-bezier(.65,0,.35,1), font-size .5s cubic-bezier(.65,0,.35,1);
     }
 
     .dot {
@@ -106,27 +225,160 @@
 
     .status.idle .dot { background: #e3a03d; box-shadow: 0 0 0 4px #e3a03d33; }
     .status.err .dot { background: #ff8a7a; box-shadow: 0 0 0 4px #ff8a7a33; }
+    .status.connecting .dot {
+      background: #e3a03d;
+      animation: connectPulse 1s ease-in-out infinite;
+    }
 
-    .top-bar {
+    @keyframes connectPulse {
+      0%, 100% { box-shadow: 0 0 0 4px #e3a03d33; }
+      50% { box-shadow: 0 0 0 8px #e3a03d11; }
+    }
+
+    .header-player {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
-      margin: 14px 16px 6px;
-      font-size: 13.5px;
-      color: var(--muted);
-      font-weight: 700;
+      margin-top: 12px;
+      padding: 12px;
+      background: #ffffff1a;
+      border: 1px solid #ffffff26;
+      border-radius: 18px;
+      transition: margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1), gap .5s cubic-bezier(.65,0,.35,1);
     }
 
-    .pill-btn {
-      background: var(--card);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      padding: 9px 14px;
-      border-radius: 14px;
+    .header-player-name {
+      flex: 1 1 120px;
+      min-width: 0;
+      font-size: calc(16px * var(--ui-scale));
       font-weight: 800;
-      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: font-size .5s cubic-bezier(.65,0,.35,1);
     }
+
+    .header-btn {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent2);
+      color: var(--on-accent2);
+      font-size: 20px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      transition: width .5s cubic-bezier(.65,0,.35,1), height .5s cubic-bezier(.65,0,.35,1), font-size .5s cubic-bezier(.65,0,.35,1), border-radius .5s cubic-bezier(.65,0,.35,1), opacity .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1), margin .5s cubic-bezier(.65,0,.35,1), transform .2s ease, box-shadow .25s ease;
+    }
+
+    .volume-icon {
+      flex: none;
+      transition: opacity .5s cubic-bezier(.65,0,.35,1), width .5s cubic-bezier(.65,0,.35,1), min-width .5s cubic-bezier(.65,0,.35,1), margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1);
+    }
+
+    .compact-toggle { flex: none; }
+
+    .header-volume {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 160px;
+      min-width: 0;
+      transition: gap .5s cubic-bezier(.65,0,.35,1);
+    }
+
+    .header-volume input[type="range"] {
+      flex: 1;
+      min-width: 60px;
+      height: 32px;
+      accent-color: var(--accent2);
+      transition: height .5s cubic-bezier(.65,0,.35,1);
+    }
+
+    .header-volume input[type="range"]::-webkit-slider-thumb {
+      width: 26px;
+      height: 26px;
+    }
+
+    .kicker, h1, .tag, .status {
+      max-height: 180px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height .5s cubic-bezier(.65,0,.35,1), opacity .5s cubic-bezier(.65,0,.35,1), margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1);
+    }
+
+    .hero.compact .kicker,
+    .hero.compact h1,
+    .hero.compact .tag,
+    .hero.compact .status {
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0;
+      margin-bottom: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .hero.compact .header-player {
+      flex-wrap: nowrap;
+      gap: 8px;
+      margin-top: 0;
+      padding: 6px 8px;
+    }
+    .hero.compact .header-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      font-size: 18px;
+    }
+    .hero.compact #headerToggle {
+      width: 0;
+      min-width: 0;
+      height: 36px;
+      padding: 0;
+      margin: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .hero.compact .header-player-name { font-size: calc(14px * var(--ui-scale)); }
+    .hero.compact .header-volume { gap: 0; }
+    .hero.compact .header-volume input[type="range"] { height: 20px; }
+    .hero.compact .volume-icon,
+    .hero.compact .volume-pct {
+      width: 0;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .hero.compact .hero-settings {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .volume-pct {
+      min-width: 56px;
+      text-align: center;
+      font-size: calc(18px * var(--ui-scale));
+      font-weight: 800;
+      transition: width .5s cubic-bezier(.65,0,.35,1), min-width .5s cubic-bezier(.65,0,.35,1), font-size .5s cubic-bezier(.65,0,.35,1), opacity .5s cubic-bezier(.65,0,.35,1), margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1);
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    #fxCanvas[hidden] { display: none; }
 
     .list {
       display: grid;
@@ -140,15 +392,24 @@
       align-items: center;
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 14px;
       box-shadow: var(--shadow);
       cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
     }
+
+    .station:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+    }
+
+    .station:active { transform: scale(.995); }
 
     .station.active {
       border-color: var(--accent);
-      background: #fff6ec;
+      background: var(--active-bg);
+      box-shadow: var(--shadow-accent);
     }
 
     .pic {
@@ -162,158 +423,13 @@
     }
 
     .info { flex: 1; min-width: 0; }
-    .name { font-weight: 850; font-size: 17px; }
-    .desc { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
+    .name { font-size: calc(17px * var(--ui-scale)); font-weight: 850; }
+    .desc { color: var(--muted); font-size: calc(13.5px * var(--ui-scale)); margin-top: 3px; }
 
-    .play-btn {
-      flex: none;
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 18px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
+    .station:focus-visible {
+      outline: 2px solid var(--accent2);
+      outline-offset: 2px;
     }
-
-    .play-btn.playing { background: var(--ink); }
-
-    /* Карточки постов в ленте */
-    .post-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      transition: transform .12s ease, border-color .15s ease;
-    }
-
-    .post-card:active {
-      transform: scale(.99);
-      border-color: var(--accent);
-    }
-
-    .post-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
-      font-weight: 750;
-      color: var(--accent);
-      margin-bottom: 7px;
-    }
-
-    .post-title {
-      margin: 0 0 7px;
-      font-size: 19px;
-      line-height: 1.28;
-      font-weight: 850;
-    }
-
-    .post-preview {
-      margin: 0 0 10px;
-      color: var(--muted);
-      font-size: 14.5px;
-      line-height: 1.5;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .post-open {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .mini {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: calc(76px + env(safe-area-inset-bottom));
-      z-index: 8;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--ink);
-      color: #fff7ee;
-      border-radius: 18px;
-      padding: 10px 13px;
-      box-shadow: 0 12px 28px #2b1d1655;
-      transform: translateY(200%);
-      transition: transform .28s ease;
-    }
-
-    .mini.show { transform: none; }
-
-    .mini-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-      cursor: pointer;
-    }
-
-    .mini-ico {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: #ffffff1a;
-      display: grid;
-      place-items: center;
-      font-size: 21px;
-      flex: none;
-    }
-
-    .mini-text { min-width: 0; }
-    .mini-text b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-text small { display: block; color: #decab8; font-size: 12px; }
-
-    .mini-go {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: var(--accent2);
-      color: var(--ink);
-      font-size: 17px;
-      font-weight: 850;
-      display: grid;
-      place-items: center;
-    }
-
-    .tabbar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 9;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--card);
-      border-top: 1px solid var(--line);
-      padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
-    }
-
-    .tab-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      padding: 7px 6px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      font-weight: 750;
-      color: var(--muted);
-    }
-
-    .tab-btn span { font-size: 20px; line-height: 1; }
-    .tab-btn.on { background: #f5eadc; color: var(--ink); }
 
     .shade {
       position: fixed;
@@ -334,80 +450,80 @@
       bottom: 0;
       z-index: 11;
       background: var(--bg);
+      color: var(--ink);
       border-radius: 26px 26px 0 0;
       padding: 10px 18px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 -16px 40px rgba(43, 29, 22, .16);
+      overscroll-behavior: contain;
       transform: translateY(105%);
       transition: transform .28s ease;
     }
 
     .sheet.show { transform: none; }
-    .grab { width: 42px; height: 5px; border-radius: 9px; background: #d8c7b6; margin: 4px auto 14px; }
-    .sheet h2 { margin: 0 0 12px; font-size: 21px; line-height: 1.28; }
+    .grab { width: 42px; height: 5px; border-radius: 9px; background: var(--line); margin: 4px auto 14px; }
+    .sheet h2 { margin: 0 0 12px; font-size: calc(21px * var(--ui-scale)); line-height: 1.28; }
 
-    /* Полноэкранная читалка поста внутри приложения */
-    .reader-sheet {
+    .settings-sheet {
       max-height: 92vh;
-      display: flex;
-      flex-direction: column;
+      overflow-y: auto;
     }
 
-    .reader-head {
+    .setting-group { margin-bottom: 16px; }
+    .setting-label { margin-bottom: 8px; font-size: calc(16px * var(--ui-scale)); font-weight: 800; }
+    .setting-options { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .pill-btn {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: calc(13.5px * var(--ui-scale));
+      transition: background .15s ease, border-color .15s ease, transform .2s ease, box-shadow .25s ease;
+    }
+
+    .setting-option.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .setting-toggle {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 13px;
-      font-weight: 750;
-      color: var(--accent);
-    }
-
-    .font-ctl {
-      display: flex;
-      gap: 6px;
-    }
-
-    .reader-scroll {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 12px;
-      font-size: var(--reader-size);
-      line-height: 1.72;
-    }
-
-    .reader-scroll p {
-      margin: 0 0 14px;
-    }
-
-    .reader-scroll p:last-child {
-      margin-bottom: 0;
-    }
-
-    .vol-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
+      gap: 10px;
       padding: 12px 14px;
-      margin-bottom: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: calc(16px * var(--ui-scale));
+      transition: transform .2s ease, box-shadow .25s ease, background .15s ease, border-color .15s ease;
     }
 
-    .vol-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .toggle-icon {
+      display: inline-block;
+      transition: transform .5s cubic-bezier(.65,0,.35,1);
+    }
+
+    .setting-toggle[aria-expanded="true"] .toggle-icon { transform: rotate(90deg); }
+    #customPanel { margin-top: 10px; }
+    #customPanel[hidden] { display: none; }
 
     .field {
       width: 100%;
       border: 1px solid var(--line);
       background: var(--card);
+      color: var(--ink);
       border-radius: 14px;
       padding: 12px 13px;
       outline: none;
       margin-bottom: 10px;
+      font-size: calc(16px * var(--ui-scale));
     }
 
     .btn {
@@ -415,19 +531,91 @@
       padding: 14px;
       border-radius: 16px;
       font-weight: 800;
-      font-size: 15px;
+      font-size: calc(15px * var(--ui-scale));
       margin-bottom: 8px;
+      transition: transform .2s ease, background .15s ease, border-color .15s ease, box-shadow .25s ease;
     }
 
-    .primary { background: var(--accent); color: #fff; }
+    .btn:active { transform: scale(.99); }
+    .primary { background: var(--accent); color: var(--on-accent); }
     .alt { background: var(--card); border: 1px solid var(--line); }
+
+    .hero-settings:active,
+    .header-btn:active,
+    .pill-btn:active,
+    .setting-toggle:active,
+    .btn:active {
+      transform: translateY(0) scale(.97);
+      box-shadow: var(--shadow-accent), 0 0 0 3px var(--active-bg);
+    }
+
+    .hero-settings:focus-visible,
+    .header-btn:focus-visible,
+    .pill-btn:focus-visible,
+    .setting-toggle:focus-visible,
+    .btn:focus-visible {
+      box-shadow: var(--shadow-accent), 0 0 0 3px var(--active-bg);
+    }
+
+    @media (hover: hover) {
+      .hero-settings:hover,
+      .header-btn:hover,
+      .pill-btn:hover,
+      .setting-toggle:hover,
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-accent), 0 0 0 3px var(--active-bg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-settings:hover,
+      .header-btn:hover,
+      .pill-btn:hover,
+      .setting-toggle:hover,
+      .btn:hover {
+        transform: none;
+      }
+    }
+
+    .custom-stations-list { display: grid; gap: 8px; margin-bottom: 12px; }
+
+    .custom-station {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .custom-info { flex: 1; min-width: 0; }
+    .custom-info b { display: block; font-size: calc(16px * var(--ui-scale)); }
+    .custom-info small {
+      display: block;
+      color: var(--muted);
+      font-size: calc(13px * var(--ui-scale));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .custom-delete {
+      width: auto;
+      margin: 0;
+      padding: 10px 12px;
+      font-size: calc(13px * var(--ui-scale));
+    }
+
+    .custom-empty { color: var(--muted); margin-bottom: 12px; }
 
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 140px;
+      bottom: calc(24px + env(safe-area-inset-bottom));
       transform: translate(-50%, 14px);
-      background: var(--ink);
+      background: #2b1d16;
       color: #fff;
       padding: 10px 16px;
       border-radius: 99px;
@@ -443,73 +631,82 @@
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
-<body class="no-mini">
+<body>
+  <canvas id="fxCanvas" aria-hidden="true" hidden></canvas>
 
-  <header class="hero">
-    <div class="hero-ico" id="heroIcon" aria-hidden="true">🕊️</div>
-    <div class="kicker" id="heroKicker">Радио · Вера и книги</div>
-    <h1 id="heroTitle">Светлый эфир</h1>
-    <p class="tag" id="heroTag">Спокойное радио и посты на каждый день.</p>
+  <header class="hero" id="hero">
+    <button class="hero-settings" id="openSettingsBtn" aria-label="Настройки">⚙️</button>
+    <div class="kicker" id="heroKicker">Светлый эфир</div>
+    <h1 id="heroTitle">Православное радио</h1>
+    <p class="tag" id="heroTag">Спокойное радио на каждый день.</p>
     <div class="status idle" id="status">
       <span class="dot"></span>
       <span id="statusText">Нажмите на волну, чтобы включить</span>
     </div>
+    <div class="header-player" id="headerPlayer">
+      <span class="header-player-name" id="headerStationName">Радио Вера</span>
+      <button class="header-btn" id="headerToggle" aria-label="Пауза или воспроизведение">▶</button>
+      <div class="header-volume">
+        <span class="volume-icon" aria-hidden="true">🔊</span>
+        <input type="range" id="volRange" min="0" max="1" step="0.02" value="0.85" aria-label="Громкость">
+        <span class="volume-pct" id="volPct">85%</span>
+      </div>
+      <button class="header-btn compact-toggle" id="toggleCompactBtn" aria-label="Свернуть панель" aria-expanded="true">⌃</button>
+    </div>
   </header>
 
-  <div class="top-bar" id="topBar"></div>
   <main class="list" id="content"></main>
-
-  <div class="mini" id="mini">
-    <div class="mini-info" id="openPlayerBtn">
-      <div class="mini-ico" id="miniIcon">🕊️</div>
-      <div class="mini-text">
-        <b id="miniTitle">Радио Вера</b>
-        <small id="miniSub">Громкость и переключение</small>
-      </div>
-    </div>
-    <button class="mini-go" id="miniToggle" aria-label="Пауза или воспроизведение">▶</button>
-  </div>
-
-  <nav class="tabbar">
-    <button class="tab-btn on" data-tab="radio"><span>📻</span>Радио</button>
-    <button class="tab-btn" data-tab="read"><span>📖</span>Почитать</button>
-  </nav>
 
   <div class="shade" id="shade"></div>
 
-  <section class="sheet" id="playerSheet" aria-modal="true" role="dialog">
+  <section class="sheet settings-sheet" id="settingsSheet" aria-modal="true" role="dialog">
     <div class="grab"></div>
-    <h2 id="npTitle">Радио Вера</h2>
-    <div class="vol-row">
-      <span>🔊</span>
-      <input type="range" id="volRange" min="0" max="1" step="0.02" value="0.85">
-      <span id="volPct" style="font-weight:800;min-width:40px;text-align:right">85%</span>
-    </div>
-    <button class="btn primary" id="npToggle">Пауза / Включить</button>
-    <button class="btn alt" id="closePlayerBtn">Закрыть</button>
-  </section>
+    <h2>Настройки</h2>
 
-  <section class="sheet reader-sheet" id="readerSheet" aria-modal="true" role="dialog">
-    <div class="grab"></div>
-    <div class="reader-head">
-      <span id="readerMeta"></span>
-      <div class="font-ctl">
-        <button class="pill-btn" data-font="-2" aria-label="Уменьшить шрифт">А−</button>
-        <button class="pill-btn" data-font="2" aria-label="Увеличить шрифт">А+</button>
+    <div class="setting-group">
+      <div class="setting-label">Размер интерфейса</div>
+      <div class="setting-options">
+        <button class="pill-btn setting-option" data-setting="uiSize" data-value="normal">Обычный</button>
+        <button class="pill-btn setting-option" data-setting="uiSize" data-value="large">Крупный</button>
+        <button class="pill-btn setting-option" data-setting="uiSize" data-value="xlarge">Очень крупный</button>
       </div>
     </div>
-    <h2 id="readerTitle"></h2>
-    <div class="reader-scroll" id="readerBody"></div>
-    <button class="btn alt" id="closeReaderBtn">Закрыть</button>
-  </section>
 
-  <section class="sheet" id="addSheet" aria-modal="true" role="dialog">
-    <div class="grab"></div>
-    <h2>Добавить волну</h2>
-    <input class="field" id="customName" placeholder="Название станции">
-    <input class="field" id="customUrl" type="url" placeholder="Ссылка https://...">
-    <button class="btn primary" id="saveCustomBtn">Сохранить и включить</button>
-    <button class="btn alt" id="cancelAddBtn">Отмена</button>
+    <div class="setting-group">
+      <div class="setting-label">Цветовая тема</div>
+      <div class="setting-options">
+        <button class="pill-btn setting-option" data-setting="theme" data-value="classic">Классическая</button>
+        <button class="pill-btn setting-option" data-setting="theme" data-value="pastel">Пастельно-розовая</button>
+        <button class="pill-btn setting-option" data-setting="theme" data-value="lilac">Сиреневый туман</button>
+        <button class="pill-btn setting-option" data-setting="theme" data-value="sea">Морской бриз</button>
+        <button class="pill-btn setting-option" data-setting="theme" data-value="dark">Тёмная ночь</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">Визуальные эффекты</div>
+      <div class="setting-options">
+        <button class="pill-btn setting-option" data-setting="effect" data-value="none">Выкл</button>
+        <button class="pill-btn setting-option" data-setting="effect" data-value="snow">Снежинки</button>
+        <button class="pill-btn setting-option" data-setting="effect" data-value="petals">Лепестки</button>
+        <button class="pill-btn setting-option" data-setting="effect" data-value="stars">Звёзды</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <button class="setting-toggle" id="toggleCustomBtn" aria-expanded="false">
+        <span>Мои волны</span>
+        <span class="toggle-icon" id="customToggleIcon">▸</span>
+      </button>
+      <div id="customPanel" hidden>
+        <div class="custom-stations-list" id="customStationsList"></div>
+        <input class="field" id="customName" placeholder="Название станции">
+        <input class="field" id="customUrl" type="url" placeholder="Ссылка https://...">
+        <button class="btn primary" id="saveCustomBtn">Добавить волну</button>
+      </div>
+    </div>
+
+    <button class="btn alt" id="closeSettingsBtn">Готово</button>
   </section>
 
   <div class="toast" id="toast"></div>
@@ -517,64 +714,36 @@
   <script>
     var STATIONS = [
       { id: 'vera', e: '🕊️', bg: '#f1dfcc', name: 'Радио Вера', desc: 'Беседы о вере, семье и жизни', url: 'https://radiovera.hostingradio.ru:8007/radiovera_128' },
-      { id: 'kniga', e: '📖', bg: '#e6d0c1', name: 'Радио Книга 105.0', desc: 'Чтения, рассказы и классика', url: 'https://bookradio.hostingradio.ru:8069/fm' }
-    ];
-
-    var RSS_FEEDS = [
-      { source: 'Радио ВЕРА', url: 'https://radiovera.ru/feed/' },
-      { source: 'Фома', url: 'https://foma.ru/feed' }
-    ];
-
-    var FALLBACK_POSTS = [
-      {
-        source: 'На каждый день',
-        date: 'Сегодня',
-        title: 'О тихом утре',
-        paragraphs: [
-          'Не обязательно начинать день с тревоги и спешки. Достаточно нескольких спокойных минут, прежде чем откроется телефон.',
-          'Господи, дай сил провести этот день с миром в сердце и терпением к близким. Помоги не обижаться по мелочам и заметить добро рядом.'
-        ]
-      },
-      {
-        source: 'Притча',
-        date: 'Вчера',
-        title: 'Два кувшина',
-        paragraphs: [
-          'Один человек нёс два кувшина — с водой и с маслом. На узкой тропе оба ударились о камень и разбились.',
-          'В испытаниях всегда видно, чем на самом деле наполнено сердце: обидой или теплом.'
-        ]
-      },
-      {
-        source: 'Слово',
-        date: 'Недавно',
-        title: 'Не спешить с выводом',
-        paragraphs: [
-          'Мы редко знаем всю историю человека по одной резкой фразе. Иногда за усталостью стоит обычная боль.',
-          'Пауза перед ответом часто бережёт отношения лучше любых слов.'
-        ]
-      }
+      { id: 'kniga', e: '📖', bg: '#e6d0c1', name: 'Радио Книга 105.0', desc: 'Чтения, рассказы и классика', url: 'https://bookradio.hostingradio.ru:8069/fm' },
+      { id: 'radonezh', e: '⛪', bg: '#ead7c3', name: 'Радио Радонеж', desc: 'Московское православное радио', url: 'https://icecast-radonezh.cdnvideo.ru/rad128' },
+      { id: 'grad-petrov', e: '🏛️', bg: '#e6d0c1', name: 'Радио Град Петров', desc: 'Беседы, культура и литература', url: 'https://stream.grad-petrov.ru:8094/aac' },
+      { id: 'blago', e: '🎵', bg: '#f4e5cc', name: 'Радио Благо', desc: 'Классика, культура и сказки', url: 'https://live.radioblago.ru/live-1.mp3' },
+      { id: 'voskresenie', e: '✝️', bg: '#ead7c3', name: 'Радио Воскресение', desc: 'Православные беседы и программы', url: 'https://inra3.pravradio.ru/stream.mp3' },
+      { id: 'azbyka-evangelie', e: '📖', bg: '#e6d0c1', name: 'Читаем Евангелие', desc: 'Евангелие на русском языке', url: 'https://radio.azbyka.ru/evangelie' },
+      { id: 'azbyka-psaltir', e: '🙏', bg: '#f1dfcc', name: 'Неусыпаемая Псалтирь', desc: 'Псалмы на русском языке', url: 'https://radio.azbyka.ru/psaltir-rus' }
     ];
 
     var STORE = 'svetly_posts_v2';
-    var CACHE_TTL = 6 * 60 * 60 * 1000;
 
     var state = {
-      tab: 'radio',
       customStations: [],
       volume: 0.85,
-      fontSize: 19,
       lastStationId: 'vera',
-      postsCache: { updatedAt: 0, items: [] }
+      uiSize: 'normal',
+      theme: 'classic',
+      effect: 'none',
+      customExpanded: false
     };
 
     try {
       var saved = JSON.parse(localStorage.getItem(STORE) || '{}');
-      if (saved.tab === 'read' || saved.tab === 'radio') state.tab = saved.tab;
       if (Array.isArray(saved.customStations)) state.customStations = saved.customStations;
-      if (typeof saved.volume === 'number') state.volume = saved.volume;
-      if (typeof saved.fontSize === 'number') state.fontSize = Math.min(25, Math.max(16, saved.fontSize));
+      if (typeof saved.volume === 'number') state.volume = Math.min(1, Math.max(0, saved.volume));
       if (saved.lastStationId) state.lastStationId = saved.lastStationId;
-      if (saved.postsCache && Array.isArray(saved.postsCache.items)) state.postsCache = saved.postsCache;
+      if (['normal', 'large', 'xlarge'].indexOf(saved.uiSize) !== -1) state.uiSize = saved.uiSize;
+      if (['classic', 'pastel', 'lilac', 'sea', 'dark'].indexOf(saved.theme) !== -1) state.theme = saved.theme;
+      if (['none', 'snow', 'petals', 'stars'].indexOf(saved.effect) !== -1) state.effect = saved.effect;
+      if (typeof saved.customExpanded === 'boolean') state.customExpanded = saved.customExpanded;
     } catch (e) {}
 
     var audio = new Audio();
@@ -583,7 +752,6 @@
 
     var currentId = state.lastStationId;
     var playState = 'idle';
-    var syncing = false;
 
     function el(id) { return document.getElementById(id); }
     function esc(s) {
@@ -595,12 +763,13 @@
     function saveState() {
       try {
         localStorage.setItem(STORE, JSON.stringify({
-          tab: state.tab,
           customStations: state.customStations,
           volume: state.volume,
-          fontSize: state.fontSize,
           lastStationId: currentId,
-          postsCache: state.postsCache
+          uiSize: state.uiSize,
+          theme: state.theme,
+          effect: state.effect,
+          customExpanded: state.customExpanded
         }));
       } catch (e) {}
     }
@@ -621,96 +790,153 @@
       return list[0];
     }
 
-    function plainText(html) {
-      var d = document.createElement('div');
-      d.innerHTML = html || '';
-      return (d.textContent || '').replace(/\s+/g, ' ').trim();
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
     }
 
-    function extractParagraphs(item) {
-      var d = document.createElement('div');
-      d.innerHTML = item.content || item.description || '';
-      var paras = [];
-      d.querySelectorAll('p, blockquote').forEach(function (node) {
-        var txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
-        if (txt.length > 1) paras.push(txt);
-      });
-      if (!paras.length) {
-        var raw = plainText(item.content || item.description || '');
-        if (raw) {
-          raw.split(/(?<=[.!?…])\s+/).forEach(function (chunk) {
-            if (chunk.trim()) paras.push(chunk.trim());
-          });
-        }
-      }
-      return paras;
+    function applyUiSize() {
+      var scale = state.uiSize === 'large' ? '1.15' : state.uiSize === 'xlarge' ? '1.3' : '1';
+      document.documentElement.style.setProperty('--ui-scale', scale);
     }
 
-    function toPost(item, source) {
-      var paras = extractParagraphs(item);
-      var dateStr = '';
-      if (item.pubDate) {
-        var dt = new Date(item.pubDate.replace(' ', 'T'));
-        if (!isNaN(dt)) dateStr = dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-      }
-      return {
-        source: source,
-        date: dateStr,
-        title: plainText(item.title || ''),
-        paragraphs: paras.length ? paras : [plainText(item.description || '')]
-      };
+    function toggleHeroCompact() {
+      var hero = el('hero');
+      var compact = hero.classList.toggle('compact');
+      var btn = el('toggleCompactBtn');
+      btn.textContent = compact ? '⌄' : '⌃';
+      btn.setAttribute('aria-label', compact ? 'Развернуть панель' : 'Свернуть панель');
+      btn.setAttribute('aria-expanded', String(!compact));
     }
 
-    function getPosts() {
-      return (state.postsCache.items && state.postsCache.items.length)
-        ? state.postsCache.items
-        : FALLBACK_POSTS;
+    var fxCanvas = el('fxCanvas');
+    var fxContext = fxCanvas.getContext('2d');
+    var fxFrame = null;
+    var fxType = 'none';
+    var fxParticles = [];
+    var fxWidth = 0;
+    var fxHeight = 0;
+
+    function resizeFxCanvas() {
+      var dpr = window.devicePixelRatio || 1;
+      fxWidth = window.innerWidth;
+      fxHeight = window.innerHeight;
+      fxCanvas.width = Math.floor(fxWidth * dpr);
+      fxCanvas.height = Math.floor(fxHeight * dpr);
+      fxContext.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function syncPosts(force) {
-      if (syncing) return;
-      var fresh = state.postsCache.updatedAt && (Date.now() - state.postsCache.updatedAt < CACHE_TTL);
-      if (!force && fresh && state.postsCache.items.length) return;
-
-      syncing = true;
-      renderTopBar('Загружаем посты...');
-
-      Promise.allSettled(RSS_FEEDS.map(function (f) {
-        return fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f.url))
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (data) {
-            if (!data || !Array.isArray(data.items)) return [];
-            return data.items.slice(0, 8).map(function (it) { return toPost(it, f.source); });
-          });
-      })).then(function (res) {
-        var posts = [];
-        var seen = {};
-        res.forEach(function (r) {
-          if (r.status !== 'fulfilled') return;
-          r.value.forEach(function (p) {
-            if (!p.title || seen[p.title]) return;
-            seen[p.title] = true;
-            posts.push(p);
-          });
+    function initFxParticles(type) {
+      var count = Math.min(120, Math.max(40, Math.floor(fxWidth * fxHeight / 18000)));
+      fxParticles = [];
+      for (var i = 0; i < count; i++) {
+        fxParticles.push({
+          x: Math.random() * fxWidth,
+          y: Math.random() * fxHeight,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: type === 'stars' ? 0 : 0.4 + Math.random() * 1.2,
+          r: type === 'snow' ? 1 + Math.random() * 2.5 : type === 'petals' ? 2 + Math.random() * 3 : 1 + Math.random() * 2,
+          alpha: 0.35 + Math.random() * 0.55,
+          rotation: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.04,
+          phase: Math.random() * Math.PI * 2,
+          color: type === 'petals' ? (Math.random() > 0.5 ? '#f3b6c8' : '#c9b6e8') : '#fff4c2'
         });
-        if (posts.length) {
-          state.postsCache = { updatedAt: Date.now(), items: posts };
-          saveState();
-          if (force) toast('Посты обновлены');
-        } else if (force) {
-          toast('Нет связи — показаны сохранённые');
+      }
+    }
+
+    function fxColor(type) {
+      var dark = state.theme === 'dark';
+      if (type === 'snow') {
+        if (dark) return '#ffffff';
+        if (state.theme === 'pastel') return '#d89ab0';
+        if (state.theme === 'lilac') return '#b39ddb';
+        if (state.theme === 'sea') return '#7fc8c9';
+        return '#9bb7d4';
+      }
+      if (type === 'petals') {
+        if (dark) return '#f3b6c8';
+        if (state.theme === 'pastel') return '#d86f92';
+        if (state.theme === 'lilac') return '#9a7bd0';
+        if (state.theme === 'sea') return '#4fa3a8';
+        return '#c98a5a';
+      }
+      if (dark) return '#fff4c2';
+      if (state.theme === 'pastel') return '#d86f92';
+      if (state.theme === 'lilac') return '#8a6fb8';
+      if (state.theme === 'sea') return '#3f8f96';
+      return '#d99a2b';
+    }
+
+    function drawFx(timestamp) {
+      var color = fxColor(fxType);
+      fxContext.clearRect(0, 0, fxWidth, fxHeight);
+      fxParticles.forEach(function (p) {
+        if (fxType === 'stars') {
+          var alpha = p.alpha * (0.45 + 0.55 * Math.sin(timestamp / 600 + p.phase));
+          fxContext.save();
+          fxContext.globalAlpha = Math.max(0, alpha);
+          fxContext.fillStyle = color;
+          fxContext.beginPath();
+          fxContext.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          fxContext.fill();
+          fxContext.fillRect(p.x - p.r * 2, p.y - 0.5, p.r * 4, 1);
+          fxContext.fillRect(p.x - 0.5, p.y - p.r * 2, 1, p.r * 4);
+          fxContext.restore();
+          return;
         }
-      }).finally(function () {
-        syncing = false;
-        renderTopBar();
-        if (state.tab === 'read') renderContent();
+
+        p.x += p.vx + Math.sin(timestamp / 1200 + p.phase) * 0.25;
+        p.y += p.vy;
+        p.rotation += p.vr;
+        if (p.y > fxHeight + 12) {
+          p.y = -12;
+          p.x = Math.random() * fxWidth;
+        }
+        if (p.x < -12) p.x = fxWidth + 12;
+        if (p.x > fxWidth + 12) p.x = -12;
+
+        fxContext.save();
+        fxContext.globalAlpha = p.alpha;
+        fxContext.fillStyle = color;
+        if (fxType === 'snow') {
+          fxContext.beginPath();
+          fxContext.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          fxContext.fill();
+        } else {
+          fxContext.translate(p.x, p.y);
+          fxContext.rotate(p.rotation);
+          fxContext.beginPath();
+          fxContext.ellipse(0, 0, p.r * 1.7, p.r, 0, 0, Math.PI * 2);
+          fxContext.fill();
+        }
+        fxContext.restore();
       });
+      fxFrame = requestAnimationFrame(drawFx);
+    }
+
+    function applyEffect() {
+      if (!fxContext) return;
+      if (fxType === state.effect && (fxFrame !== null || state.effect === 'none')) return;
+      fxType = state.effect;
+      if (fxFrame !== null) {
+        cancelAnimationFrame(fxFrame);
+        fxFrame = null;
+      }
+      fxContext.clearRect(0, 0, fxWidth, fxHeight);
+      if (fxType === 'none') {
+        fxCanvas.hidden = true;
+        return;
+      }
+      fxCanvas.hidden = false;
+      resizeFxCanvas();
+      initFxParticles(fxType);
+      fxFrame = requestAnimationFrame(drawFx);
     }
 
     function playStation(id) {
       var st = stations().find(function (x) { return x.id === id; });
       if (!st) return;
-      if (currentId === id && playState === 'playing') { pauseRadio(); return; }
+      if (currentId === id && (playState === 'playing' || playState === 'loading')) { pauseRadio(); return; }
 
       currentId = id;
       saveState();
@@ -739,140 +965,155 @@
     }
 
     audio.addEventListener('playing', function () { playState = 'playing'; updateAudioUI(); });
-    audio.addEventListener('waiting', function () { if (playState !== 'paused') { playState = 'loading'; updateAudioUI(); } });
+    audio.addEventListener('waiting', function () {
+      if (playState !== 'paused' && playState !== 'loading') {
+        playState = 'loading';
+        updateAudioUI();
+      }
+    });
     audio.addEventListener('error', function () { if (audio.getAttribute('src')) { playState = 'error'; updateAudioUI(); } });
 
-    function renderTopBar(note) {
-      var bar = el('topBar');
-      if (state.tab === 'radio') {
-        bar.innerHTML = '<span>Волны</span><button class="pill-btn" id="openAddBtn">+ Своя волна</button>';
-      } else {
-        var stamp = note || (state.postsCache.updatedAt
-          ? 'Обновлено: ' + new Date(state.postsCache.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-          : 'Посты');
-        bar.innerHTML =
-          '<span>' + esc(stamp) + '</span>' +
-          '<button class="pill-btn" id="refreshBtn">Обновить</button>';
-      }
-    }
-
     function renderContent() {
-      if (state.tab === 'radio') {
-        el('heroKicker').textContent = 'Радио · Вера и книги';
-        el('heroTitle').textContent = 'Светлый эфир';
-        el('heroTag').textContent = 'Спокойное радио и посты на каждый день.';
-        el('heroIcon').textContent = '🕊️';
+      el('heroKicker').textContent = 'Светлый эфир';
+      el('heroTitle').textContent = 'Православное радио';
+      el('heroTag').textContent = 'Спокойное радио на каждый день.';
 
-        el('content').innerHTML = stations().map(function (st) {
-          var active = st.id === currentId;
-          var playing = active && (playState === 'playing' || playState === 'loading');
-          return (
-            '<article class="station' + (active ? ' active' : '') + '" data-play="' + st.id + '">' +
-              '<div class="pic" style="background:' + st.bg + '">' + st.e + '</div>' +
-              '<div class="info"><div class="name">' + esc(st.name) + '</div><div class="desc">' + esc(st.desc) + '</div></div>' +
-              '<button class="play-btn' + (playing ? ' playing' : '') + '" aria-label="Слушать">' + (playing ? '⏸' : '▶') + '</button>' +
-            '</article>'
-          );
-        }).join('');
-      } else {
-        el('heroKicker').textContent = 'Лента';
-        el('heroTitle').textContent = 'Почитать';
-        el('heroTag').textContent = 'Нажмите на карточку, чтобы открыть пост целиком.';
-        el('heroIcon').textContent = '📖';
-
-        var posts = getPosts();
-        el('content').innerHTML = posts.map(function (p, idx) {
-          var preview = p.paragraphs.join(' ');
-          return (
-            '<article class="post-card" data-post="' + idx + '">' +
-              '<div class="post-meta"><span>' + esc(p.source) + '</span><span>' + esc(p.date) + '</span></div>' +
-              '<h2 class="post-title">' + esc(p.title) + '</h2>' +
-              '<p class="post-preview">' + esc(preview) + '</p>' +
-              '<div class="post-open">Читать полностью →</div>' +
-            '</article>'
-          );
-        }).join('');
-      }
+      el('content').innerHTML = stations().map(function (st) {
+        var active = st.id === currentId;
+        var loading = active && playState === 'loading';
+        var playing = active && playState === 'playing';
+        var actionLabel = loading ? 'Отменить подключение' : playing ? 'Пауза' : 'Слушать';
+        return (
+          '<article class="station' + (active ? ' active' : '') + '" data-play="' + st.id + '" role="button" tabindex="0" aria-label="' + actionLabel + '">' +
+            '<div class="pic" style="background:' + st.bg + '">' + st.e + '</div>' +
+            '<div class="info"><div class="name">' + esc(st.name) + '</div><div class="desc">' + esc(st.desc) + '</div></div>' +
+          '</article>'
+        );
+      }).join('');
     }
 
-    function openPost(idx) {
-      var p = getPosts()[idx];
-      if (!p) return;
-      el('readerMeta').textContent = [p.source, p.date].filter(Boolean).join(' · ');
-      el('readerTitle').textContent = p.title;
-      document.documentElement.style.setProperty('--reader-size', state.fontSize + 'px');
-      el('readerBody').innerHTML = p.paragraphs.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
-      el('readerBody').scrollTop = 0;
-      openSheet('readerSheet');
+    function renderCustomStations() {
+      var list = el('customStationsList');
+      if (!state.customStations.length) {
+        list.innerHTML = '<div class="custom-empty">Пока нет своих волн.</div>';
+        return;
+      }
+      list.innerHTML = state.customStations.map(function (st) {
+        return (
+          '<div class="custom-station">' +
+            '<div class="custom-info"><b>' + esc(st.name) + '</b><small>' + esc(st.url) + '</small></div>' +
+            '<button class="btn alt custom-delete" data-delete-custom="' + esc(st.id) + '">Удалить</button>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderSettings() {
+      applyTheme();
+      applyUiSize();
+      applyEffect();
+      el('toggleCustomBtn').setAttribute('aria-expanded', state.customExpanded ? 'true' : 'false');
+      el('customPanel').hidden = !state.customExpanded;
+      document.querySelectorAll('[data-setting]').forEach(function (btn) {
+        var active = state[btn.getAttribute('data-setting')] === btn.getAttribute('data-value');
+        btn.classList.toggle('on', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      renderCustomStations();
     }
 
     function updateAudioUI() {
       var st = currentStation();
       var status = el('status');
       status.classList.remove('idle', 'err');
-      if (playState === 'playing') el('statusText').textContent = 'В эфире: ' + st.name;
-      else if (playState === 'loading') el('statusText').textContent = 'Подключение: ' + st.name + '…';
-      else if (playState === 'error') { status.classList.add('err'); el('statusText').textContent = 'Поток недоступен'; }
-      else { status.classList.add('idle'); el('statusText').textContent = st ? 'Пауза · ' + st.name : 'Выберите волну'; }
+      status.classList.toggle('connecting', playState === 'loading');
 
-      if (st) {
-        el('mini').classList.add('show');
-        document.body.classList.remove('no-mini');
-        el('miniIcon').textContent = st.e;
-        el('miniTitle').textContent = st.name;
-        el('miniSub').textContent = playState === 'playing' ? 'В эфире' : 'На паузе';
-        el('miniToggle').textContent = (playState === 'playing' || playState === 'loading') ? '⏸' : '▶';
-        el('npTitle').textContent = st.name;
+      if (playState === 'playing') {
+        el('statusText').textContent = 'В эфире';
+      } else if (playState === 'loading') {
+        el('statusText').textContent = 'Подключение…';
+      } else if (playState === 'error') {
+        status.classList.add('err');
+        el('statusText').textContent = 'Поток недоступен';
+      } else {
+        status.classList.add('idle');
+        el('statusText').textContent = playState === 'paused'
+          ? 'Пауза'
+          : 'Нажмите на волну, чтобы включить';
       }
-      if (state.tab === 'radio') renderContent();
+
+      el('headerStationName').textContent = st.name;
+      el('headerToggle').textContent =
+        playState === 'loading' ? '×' : playState === 'playing' ? '⏸' : '▶';
+      el('headerToggle').setAttribute('aria-label',
+        playState === 'loading' ? 'Отменить подключение' : 'Пауза или воспроизведение');
+
+      renderContent();
     }
 
-    function openSheet(id) { el('shade').classList.add('show'); el(id).classList.add('show'); }
+    function openSheet(id) {
+      document.body.classList.add('sheet-open');
+      if (id === 'settingsSheet') renderSettings();
+      el('shade').classList.add('show');
+      el(id).classList.add('show');
+    }
+
     function closeSheets() {
+      document.body.classList.remove('sheet-open');
       el('shade').classList.remove('show');
-      el('playerSheet').classList.remove('show');
-      el('readerSheet').classList.remove('show');
-      el('addSheet').classList.remove('show');
+      el('settingsSheet').classList.remove('show');
     }
 
     document.addEventListener('click', function (ev) {
-      var tab = ev.target.closest('[data-tab]');
-      if (tab) {
-        state.tab = tab.getAttribute('data-tab');
+      var settingBtn = ev.target.closest('[data-setting]');
+      if (settingBtn) {
+        state[settingBtn.getAttribute('data-setting')] = settingBtn.getAttribute('data-value');
         saveState();
-        document.querySelectorAll('.tabbar .tab-btn').forEach(function (b) {
-          b.classList.toggle('on', b.getAttribute('data-tab') === state.tab);
-        });
-        renderTopBar();
-        renderContent();
-        if (state.tab === 'read') syncPosts(false);
+        renderSettings();
+        updateAudioUI();
+        return;
+      }
+
+      var deleteBtn = ev.target.closest('[data-delete-custom]');
+      if (deleteBtn) {
+        var id = deleteBtn.getAttribute('data-delete-custom');
+        if (!confirm('Удалить эту волну?')) return;
+        state.customStations = state.customStations.filter(function (st) { return st.id !== id; });
+        if (currentId === id) {
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          currentId = STATIONS[0].id;
+          playState = 'idle';
+        }
+        saveState();
+        renderSettings();
+        updateAudioUI();
         return;
       }
 
       var stCard = ev.target.closest('[data-play]');
       if (stCard) { playStation(stCard.getAttribute('data-play')); return; }
-
-      var postCard = ev.target.closest('[data-post]');
-      if (postCard) { openPost(Number(postCard.getAttribute('data-post'))); return; }
-
-      var fontBtn = ev.target.closest('[data-font]');
-      if (fontBtn) {
-        state.fontSize = Math.min(25, Math.max(16, state.fontSize + Number(fontBtn.getAttribute('data-font'))));
-        saveState();
-        document.documentElement.style.setProperty('--reader-size', state.fontSize + 'px');
-        return;
-      }
-
-      if (ev.target.closest('#openAddBtn')) { openSheet('addSheet'); return; }
-      if (ev.target.closest('#refreshBtn')) { syncPosts(true); return; }
     });
 
-    el('miniToggle').onclick = togglePlay;
-    el('npToggle').onclick = togglePlay;
-    el('openPlayerBtn').onclick = function () { openSheet('playerSheet'); };
-    el('closePlayerBtn').onclick = closeSheets;
-    el('closeReaderBtn').onclick = closeSheets;
-    el('cancelAddBtn').onclick = closeSheets;
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      var stCard = ev.target.closest('[data-play]');
+      if (stCard) {
+        ev.preventDefault();
+        playStation(stCard.getAttribute('data-play'));
+      }
+    });
+
+    el('headerToggle').onclick = togglePlay;
+    el('toggleCompactBtn').onclick = toggleHeroCompact;
+    el('openSettingsBtn').onclick = function () { openSheet('settingsSheet'); };
+    el('closeSettingsBtn').onclick = closeSheets;
+    el('toggleCustomBtn').onclick = function () {
+      state.customExpanded = !state.customExpanded;
+      saveState();
+      renderSettings();
+    };
     el('shade').onclick = closeSheets;
 
     el('volRange').value = state.volume;
@@ -893,14 +1134,19 @@
       saveState();
       el('customName').value = '';
       el('customUrl').value = '';
-      closeSheets();
-      playStation(st.id);
+      renderSettings();
+      toast('Волна добавлена');
     };
 
-    renderTopBar();
+    window.addEventListener('resize', function () {
+      if (fxType !== 'none') {
+        resizeFxCanvas();
+        initFxParticles(fxType);
+      }
+    });
+    renderSettings();
     renderContent();
     updateAudioUI();
-    syncPosts(false);
   </script>
 </body>
 </html>
