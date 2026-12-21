@@ -157,7 +157,7 @@
     }
 
     .hero.compact {
-      padding: 12px 16px;
+      padding: 8px 12px;
       box-shadow: 0 8px 24px rgba(43, 29, 22, .18);
     }
 
@@ -174,6 +174,7 @@
       font-size: 22px;
       display: grid;
       place-items: center;
+      transition: opacity .5s cubic-bezier(.65,0,.35,1);
     }
 
     .kicker {
@@ -292,29 +293,35 @@
       height: 26px;
     }
 
-    .kicker, .tag {
-      max-height: 60px;
+    .kicker, h1, .tag, .status {
+      max-height: 180px;
       opacity: 1;
       overflow: hidden;
-      transition: max-height .5s cubic-bezier(.65,0,.35,1), opacity .5s cubic-bezier(.65,0,.35,1), margin .5s cubic-bezier(.65,0,.35,1);
+      transition: max-height .5s cubic-bezier(.65,0,.35,1), opacity .5s cubic-bezier(.65,0,.35,1), margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1);
     }
 
-    .hero.compact h1 { font-size: calc(22px * var(--ui-scale)); }
     .hero.compact .kicker,
-    .hero.compact .tag {
+    .hero.compact h1,
+    .hero.compact .tag,
+    .hero.compact .status {
       max-height: 0;
       opacity: 0;
       margin-top: 0;
       margin-bottom: 0;
+      padding-top: 0;
+      padding-bottom: 0;
     }
+
     .hero.compact .header-player {
-      margin-top: 8px;
+      margin-top: 0;
       padding: 8px 10px;
-      transition: margin .5s cubic-bezier(.65,0,.35,1), padding .5s cubic-bezier(.65,0,.35,1);
     }
     .hero.compact .header-volume { margin-top: 6px; }
     .hero.compact .header-volume input[type="range"] { height: 24px; }
-    .hero.compact .status { padding: 5px 10px; }
+    .hero.compact .hero-settings {
+      opacity: 0;
+      pointer-events: none;
+    }
 
     .volume-pct {
       min-width: 56px;
