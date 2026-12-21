@@ -180,6 +180,33 @@
 
     .play-btn.playing { background: var(--ink); }
 
+    .connect-panel { margin-top: 12px; max-width: 76%; }
+    .sheet .connect-panel { max-width: none; margin-bottom: 12px; }
+
+    .connect-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: .85;
+    }
+
+    .connect-bar {
+      width: 100%;
+      height: 8px;
+      border: 0;
+      border-radius: 99px;
+      overflow: hidden;
+      background: #7d695a33;
+      accent-color: var(--accent2);
+    }
+
+    .connect-bar::-webkit-progress-bar { background: #7d695a33; border-radius: 99px; }
+    .connect-bar::-webkit-progress-value { background: var(--accent2); border-radius: 99px; }
+    .connect-bar::-moz-progress-bar { background: var(--accent2); border-radius: 99px; }
+
     /* Карточки постов в ленте */
     .post-card {
       background: var(--card);
@@ -270,6 +297,21 @@
       font-size: 21px;
       flex: none;
     }
+
+    .pic, .mini-ico { position: relative; }
+
+    .pic img, .mini-ico img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 6px;
+      border-radius: inherit;
+    }
+
+    .pic img { background: var(--card); }
+    .mini-ico img { background: var(--ink); }
 
     .mini-text { min-width: 0; }
     .mini-text b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -454,6 +496,13 @@
       <span class="dot"></span>
       <span id="statusText">Нажмите на волну, чтобы включить</span>
     </div>
+    <div class="connect-panel" data-connect-panel hidden>
+      <div class="connect-row">
+        <span class="connect-text">Подключение…</span>
+        <span class="connect-remaining"></span>
+      </div>
+      <progress class="connect-bar" max="15000" value="0"></progress>
+    </div>
   </header>
 
   <div class="top-bar" id="topBar"></div>
@@ -480,6 +529,13 @@
   <section class="sheet" id="playerSheet" aria-modal="true" role="dialog">
     <div class="grab"></div>
     <h2 id="npTitle">Радио Вера</h2>
+    <div class="connect-panel" data-connect-panel hidden>
+      <div class="connect-row">
+        <span class="connect-text">Подключение…</span>
+        <span class="connect-remaining"></span>
+      </div>
+      <progress class="connect-bar" max="15000" value="0"></progress>
+    </div>
     <div class="vol-row">
       <span>🔊</span>
       <input type="range" id="volRange" min="0" max="1" step="0.02" value="0.85">
@@ -516,14 +572,14 @@
 
   <script>
     var STATIONS = [
-      { id: 'vera', e: '🕊️', bg: '#f1dfcc', name: 'Радио Вера', desc: 'Беседы о вере, семье и жизни', url: 'https://radiovera.hostingradio.ru:8007/radiovera_128' },
-      { id: 'kniga', e: '📖', bg: '#e6d0c1', name: 'Радио Книга 105.0', desc: 'Чтения, рассказы и классика', url: 'https://bookradio.hostingradio.ru:8069/fm' },
-      { id: 'radonezh', e: '⛪', bg: '#ead7c3', name: 'Радио Радонеж', desc: 'Московское православное радио', url: 'https://icecast-radonezh.cdnvideo.ru/rad128' },
-      { id: 'grad-petrov', e: '🏛️', bg: '#e6d0c1', name: 'Радио Град Петров', desc: 'Беседы, культура и литература', url: 'https://stream.grad-petrov.ru:8094/aac' },
-      { id: 'blago', e: '🎵', bg: '#f4e5cc', name: 'Радио Благо', desc: 'Классика, культура и сказки', url: 'https://live.radioblago.ru/live-1.mp3' },
-      { id: 'voskresenie', e: '✝️', bg: '#ead7c3', name: 'Радио Воскресение', desc: 'Православные беседы и программы', url: 'https://inra3.pravradio.ru/stream.mp3' },
-      { id: 'azbyka-evangelie', e: '📖', bg: '#e6d0c1', name: 'Читаем Евангелие', desc: 'Евангелие на русском языке', url: 'https://radio.azbyka.ru/evangelie' },
-      { id: 'azbyka-psaltir', e: '🙏', bg: '#f1dfcc', name: 'Неусыпаемая Псалтирь', desc: 'Псалмы на русском языке', url: 'https://radio.azbyka.ru/psaltir-rus' }
+      { id: 'vera', e: '🕊️', bg: '#f1dfcc', name: 'Радио Вера', desc: 'Беседы о вере, семье и жизни', url: 'https://radiovera.hostingradio.ru:8007/radiovera_128', cover: 'https://radiovera.ru/wp-content/uploads/2021/06/RV_logo_April-480x480.png' },
+      { id: 'kniga', e: '📖', bg: '#e6d0c1', name: 'Радио Книга 105.0', desc: 'Чтения, рассказы и классика', url: 'https://bookradio.hostingradio.ru:8069/fm', cover: 'https://radiokniga.com/rk.ico' },
+      { id: 'radonezh', e: '⛪', bg: '#ead7c3', name: 'Радио Радонеж', desc: 'Московское православное радио', url: 'https://icecast-radonezh.cdnvideo.ru/rad128', cover: 'https://radonezh.ru/sites/default/files/logo.png' },
+      { id: 'grad-petrov', e: '🏛️', bg: '#e6d0c1', name: 'Радио Град Петров', desc: 'Беседы, культура и литература', url: 'https://stream.grad-petrov.ru:8094/aac', cover: 'https://www.grad-petrov.ru/wp-content/uploads/2015/01/image00.png' },
+      { id: 'blago', e: '🎵', bg: '#f4e5cc', name: 'Радио Благо', desc: 'Классика, культура и сказки', url: 'https://live.radioblago.ru/live-1.mp3', cover: 'https://image.radioblago.ru/design/logo-blago1.png' },
+      { id: 'voskresenie', e: '✝️', bg: '#ead7c3', name: 'Радио Воскресение', desc: 'Православные беседы и программы', url: 'https://inra3.pravradio.ru/stream.mp3', cover: 'https://pravradio.ru/rmc/img/logo.gif' },
+      { id: 'azbyka-evangelie', e: '📖', bg: '#e6d0c1', name: 'Читаем Евангелие', desc: 'Евангелие на русском языке', url: 'https://radio.azbyka.ru/evangelie', cover: 'https://azbyka.ru/audio/wp-content/uploads/2021/05/audio.png' },
+      { id: 'azbyka-psaltir', e: '🙏', bg: '#f1dfcc', name: 'Неусыпаемая Псалтирь', desc: 'Псалмы на русском языке', url: 'https://radio.azbyka.ru/psaltir-rus', cover: 'https://azbyka.ru/audio/wp-content/uploads/2021/05/audio.png' }
     ];
 
     var RSS_FEEDS = [
@@ -563,6 +619,7 @@
 
     var STORE = 'svetly_posts_v2';
     var CACHE_TTL = 6 * 60 * 60 * 1000;
+    var CONNECT_TIMEOUT = 15000;
 
     var state = {
       tab: 'radio',
@@ -590,6 +647,9 @@
     var currentId = state.lastStationId;
     var playState = 'idle';
     var syncing = false;
+    var connectTimer;
+    var connectTimeout;
+    var connectStartedAt = 0;
 
     function el(id) { return document.getElementById(id); }
     function esc(s) {
@@ -747,6 +807,47 @@
       }).then(done, done);
     }
 
+    function clearConnectTimer() {
+      clearInterval(connectTimer);
+      clearTimeout(connectTimeout);
+      connectTimer = null;
+      connectTimeout = null;
+    }
+
+    function updateConnectProgress() {
+      var loading = playState === 'loading';
+      document.querySelectorAll('[data-connect-panel]').forEach(function (panel) {
+        panel.hidden = !loading;
+        if (!loading) return;
+        var elapsed = Math.min(CONNECT_TIMEOUT, Date.now() - connectStartedAt);
+        var remaining = Math.max(0, Math.ceil((CONNECT_TIMEOUT - elapsed) / 1000));
+        var bar = panel.querySelector('.connect-bar');
+        bar.max = CONNECT_TIMEOUT;
+        bar.value = elapsed;
+        panel.querySelector('.connect-text').textContent = 'Подключение…';
+        panel.querySelector('.connect-remaining').textContent = 'до таймаута ~' + remaining + ' с';
+      });
+    }
+
+    function startConnectTimer() {
+      connectStartedAt = Date.now();
+      connectTimer = setInterval(updateConnectProgress, 250);
+      connectTimeout = setTimeout(function () {
+        if (playState === 'loading') {
+          playState = 'error';
+          updateAudioUI();
+          toast('Превышено время подключения');
+        }
+      }, CONNECT_TIMEOUT);
+    }
+
+    function startLoading() {
+      clearConnectTimer();
+      playState = 'loading';
+      startConnectTimer();
+      updateAudioUI();
+    }
+
     function playStation(id) {
       var st = stations().find(function (x) { return x.id === id; });
       if (!st) return;
@@ -754,8 +855,7 @@
 
       currentId = id;
       saveState();
-      playState = 'loading';
-      updateAudioUI();
+      startLoading();
 
       audio.pause();
       var sep = st.url.indexOf('?') === -1 ? '?' : '&';
@@ -779,7 +879,9 @@
     }
 
     audio.addEventListener('playing', function () { playState = 'playing'; updateAudioUI(); });
-    audio.addEventListener('waiting', function () { if (playState !== 'paused') { playState = 'loading'; updateAudioUI(); } });
+    audio.addEventListener('waiting', function () {
+      if (playState !== 'paused' && playState !== 'loading') startLoading();
+    });
     audio.addEventListener('error', function () { if (audio.getAttribute('src')) { playState = 'error'; updateAudioUI(); } });
 
     function renderTabs() {
@@ -802,6 +904,12 @@
       }
     }
 
+    function stationCoverHtml(st) {
+      return st.e + (st.cover
+        ? '<img src="' + esc(st.cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
+        : '');
+    }
+
     function renderContent() {
       if (state.tab === 'radio') {
         el('heroKicker').textContent = 'Радио · Вера и книги';
@@ -814,7 +922,7 @@
           var playing = active && (playState === 'playing' || playState === 'loading');
           return (
             '<article class="station' + (active ? ' active' : '') + '" data-play="' + st.id + '">' +
-              '<div class="pic" style="background:' + st.bg + '">' + st.e + '</div>' +
+              '<div class="pic" style="background:' + st.bg + '">' + stationCoverHtml(st) + '</div>' +
               '<div class="info"><div class="name">' + esc(st.name) + '</div><div class="desc">' + esc(st.desc) + '</div></div>' +
               '<button class="play-btn' + (playing ? ' playing' : '') + '" aria-label="Слушать">' + (playing ? '⏸' : '▶') + '</button>' +
             '</article>'
@@ -853,6 +961,7 @@
     }
 
     function updateAudioUI() {
+      if (playState !== 'loading') clearConnectTimer();
       var st = currentStation();
       var status = el('status');
       status.classList.remove('idle', 'err');
@@ -874,7 +983,7 @@
       if (st && playState !== 'idle') {
         el('mini').classList.add('show');
         document.body.classList.remove('no-mini');
-        el('miniIcon').textContent = st.e;
+        el('miniIcon').innerHTML = stationCoverHtml(st);
         el('miniTitle').textContent = st.name;
         el('miniSub').textContent =
           playState === 'playing' ? 'В эфире' :
@@ -888,6 +997,7 @@
         el('mini').classList.remove('show');
         document.body.classList.add('no-mini');
       }
+      updateConnectProgress();
       if (state.tab === 'radio') renderContent();
     }
 
