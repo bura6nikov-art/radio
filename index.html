@@ -638,8 +638,9 @@
       if (!paras.length) {
         var raw = plainText(item.content || item.description || '');
         if (raw) {
-          raw.split(/(?<=[.!?…])\s+/).forEach(function (chunk) {
-            if (chunk.trim()) paras.push(chunk.trim());
+          (raw.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || []).forEach(function (chunk) {
+            var text = chunk.trim();
+            if (text) paras.push(text);
           });
         }
       }
@@ -661,6 +662,40 @@
       };
     }
 
+    function fetchFeed(feed) {
+      var timer;
+      var timeout = new Promise(function (_, reject) {
+        timer = setTimeout(function () {
+          reject(new Error('Timeout'));
+        }, 10000);
+      });
+
+      var request = Promise.resolve().then(function () {
+        return fetch(
+          'https://api.rss2json.com/v1/api.json?rss_url=' +
+          encodeURIComponent(feed.url)
+        );
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (data) {
+        if (!data || !Array.isArray(data.items)) {
+          throw new Error('Bad RSS response');
+        }
+        return data.items.slice(0, 8).map(function (item) {
+          return toPost(item, feed.source);
+        });
+      });
+
+      return Promise.race([request, timeout]).then(function (result) {
+        clearTimeout(timer);
+        return result;
+      }, function (err) {
+        clearTimeout(timer);
+        throw err;
+      });
+    }
+
     function getPosts() {
       return (state.postsCache.items && state.postsCache.items.length)
         ? state.postsCache.items
@@ -669,30 +704,33 @@
 
     function syncPosts(force) {
       if (syncing) return;
-      var fresh = state.postsCache.updatedAt && (Date.now() - state.postsCache.updatedAt < CACHE_TTL);
+      var fresh = state.postsCache.updatedAt &&
+        (Date.now() - state.postsCache.updatedAt < CACHE_TTL);
       if (!force && fresh && state.postsCache.items.length) return;
 
       syncing = true;
       renderTopBar('Загружаем посты...');
 
-      Promise.allSettled(RSS_FEEDS.map(function (f) {
-        return fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f.url))
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (data) {
-            if (!data || !Array.isArray(data.items)) return [];
-            return data.items.slice(0, 8).map(function (it) { return toPost(it, f.source); });
-          });
-      })).then(function (res) {
+      function done() {
+        syncing = false;
+        renderTopBar();
+        if (state.tab === 'read') renderContent();
+      }
+
+      Promise.all(RSS_FEEDS.map(function (feed) {
+        return fetchFeed(feed).catch(function () { return []; });
+      })).then(function (results) {
         var posts = [];
         var seen = {};
-        res.forEach(function (r) {
-          if (r.status !== 'fulfilled') return;
-          r.value.forEach(function (p) {
-            if (!p.title || seen[p.title]) return;
-            seen[p.title] = true;
-            posts.push(p);
+
+        results.forEach(function (items) {
+          items.forEach(function (post) {
+            if (!post.title || seen[post.title]) return;
+            seen[post.title] = true;
+            posts.push(post);
           });
         });
+
         if (posts.length) {
           state.postsCache = { updatedAt: Date.now(), items: posts };
           saveState();
@@ -700,11 +738,7 @@
         } else if (force) {
           toast('Нет связи — показаны сохранённые');
         }
-      }).finally(function () {
-        syncing = false;
-        renderTopBar();
-        if (state.tab === 'read') renderContent();
-      });
+      }).then(done, done);
     }
 
     function playStation(id) {
@@ -741,6 +775,12 @@
     audio.addEventListener('playing', function () { playState = 'playing'; updateAudioUI(); });
     audio.addEventListener('waiting', function () { if (playState !== 'paused') { playState = 'loading'; updateAudioUI(); } });
     audio.addEventListener('error', function () { if (audio.getAttribute('src')) { playState = 'error'; updateAudioUI(); } });
+
+    function renderTabs() {
+      document.querySelectorAll('.tabbar .tab-btn').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-tab') === state.tab);
+      });
+    }
 
     function renderTopBar(note) {
       var bar = el('topBar');
@@ -810,19 +850,37 @@
       var st = currentStation();
       var status = el('status');
       status.classList.remove('idle', 'err');
-      if (playState === 'playing') el('statusText').textContent = 'В эфире: ' + st.name;
-      else if (playState === 'loading') el('statusText').textContent = 'Подключение: ' + st.name + '…';
-      else if (playState === 'error') { status.classList.add('err'); el('statusText').textContent = 'Поток недоступен'; }
-      else { status.classList.add('idle'); el('statusText').textContent = st ? 'Пауза · ' + st.name : 'Выберите волну'; }
 
-      if (st) {
+      if (playState === 'playing') {
+        el('statusText').textContent = 'В эфире: ' + st.name;
+      } else if (playState === 'loading') {
+        el('statusText').textContent = 'Подключение: ' + st.name + '…';
+      } else if (playState === 'error') {
+        status.classList.add('err');
+        el('statusText').textContent = 'Поток недоступен';
+      } else {
+        status.classList.add('idle');
+        el('statusText').textContent = playState === 'paused'
+          ? 'Пауза · ' + st.name
+          : 'Нажмите на волну, чтобы включить';
+      }
+
+      if (st && playState !== 'idle') {
         el('mini').classList.add('show');
         document.body.classList.remove('no-mini');
         el('miniIcon').textContent = st.e;
         el('miniTitle').textContent = st.name;
-        el('miniSub').textContent = playState === 'playing' ? 'В эфире' : 'На паузе';
-        el('miniToggle').textContent = (playState === 'playing' || playState === 'loading') ? '⏸' : '▶';
+        el('miniSub').textContent =
+          playState === 'playing' ? 'В эфире' :
+          playState === 'loading' ? 'Подключение…' :
+          playState === 'error' ? 'Ошибка потока' :
+          'На паузе';
+        el('miniToggle').textContent =
+          (playState === 'playing' || playState === 'loading') ? '⏸' : '▶';
         el('npTitle').textContent = st.name;
+      } else {
+        el('mini').classList.remove('show');
+        document.body.classList.add('no-mini');
       }
       if (state.tab === 'radio') renderContent();
     }
@@ -840,9 +898,7 @@
       if (tab) {
         state.tab = tab.getAttribute('data-tab');
         saveState();
-        document.querySelectorAll('.tabbar .tab-btn').forEach(function (b) {
-          b.classList.toggle('on', b.getAttribute('data-tab') === state.tab);
-        });
+        renderTabs();
         renderTopBar();
         renderContent();
         if (state.tab === 'read') syncPosts(false);
@@ -897,6 +953,7 @@
       playStation(st.id);
     };
 
+    renderTabs();
     renderTopBar();
     renderContent();
     updateAudioUI();
