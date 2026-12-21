@@ -143,12 +143,20 @@
     }
 
     .hero {
-      position: relative;
+      position: sticky;
+      top: 0;
+      z-index: 8;
       background: radial-gradient(120% 95% at 88% 0%, var(--hero-from) 0%, var(--hero-mid) 58%, var(--hero-to) 100%);
       color: var(--hero-ink);
       padding: 24px 20px 22px;
       border-radius: 0 0 28px 28px;
       overflow: hidden;
+      transition: padding .25s ease, box-shadow .25s ease;
+    }
+
+    .hero.compact {
+      padding: 12px 16px;
+      box-shadow: 0 8px 24px rgba(43, 29, 22, .18);
     }
 
     .hero-settings {
@@ -180,6 +188,7 @@
       line-height: 1.12;
       letter-spacing: -.02em;
       max-width: 76%;
+      transition: font-size .25s ease;
     }
 
     .tag {
@@ -200,6 +209,7 @@
       border-radius: 99px;
       font-size: calc(13.5px * var(--ui-scale));
       font-weight: 700;
+      transition: padding .25s ease, font-size .25s ease;
     }
 
     .dot {
@@ -228,6 +238,7 @@
       background: #ffffff1a;
       border: 1px solid #ffffff26;
       border-radius: 18px;
+      transition: margin .25s ease, padding .25s ease;
     }
 
     .header-player-top {
@@ -264,12 +275,14 @@
       align-items: center;
       gap: 10px;
       margin-top: 10px;
+      transition: margin .25s ease;
     }
 
     .header-volume input[type="range"] {
       flex: 1;
       height: 32px;
       accent-color: var(--accent2);
+      transition: height .25s ease;
     }
 
     .header-volume input[type="range"]::-webkit-slider-thumb {
@@ -277,12 +290,47 @@
       height: 26px;
     }
 
+    .kicker, .tag {
+      max-height: 60px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height .25s ease, opacity .25s ease, margin .25s ease;
+    }
+
+    .hero.compact h1 { font-size: calc(22px * var(--ui-scale)); }
+    .hero.compact .kicker,
+    .hero.compact .tag {
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    .hero.compact .header-player {
+      margin-top: 8px;
+      padding: 8px 10px;
+      transition: margin .25s ease, padding .25s ease;
+    }
+    .hero.compact .header-volume { margin-top: 6px; }
+    .hero.compact .header-volume input[type="range"] { height: 24px; }
+    .hero.compact .status { padding: 5px 10px; }
+
     .volume-pct {
       min-width: 56px;
       text-align: center;
       font-size: calc(18px * var(--ui-scale));
       font-weight: 800;
     }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    #fxCanvas[hidden] { display: none; }
 
     .list {
       display: grid;
@@ -330,23 +378,10 @@
     .name { font-size: calc(17px * var(--ui-scale)); font-weight: 850; }
     .desc { color: var(--muted); font-size: calc(13.5px * var(--ui-scale)); margin-top: 3px; }
 
-    .play-btn {
-      flex: none;
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
-      background: var(--accent);
-      color: var(--on-accent);
-      font-size: 18px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      transition: transform .15s ease, background .15s ease;
+    .station:focus-visible {
+      outline: 2px solid var(--accent2);
+      outline-offset: 2px;
     }
-
-    .play-btn:hover { transform: scale(1.04); }
-    .play-btn:active { transform: scale(.96); }
-    .play-btn.playing { background: var(--ink); }
 
     .shade {
       position: fixed;
@@ -486,8 +521,9 @@
   </style>
 </head>
 <body>
+  <canvas id="fxCanvas" aria-hidden="true" hidden></canvas>
 
-  <header class="hero">
+  <header class="hero" id="hero">
     <button class="hero-settings" id="openSettingsBtn" aria-label="Настройки">⚙️</button>
     <div class="kicker" id="heroKicker">Светлый эфир</div>
     <h1 id="heroTitle">Православное радио</h1>
@@ -538,6 +574,16 @@
     </div>
 
     <div class="setting-group">
+      <div class="setting-label">Визуальные эффекты</div>
+      <div class="setting-options">
+        <button class="pill-btn setting-option" data-setting="effect" data-value="none">Выкл</button>
+        <button class="pill-btn setting-option" data-setting="effect" data-value="snow">Снежинки</button>
+        <button class="pill-btn setting-option" data-setting="effect" data-value="petals">Лепестки</button>
+        <button class="pill-btn setting-option" data-setting="effect" data-value="stars">Звёзды</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
       <div class="setting-label">Мои волны</div>
       <div class="custom-stations-list" id="customStationsList"></div>
       <input class="field" id="customName" placeholder="Название станции">
@@ -569,7 +615,8 @@
       volume: 0.85,
       lastStationId: 'vera',
       uiSize: 'normal',
-      theme: 'classic'
+      theme: 'classic',
+      effect: 'none'
     };
 
     try {
@@ -579,6 +626,7 @@
       if (saved.lastStationId) state.lastStationId = saved.lastStationId;
       if (['normal', 'large', 'xlarge'].indexOf(saved.uiSize) !== -1) state.uiSize = saved.uiSize;
       if (['classic', 'pastel', 'lilac', 'sea', 'dark'].indexOf(saved.theme) !== -1) state.theme = saved.theme;
+      if (['none', 'snow', 'petals', 'stars'].indexOf(saved.effect) !== -1) state.effect = saved.effect;
     } catch (e) {}
 
     var audio = new Audio();
@@ -602,7 +650,8 @@
           volume: state.volume,
           lastStationId: currentId,
           uiSize: state.uiSize,
-          theme: state.theme
+          theme: state.theme,
+          effect: state.effect
         }));
       } catch (e) {}
     }
@@ -630,6 +679,110 @@
     function applyUiSize() {
       var scale = state.uiSize === 'large' ? '1.15' : state.uiSize === 'xlarge' ? '1.3' : '1';
       document.documentElement.style.setProperty('--ui-scale', scale);
+    }
+
+    function updateHeroCompact() {
+      var y = window.scrollY || window.pageYOffset || 0;
+      el('hero').classList.toggle('compact', y > 40);
+    }
+
+    var fxCanvas = el('fxCanvas');
+    var fxContext = fxCanvas.getContext('2d');
+    var fxFrame = null;
+    var fxType = 'none';
+    var fxParticles = [];
+    var fxWidth = 0;
+    var fxHeight = 0;
+
+    function resizeFxCanvas() {
+      var dpr = window.devicePixelRatio || 1;
+      fxWidth = window.innerWidth;
+      fxHeight = window.innerHeight;
+      fxCanvas.width = Math.floor(fxWidth * dpr);
+      fxCanvas.height = Math.floor(fxHeight * dpr);
+      fxContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initFxParticles(type) {
+      var count = Math.min(120, Math.max(40, Math.floor(fxWidth * fxHeight / 18000)));
+      fxParticles = [];
+      for (var i = 0; i < count; i++) {
+        fxParticles.push({
+          x: Math.random() * fxWidth,
+          y: Math.random() * fxHeight,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: type === 'stars' ? 0 : 0.4 + Math.random() * 1.2,
+          r: type === 'snow' ? 1 + Math.random() * 2.5 : type === 'petals' ? 2 + Math.random() * 3 : 1 + Math.random() * 2,
+          alpha: 0.35 + Math.random() * 0.55,
+          rotation: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.04,
+          phase: Math.random() * Math.PI * 2,
+          color: type === 'petals' ? (Math.random() > 0.5 ? '#f3b6c8' : '#c9b6e8') : '#fff4c2'
+        });
+      }
+    }
+
+    function drawFx(timestamp) {
+      fxContext.clearRect(0, 0, fxWidth, fxHeight);
+      fxParticles.forEach(function (p) {
+        if (fxType === 'stars') {
+          var alpha = p.alpha * (0.45 + 0.55 * Math.sin(timestamp / 600 + p.phase));
+          fxContext.fillStyle = 'rgba(255, 244, 194, ' + Math.max(0, alpha) + ')';
+          fxContext.beginPath();
+          fxContext.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          fxContext.fill();
+          fxContext.fillRect(p.x - p.r * 2, p.y - 0.5, p.r * 4, 1);
+          fxContext.fillRect(p.x - 0.5, p.y - p.r * 2, 1, p.r * 4);
+          return;
+        }
+
+        p.x += p.vx + Math.sin(timestamp / 1200 + p.phase) * 0.25;
+        p.y += p.vy;
+        p.rotation += p.vr;
+        if (p.y > fxHeight + 12) {
+          p.y = -12;
+          p.x = Math.random() * fxWidth;
+        }
+        if (p.x < -12) p.x = fxWidth + 12;
+        if (p.x > fxWidth + 12) p.x = -12;
+
+        if (fxType === 'snow') {
+          fxContext.fillStyle = 'rgba(255, 255, 255, ' + p.alpha + ')';
+          fxContext.beginPath();
+          fxContext.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          fxContext.fill();
+        } else {
+          fxContext.save();
+          fxContext.translate(p.x, p.y);
+          fxContext.rotate(p.rotation);
+          fxContext.fillStyle = p.color;
+          fxContext.globalAlpha = p.alpha;
+          fxContext.beginPath();
+          fxContext.ellipse(0, 0, p.r * 1.7, p.r, 0, 0, Math.PI * 2);
+          fxContext.fill();
+          fxContext.restore();
+        }
+      });
+      fxFrame = requestAnimationFrame(drawFx);
+    }
+
+    function applyEffect() {
+      if (!fxContext) return;
+      if (fxType === state.effect && (fxFrame !== null || state.effect === 'none')) return;
+      fxType = state.effect;
+      if (fxFrame !== null) {
+        cancelAnimationFrame(fxFrame);
+        fxFrame = null;
+      }
+      fxContext.clearRect(0, 0, fxWidth, fxHeight);
+      if (fxType === 'none') {
+        fxCanvas.hidden = true;
+        return;
+      }
+      fxCanvas.hidden = false;
+      resizeFxCanvas();
+      initFxParticles(fxType);
+      fxFrame = requestAnimationFrame(drawFx);
     }
 
     function playStation(id) {
@@ -681,13 +834,11 @@
         var active = st.id === currentId;
         var loading = active && playState === 'loading';
         var playing = active && playState === 'playing';
-        var action = loading ? '×' : playing ? '⏸' : '▶';
         var actionLabel = loading ? 'Отменить подключение' : playing ? 'Пауза' : 'Слушать';
         return (
-          '<article class="station' + (active ? ' active' : '') + '" data-play="' + st.id + '">' +
+          '<article class="station' + (active ? ' active' : '') + '" data-play="' + st.id + '" role="button" tabindex="0" aria-label="' + actionLabel + '">' +
             '<div class="pic" style="background:' + st.bg + '">' + st.e + '</div>' +
             '<div class="info"><div class="name">' + esc(st.name) + '</div><div class="desc">' + esc(st.desc) + '</div></div>' +
-            '<button class="play-btn' + ((playing || loading) ? ' playing' : '') + '" aria-label="' + actionLabel + '">' + action + '</button>' +
           '</article>'
         );
       }).join('');
@@ -712,6 +863,7 @@
     function renderSettings() {
       applyTheme();
       applyUiSize();
+      applyEffect();
       document.querySelectorAll('[data-setting]').forEach(function (btn) {
         var active = state[btn.getAttribute('data-setting')] === btn.getAttribute('data-value');
         btn.classList.toggle('on', active);
@@ -794,6 +946,15 @@
       if (stCard) { playStation(stCard.getAttribute('data-play')); return; }
     });
 
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      var stCard = ev.target.closest('[data-play]');
+      if (stCard) {
+        ev.preventDefault();
+        playStation(stCard.getAttribute('data-play'));
+      }
+    });
+
     el('headerToggle').onclick = togglePlay;
     el('openSettingsBtn').onclick = function () { openSheet('settingsSheet'); };
     el('closeSettingsBtn').onclick = closeSheets;
@@ -821,6 +982,14 @@
       toast('Волна добавлена');
     };
 
+    window.addEventListener('scroll', updateHeroCompact, { passive: true });
+    window.addEventListener('resize', function () {
+      if (fxType !== 'none') {
+        resizeFxCanvas();
+        initFxParticles(fxType);
+      }
+    });
+    updateHeroCompact();
     renderSettings();
     renderContent();
     updateAudioUI();
