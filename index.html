@@ -151,7 +151,7 @@
       padding: 24px 20px 22px;
       border-radius: 0 0 28px 28px;
       overflow: hidden;
-      transition: padding .25s ease, box-shadow .25s ease;
+      transition: padding .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1);
     }
 
     .hero.compact {
@@ -188,7 +188,7 @@
       line-height: 1.12;
       letter-spacing: -.02em;
       max-width: 76%;
-      transition: font-size .25s ease;
+      transition: font-size .45s cubic-bezier(.22,1,.36,1);
     }
 
     .tag {
@@ -209,7 +209,7 @@
       border-radius: 99px;
       font-size: calc(13.5px * var(--ui-scale));
       font-weight: 700;
-      transition: padding .25s ease, font-size .25s ease;
+      transition: padding .45s cubic-bezier(.22,1,.36,1), font-size .45s cubic-bezier(.22,1,.36,1);
     }
 
     .dot {
@@ -238,7 +238,7 @@
       background: #ffffff1a;
       border: 1px solid #ffffff26;
       border-radius: 18px;
-      transition: margin .25s ease, padding .25s ease;
+      transition: margin .45s cubic-bezier(.22,1,.36,1), padding .45s cubic-bezier(.22,1,.36,1);
     }
 
     .header-player-top {
@@ -275,14 +275,14 @@
       align-items: center;
       gap: 10px;
       margin-top: 10px;
-      transition: margin .25s ease;
+      transition: margin .45s cubic-bezier(.22,1,.36,1);
     }
 
     .header-volume input[type="range"] {
       flex: 1;
       height: 32px;
       accent-color: var(--accent2);
-      transition: height .25s ease;
+      transition: height .45s cubic-bezier(.22,1,.36,1);
     }
 
     .header-volume input[type="range"]::-webkit-slider-thumb {
@@ -294,7 +294,7 @@
       max-height: 60px;
       opacity: 1;
       overflow: hidden;
-      transition: max-height .25s ease, opacity .25s ease, margin .25s ease;
+      transition: max-height .45s cubic-bezier(.22,1,.36,1), opacity .45s cubic-bezier(.22,1,.36,1), margin .45s cubic-bezier(.22,1,.36,1);
     }
 
     .hero.compact h1 { font-size: calc(22px * var(--ui-scale)); }
@@ -308,7 +308,7 @@
     .hero.compact .header-player {
       margin-top: 8px;
       padding: 8px 10px;
-      transition: margin .25s ease, padding .25s ease;
+      transition: margin .45s cubic-bezier(.22,1,.36,1), padding .45s cubic-bezier(.22,1,.36,1);
     }
     .hero.compact .header-volume { margin-top: 6px; }
     .hero.compact .header-volume input[type="range"] { height: 24px; }
@@ -440,6 +440,30 @@
       border-color: var(--accent);
       color: var(--on-accent);
     }
+
+    .setting-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: calc(16px * var(--ui-scale));
+    }
+
+    .toggle-icon {
+      display: inline-block;
+      transition: transform .45s cubic-bezier(.22,1,.36,1);
+    }
+
+    .setting-toggle[aria-expanded="true"] .toggle-icon { transform: rotate(90deg); }
+    #customPanel { margin-top: 10px; }
+    #customPanel[hidden] { display: none; }
 
     .field {
       width: 100%;
@@ -584,11 +608,16 @@
     </div>
 
     <div class="setting-group">
-      <div class="setting-label">Мои волны</div>
-      <div class="custom-stations-list" id="customStationsList"></div>
-      <input class="field" id="customName" placeholder="Название станции">
-      <input class="field" id="customUrl" type="url" placeholder="Ссылка https://...">
-      <button class="btn primary" id="saveCustomBtn">Добавить волну</button>
+      <button class="setting-toggle" id="toggleCustomBtn" aria-expanded="false">
+        <span>Мои волны</span>
+        <span class="toggle-icon" id="customToggleIcon">▸</span>
+      </button>
+      <div id="customPanel" hidden>
+        <div class="custom-stations-list" id="customStationsList"></div>
+        <input class="field" id="customName" placeholder="Название станции">
+        <input class="field" id="customUrl" type="url" placeholder="Ссылка https://...">
+        <button class="btn primary" id="saveCustomBtn">Добавить волну</button>
+      </div>
     </div>
 
     <button class="btn alt" id="closeSettingsBtn">Готово</button>
@@ -616,7 +645,8 @@
       lastStationId: 'vera',
       uiSize: 'normal',
       theme: 'classic',
-      effect: 'none'
+      effect: 'none',
+      customExpanded: false
     };
 
     try {
@@ -627,6 +657,7 @@
       if (['normal', 'large', 'xlarge'].indexOf(saved.uiSize) !== -1) state.uiSize = saved.uiSize;
       if (['classic', 'pastel', 'lilac', 'sea', 'dark'].indexOf(saved.theme) !== -1) state.theme = saved.theme;
       if (['none', 'snow', 'petals', 'stars'].indexOf(saved.effect) !== -1) state.effect = saved.effect;
+      if (typeof saved.customExpanded === 'boolean') state.customExpanded = saved.customExpanded;
     } catch (e) {}
 
     var audio = new Audio();
@@ -651,7 +682,8 @@
           lastStationId: currentId,
           uiSize: state.uiSize,
           theme: state.theme,
-          effect: state.effect
+          effect: state.effect,
+          customExpanded: state.customExpanded
         }));
       } catch (e) {}
     }
@@ -683,7 +715,12 @@
 
     function updateHeroCompact() {
       var y = window.scrollY || window.pageYOffset || 0;
-      el('hero').classList.toggle('compact', y > 40);
+      var hero = el('hero');
+      if (!hero.classList.contains('compact') && y > 80) {
+        hero.classList.add('compact');
+      } else if (hero.classList.contains('compact') && y < 20) {
+        hero.classList.remove('compact');
+      }
     }
 
     var fxCanvas = el('fxCanvas');
@@ -722,17 +759,44 @@
       }
     }
 
+    function fxColor(type) {
+      var dark = state.theme === 'dark';
+      if (type === 'snow') {
+        if (dark) return '#ffffff';
+        if (state.theme === 'pastel') return '#d89ab0';
+        if (state.theme === 'lilac') return '#b39ddb';
+        if (state.theme === 'sea') return '#7fc8c9';
+        return '#9bb7d4';
+      }
+      if (type === 'petals') {
+        if (dark) return '#f3b6c8';
+        if (state.theme === 'pastel') return '#d86f92';
+        if (state.theme === 'lilac') return '#9a7bd0';
+        if (state.theme === 'sea') return '#4fa3a8';
+        return '#c98a5a';
+      }
+      if (dark) return '#fff4c2';
+      if (state.theme === 'pastel') return '#d86f92';
+      if (state.theme === 'lilac') return '#8a6fb8';
+      if (state.theme === 'sea') return '#3f8f96';
+      return '#d99a2b';
+    }
+
     function drawFx(timestamp) {
+      var color = fxColor(fxType);
       fxContext.clearRect(0, 0, fxWidth, fxHeight);
       fxParticles.forEach(function (p) {
         if (fxType === 'stars') {
           var alpha = p.alpha * (0.45 + 0.55 * Math.sin(timestamp / 600 + p.phase));
-          fxContext.fillStyle = 'rgba(255, 244, 194, ' + Math.max(0, alpha) + ')';
+          fxContext.save();
+          fxContext.globalAlpha = Math.max(0, alpha);
+          fxContext.fillStyle = color;
           fxContext.beginPath();
           fxContext.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           fxContext.fill();
           fxContext.fillRect(p.x - p.r * 2, p.y - 0.5, p.r * 4, 1);
           fxContext.fillRect(p.x - 0.5, p.y - p.r * 2, 1, p.r * 4);
+          fxContext.restore();
           return;
         }
 
@@ -746,22 +810,21 @@
         if (p.x < -12) p.x = fxWidth + 12;
         if (p.x > fxWidth + 12) p.x = -12;
 
+        fxContext.save();
+        fxContext.globalAlpha = p.alpha;
+        fxContext.fillStyle = color;
         if (fxType === 'snow') {
-          fxContext.fillStyle = 'rgba(255, 255, 255, ' + p.alpha + ')';
           fxContext.beginPath();
           fxContext.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           fxContext.fill();
         } else {
-          fxContext.save();
           fxContext.translate(p.x, p.y);
           fxContext.rotate(p.rotation);
-          fxContext.fillStyle = p.color;
-          fxContext.globalAlpha = p.alpha;
           fxContext.beginPath();
           fxContext.ellipse(0, 0, p.r * 1.7, p.r, 0, 0, Math.PI * 2);
           fxContext.fill();
-          fxContext.restore();
         }
+        fxContext.restore();
       });
       fxFrame = requestAnimationFrame(drawFx);
     }
@@ -864,6 +927,8 @@
       applyTheme();
       applyUiSize();
       applyEffect();
+      el('toggleCustomBtn').setAttribute('aria-expanded', state.customExpanded ? 'true' : 'false');
+      el('customPanel').hidden = !state.customExpanded;
       document.querySelectorAll('[data-setting]').forEach(function (btn) {
         var active = state[btn.getAttribute('data-setting')] === btn.getAttribute('data-value');
         btn.classList.toggle('on', active);
@@ -958,6 +1023,11 @@
     el('headerToggle').onclick = togglePlay;
     el('openSettingsBtn').onclick = function () { openSheet('settingsSheet'); };
     el('closeSettingsBtn').onclick = closeSheets;
+    el('toggleCustomBtn').onclick = function () {
+      state.customExpanded = !state.customExpanded;
+      saveState();
+      renderSettings();
+    };
     el('shade').onclick = closeSheets;
 
     el('volRange').value = state.volume;
