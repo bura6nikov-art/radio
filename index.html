@@ -16,7 +16,6 @@
       --accent2: #e3a03d;
       --shadow: 0 8px 24px rgba(55, 32, 18, .07);
       --shadow-accent: 0 8px 24px rgba(184, 91, 44, .10);
-      --reader-size: 19px;
     }
 
     * {
@@ -29,10 +28,10 @@
       background: var(--bg);
       color: var(--ink);
       font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      padding-bottom: 150px;
+      padding-bottom: 110px;
     }
 
-    body.no-mini { padding-bottom: 92px; }
+    body.no-mini { padding-bottom: 24px; }
     body.sheet-open { overflow: hidden; }
 
     button, input {
@@ -211,117 +210,11 @@
     .play-btn:active { transform: scale(.96); }
     .play-btn.playing { background: var(--ink); }
 
-    /* Карточки постов в ленте */
-    .post-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
-    }
-
-    .post-card:hover {
-      transform: translateY(-1px);
-      border-color: #d9c3ac;
-    }
-
-    .post-card:active {
-      transform: scale(.99);
-      border-color: var(--accent);
-    }
-
-    .post-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
-      font-weight: 750;
-      color: var(--accent);
-      margin-bottom: 7px;
-    }
-
-    .post-title {
-      margin: 0 0 7px;
-      font-size: 19px;
-      line-height: 1.28;
-      font-weight: 850;
-    }
-
-    .post-preview {
-      margin: 0 0 10px;
-      color: var(--muted);
-      font-size: 14.5px;
-      line-height: 1.5;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .post-open {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .post-featured {
-      background: linear-gradient(135deg, #fff6ec, #f5eadc);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: var(--shadow-accent);
-      cursor: pointer;
-      transition: transform .15s ease, border-color .15s ease;
-    }
-
-    .post-featured:hover {
-      transform: translateY(-1px);
-      border-color: var(--accent);
-    }
-
-    .post-featured:active { transform: scale(.995); }
-    .post-featured .post-title { font-size: 22px; }
-    .post-featured .post-preview { -webkit-line-clamp: 4; }
-
-    .post-list {
-      display: grid;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .post-list-title {
-      margin: 2px 2px 0;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-    }
-
-    .post-compact {
-      padding: 14px;
-      border-radius: 18px;
-      box-shadow: none;
-    }
-
-    .post-compact .post-title { font-size: 17px; }
-    .post-compact .post-preview { -webkit-line-clamp: 2; }
-
-    .empty-state {
-      padding: 24px 18px;
-      border: 1px dashed var(--line);
-      border-radius: 20px;
-      color: var(--muted);
-      text-align: center;
-    }
-
     .mini {
       position: fixed;
       left: 12px;
       right: 12px;
-      bottom: calc(76px + env(safe-area-inset-bottom));
+      bottom: calc(12px + env(safe-area-inset-bottom));
       z-index: 8;
       display: flex;
       align-items: center;
@@ -379,41 +272,6 @@
     .mini-go:hover { transform: scale(1.04); }
     .mini-go:active { transform: scale(.96); }
 
-    .tabbar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 9;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: rgba(255, 250, 244, .97);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--line);
-      padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
-    }
-
-    .tab-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      padding: 7px 6px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      font-weight: 750;
-      color: var(--muted);
-      transition: background .15s ease, color .15s ease;
-    }
-
-    .tab-btn span { font-size: 20px; line-height: 1; }
-    .tab-btn.on {
-      background: #f5eadc;
-      color: var(--ink);
-      box-shadow: inset 0 0 0 1px var(--line);
-    }
-
     .shade {
       position: fixed;
       inset: 0;
@@ -444,67 +302,6 @@
     .sheet.show { transform: none; }
     .grab { width: 42px; height: 5px; border-radius: 9px; background: #d8c7b6; margin: 4px auto 14px; }
     .sheet h2 { margin: 0 0 12px; font-size: 21px; line-height: 1.28; }
-
-    /* Полноэкранная читалка поста внутри приложения */
-    .reader-sheet {
-      max-height: 94vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .reader-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 13px;
-      font-weight: 750;
-      color: var(--accent);
-    }
-
-    .font-ctl {
-      display: flex;
-      gap: 6px;
-    }
-
-    .reader-title {
-      margin: 0 0 14px;
-      font-size: 24px;
-      line-height: 1.25;
-    }
-
-    .reader-close {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border-radius: 12px;
-      font-size: 20px;
-      line-height: 1;
-    }
-
-    .reader-scroll {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 12px;
-      font-size: var(--reader-size);
-      line-height: 1.72;
-    }
-
-    .reader-scroll p {
-      margin: 0 0 14px;
-    }
-
-    .reader-scroll p:last-child {
-      margin-bottom: 0;
-    }
 
     .vol-row {
       display: flex;
@@ -547,7 +344,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 140px;
+      bottom: 90px;
       transform: translate(-50%, 14px);
       background: var(--ink);
       color: #fff;
@@ -571,7 +368,7 @@
     <div class="hero-ico" id="heroIcon" aria-hidden="true">🕊️</div>
     <div class="kicker" id="heroKicker">Радио · Вера и книги</div>
     <h1 id="heroTitle">Светлый эфир</h1>
-    <p class="tag" id="heroTag">Спокойное радио и посты на каждый день.</p>
+    <p class="tag" id="heroTag">Спокойное радио на каждый день.</p>
     <div class="status idle" id="status">
       <span class="dot"></span>
       <span id="statusText">Нажмите на волну, чтобы включить</span>
@@ -592,11 +389,6 @@
     <button class="mini-go" id="miniToggle" aria-label="Пауза или воспроизведение">▶</button>
   </div>
 
-  <nav class="tabbar">
-    <button class="tab-btn on" data-tab="radio"><span>📻</span>Радио</button>
-    <button class="tab-btn" data-tab="read"><span>📖</span>Чтение</button>
-  </nav>
-
   <div class="shade" id="shade"></div>
 
   <section class="sheet" id="playerSheet" aria-modal="true" role="dialog">
@@ -609,21 +401,6 @@
     </div>
     <button class="btn primary" id="npToggle">Пауза / Включить</button>
     <button class="btn alt" id="closePlayerBtn">Закрыть</button>
-  </section>
-
-  <section class="sheet reader-sheet" id="readerSheet" aria-modal="true" role="dialog">
-    <div class="grab"></div>
-    <div class="reader-head">
-      <span id="readerMeta"></span>
-      <div class="font-ctl">
-        <button class="pill-btn" data-font="-2" aria-label="Уменьшить шрифт">А−</button>
-        <button class="pill-btn" data-font="2" aria-label="Увеличить шрифт">А+</button>
-        <button class="pill-btn reader-close" id="closeReaderTopBtn" aria-label="Закрыть">×</button>
-      </div>
-    </div>
-    <h2 class="reader-title" id="readerTitle"></h2>
-    <div class="reader-scroll" id="readerBody"></div>
-    <button class="btn alt" id="closeReaderBtn">Закрыть</button>
   </section>
 
   <section class="sheet" id="addSheet" aria-modal="true" role="dialog">
@@ -649,64 +426,19 @@
       { id: 'azbyka-psaltir', e: '🙏', bg: '#f1dfcc', name: 'Неусыпаемая Псалтирь', desc: 'Псалмы на русском языке', url: 'https://radio.azbyka.ru/psaltir-rus' }
     ];
 
-    var RSS_FEEDS = [
-      { source: 'Радио ВЕРА', url: 'https://radiovera.ru/feed/' },
-      { source: 'Фома', url: 'https://foma.ru/feed' },
-      { source: 'Азбука веры', url: 'https://azbyka.ru/feed/' },
-      { source: 'Правмир', url: 'https://www.pravmir.ru/feed/' },
-      { source: 'Екатеринбургская епархия', url: 'https://www.ekaterinburg-eparhia.ru/feed/' }
-    ];
-
-    var FALLBACK_POSTS = [
-      {
-        source: 'На каждый день',
-        date: 'Сегодня',
-        title: 'О тихом утре',
-        paragraphs: [
-          'Не обязательно начинать день с тревоги и спешки. Достаточно нескольких спокойных минут, прежде чем откроется телефон.',
-          'Господи, дай сил провести этот день с миром в сердце и терпением к близким. Помоги не обижаться по мелочам и заметить добро рядом.'
-        ]
-      },
-      {
-        source: 'Притча',
-        date: 'Вчера',
-        title: 'Два кувшина',
-        paragraphs: [
-          'Один человек нёс два кувшина — с водой и с маслом. На узкой тропе оба ударились о камень и разбились.',
-          'В испытаниях всегда видно, чем на самом деле наполнено сердце: обидой или теплом.'
-        ]
-      },
-      {
-        source: 'Слово',
-        date: 'Недавно',
-        title: 'Не спешить с выводом',
-        paragraphs: [
-          'Мы редко знаем всю историю человека по одной резкой фразе. Иногда за усталостью стоит обычная боль.',
-          'Пауза перед ответом часто бережёт отношения лучше любых слов.'
-        ]
-      }
-    ];
-
     var STORE = 'svetly_posts_v2';
-    var CACHE_TTL = 6 * 60 * 60 * 1000;
 
     var state = {
-      tab: 'radio',
       customStations: [],
       volume: 0.85,
-      fontSize: 19,
-      lastStationId: 'vera',
-      postsCache: { updatedAt: 0, items: [] }
+      lastStationId: 'vera'
     };
 
     try {
       var saved = JSON.parse(localStorage.getItem(STORE) || '{}');
-      if (saved.tab === 'read' || saved.tab === 'radio') state.tab = saved.tab;
       if (Array.isArray(saved.customStations)) state.customStations = saved.customStations;
       if (typeof saved.volume === 'number') state.volume = saved.volume;
-      if (typeof saved.fontSize === 'number') state.fontSize = Math.min(25, Math.max(16, saved.fontSize));
       if (saved.lastStationId) state.lastStationId = saved.lastStationId;
-      if (saved.postsCache && Array.isArray(saved.postsCache.items)) state.postsCache = saved.postsCache;
     } catch (e) {}
 
     var audio = new Audio();
@@ -715,7 +447,6 @@
 
     var currentId = state.lastStationId;
     var playState = 'idle';
-    var syncing = false;
 
     function el(id) { return document.getElementById(id); }
     function esc(s) {
@@ -727,12 +458,9 @@
     function saveState() {
       try {
         localStorage.setItem(STORE, JSON.stringify({
-          tab: state.tab,
           customStations: state.customStations,
           volume: state.volume,
-          fontSize: state.fontSize,
-          lastStationId: currentId,
-          postsCache: state.postsCache
+          lastStationId: currentId
         }));
       } catch (e) {}
     }
@@ -751,126 +479,6 @@
       var list = stations();
       for (var i = 0; i < list.length; i++) if (list[i].id === currentId) return list[i];
       return list[0];
-    }
-
-    function plainText(html) {
-      var d = document.createElement('div');
-      d.innerHTML = html || '';
-      return (d.textContent || '').replace(/\s+/g, ' ').trim();
-    }
-
-    function extractParagraphs(item) {
-      var d = document.createElement('div');
-      d.innerHTML = item.content || item.description || '';
-      var paras = [];
-      d.querySelectorAll('p, blockquote').forEach(function (node) {
-        var txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
-        if (txt.length > 1) paras.push(txt);
-      });
-      if (!paras.length) {
-        var raw = plainText(item.content || item.description || '');
-        if (raw) {
-          (raw.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || []).forEach(function (chunk) {
-            var text = chunk.trim();
-            if (text) paras.push(text);
-          });
-        }
-      }
-      return paras;
-    }
-
-    function toPost(item, source) {
-      var paras = extractParagraphs(item);
-      var dateStr = '';
-      if (item.pubDate) {
-        var dt = new Date(item.pubDate.replace(' ', 'T'));
-        if (!isNaN(dt)) dateStr = dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-      }
-      return {
-        source: source,
-        date: dateStr,
-        title: plainText(item.title || ''),
-        paragraphs: paras.length ? paras : [plainText(item.description || '')]
-      };
-    }
-
-    function fetchFeed(feed) {
-      var timer;
-      var timeout = new Promise(function (_, reject) {
-        timer = setTimeout(function () {
-          reject(new Error('Timeout'));
-        }, 10000);
-      });
-
-      var request = Promise.resolve().then(function () {
-        return fetch(
-          'https://api.rss2json.com/v1/api.json?rss_url=' +
-          encodeURIComponent(feed.url)
-        );
-      }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      }).then(function (data) {
-        if (!data || !Array.isArray(data.items)) {
-          throw new Error('Bad RSS response');
-        }
-        return data.items.slice(0, 8).map(function (item) {
-          return toPost(item, feed.source);
-        });
-      });
-
-      return Promise.race([request, timeout]).then(function (result) {
-        clearTimeout(timer);
-        return result;
-      }, function (err) {
-        clearTimeout(timer);
-        throw err;
-      });
-    }
-
-    function getPosts() {
-      return (state.postsCache.items && state.postsCache.items.length)
-        ? state.postsCache.items
-        : FALLBACK_POSTS;
-    }
-
-    function syncPosts(force, silent) {
-      if (syncing) return;
-      var fresh = state.postsCache.updatedAt &&
-        (Date.now() - state.postsCache.updatedAt < CACHE_TTL);
-      if (!force && fresh && state.postsCache.items.length) return;
-
-      syncing = true;
-      renderTopBar('Загружаем посты...');
-
-      function done() {
-        syncing = false;
-        renderTopBar();
-        if (state.tab === 'read') renderContent();
-      }
-
-      Promise.all(RSS_FEEDS.map(function (feed) {
-        return fetchFeed(feed).catch(function () { return []; });
-      })).then(function (results) {
-        var posts = [];
-        var seen = {};
-
-        results.forEach(function (items) {
-          items.forEach(function (post) {
-            if (!post.title || seen[post.title]) return;
-            seen[post.title] = true;
-            posts.push(post);
-          });
-        });
-
-        if (posts.length) {
-          state.postsCache = { updatedAt: Date.now(), items: posts };
-          saveState();
-          if (force && !silent) toast('Посты обновлены');
-        } else if (force && !silent) {
-          toast('Нет связи — показаны сохранённые');
-        }
-      }).then(done, done);
     }
 
     function playStation(id) {
@@ -913,99 +521,30 @@
     });
     audio.addEventListener('error', function () { if (audio.getAttribute('src')) { playState = 'error'; updateAudioUI(); } });
 
-    function renderTabs() {
-      document.querySelectorAll('.tabbar .tab-btn').forEach(function (b) {
-        b.classList.toggle('on', b.getAttribute('data-tab') === state.tab);
-      });
-    }
-
-    function renderTopBar(note) {
-      var bar = el('topBar');
-      if (state.tab === 'radio') {
-        bar.innerHTML = '<span>Волны</span><button class="pill-btn" id="openAddBtn">+ Своя волна</button>';
-      } else {
-        var stamp = note || (state.postsCache.updatedAt
-          ? 'Обновлено: ' + new Date(state.postsCache.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-          : 'Чтение');
-        bar.innerHTML =
-          '<span>' + esc(stamp) + '</span>' +
-          '<button class="pill-btn" id="refreshBtn">Обновить</button>';
-      }
+    function renderTopBar() {
+      el('topBar').innerHTML = '<span>Волны</span><button class="pill-btn" id="openAddBtn">+ Своя волна</button>';
     }
 
     function renderContent() {
-      if (state.tab === 'radio') {
-        el('heroKicker').textContent = 'Радио · Вера и книги';
-        el('heroTitle').textContent = 'Светлый эфир';
-        el('heroTag').textContent = 'Спокойное радио и посты на каждый день.';
-        el('heroIcon').textContent = '🕊️';
+      el('heroKicker').textContent = 'Радио · Вера и книги';
+      el('heroTitle').textContent = 'Светлый эфир';
+      el('heroTag').textContent = 'Спокойное радио на каждый день.';
+      el('heroIcon').textContent = '🕊️';
 
-        el('content').innerHTML = stations().map(function (st) {
-          var active = st.id === currentId;
-          var loading = active && playState === 'loading';
-          var playing = active && playState === 'playing';
-          var action = loading ? '×' : playing ? '⏸' : '▶';
-          var actionLabel = loading ? 'Отменить подключение' : playing ? 'Пауза' : 'Слушать';
-          return (
-            '<article class="station' + (active ? ' active' : '') + '" data-play="' + st.id + '">' +
-              '<div class="pic" style="background:' + st.bg + '">' + st.e + '</div>' +
-              '<div class="info"><div class="name">' + esc(st.name) + '</div><div class="desc">' + esc(st.desc) + '</div></div>' +
-              '<button class="play-btn' + ((playing || loading) ? ' playing' : '') + '" aria-label="' + actionLabel + '">' + action + '</button>' +
-            '</article>'
-          );
-        }).join('');
-      } else {
-        el('heroKicker').textContent = 'Для души';
-        el('heroTitle').textContent = 'Чтение на сегодня';
-        el('heroTag').textContent = 'Спокойные тексты на каждый день.';
-        el('heroIcon').textContent = '📖';
-
-        var posts = getPosts();
-        if (!posts.length) {
-          el('content').innerHTML = '<div class="empty-state">Посты пока не загрузились. Нажми «Обновить».</div>';
-          return;
-        }
-
-        var featured = posts[0];
-        var rest = posts.slice(1);
-        var featuredHtml =
-          '<article class="post-featured" data-post="0">' +
-            '<div class="post-meta"><span>' + esc(featured.source) + '</span><span>' + esc(featured.date) + '</span></div>' +
-            '<h2 class="post-title">' + esc(featured.title) + '</h2>' +
-            '<p class="post-preview">' + esc(featured.paragraphs.join(' ')) + '</p>' +
-            '<div class="post-open">Читать →</div>' +
-          '</article>';
-
-        var listHtml = '';
-        if (rest.length) {
-          listHtml =
-            '<div class="post-list">' +
-              '<div class="post-list-title">Ещё почитать</div>' +
-              rest.map(function (p, idx) {
-                return (
-                  '<article class="post-card post-compact" data-post="' + (idx + 1) + '">' +
-                    '<div class="post-meta"><span>' + esc(p.source) + '</span><span>' + esc(p.date) + '</span></div>' +
-                    '<h2 class="post-title">' + esc(p.title) + '</h2>' +
-                    '<p class="post-preview">' + esc(p.paragraphs.join(' ')) + '</p>' +
-                  '</article>'
-                );
-              }).join('') +
-            '</div>';
-        }
-
-        el('content').innerHTML = featuredHtml + listHtml;
-      }
-    }
-
-    function openPost(idx) {
-      var p = getPosts()[idx];
-      if (!p) return;
-      el('readerMeta').textContent = [p.source, p.date].filter(Boolean).join(' · ');
-      el('readerTitle').textContent = p.title;
-      document.documentElement.style.setProperty('--reader-size', state.fontSize + 'px');
-      el('readerBody').innerHTML = p.paragraphs.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
-      el('readerBody').scrollTop = 0;
-      openSheet('readerSheet');
+      el('content').innerHTML = stations().map(function (st) {
+        var active = st.id === currentId;
+        var loading = active && playState === 'loading';
+        var playing = active && playState === 'playing';
+        var action = loading ? '×' : playing ? '⏸' : '▶';
+        var actionLabel = loading ? 'Отменить подключение' : playing ? 'Пауза' : 'Слушать';
+        return (
+          '<article class="station' + (active ? ' active' : '') + '" data-play="' + st.id + '">' +
+            '<div class="pic" style="background:' + st.bg + '">' + st.e + '</div>' +
+            '<div class="info"><div class="name">' + esc(st.name) + '</div><div class="desc">' + esc(st.desc) + '</div></div>' +
+            '<button class="play-btn' + ((playing || loading) ? ' playing' : '') + '" aria-label="' + actionLabel + '">' + action + '</button>' +
+          '</article>'
+        );
+      }).join('');
     }
 
     function updateAudioUI() {
@@ -1049,7 +588,7 @@
         el('mini').classList.remove('show');
         document.body.classList.add('no-mini');
       }
-      if (state.tab === 'radio') renderContent();
+      renderContent();
     }
 
     function openSheet(id) {
@@ -1062,46 +601,20 @@
       document.body.classList.remove('sheet-open');
       el('shade').classList.remove('show');
       el('playerSheet').classList.remove('show');
-      el('readerSheet').classList.remove('show');
       el('addSheet').classList.remove('show');
     }
 
     document.addEventListener('click', function (ev) {
-      var tab = ev.target.closest('[data-tab]');
-      if (tab) {
-        state.tab = tab.getAttribute('data-tab');
-        saveState();
-        renderTabs();
-        renderTopBar();
-        renderContent();
-        if (state.tab === 'read') syncPosts(false);
-        return;
-      }
-
       var stCard = ev.target.closest('[data-play]');
       if (stCard) { playStation(stCard.getAttribute('data-play')); return; }
 
-      var postCard = ev.target.closest('[data-post]');
-      if (postCard) { openPost(Number(postCard.getAttribute('data-post'))); return; }
-
-      var fontBtn = ev.target.closest('[data-font]');
-      if (fontBtn) {
-        state.fontSize = Math.min(25, Math.max(16, state.fontSize + Number(fontBtn.getAttribute('data-font'))));
-        saveState();
-        document.documentElement.style.setProperty('--reader-size', state.fontSize + 'px');
-        return;
-      }
-
       if (ev.target.closest('#openAddBtn')) { openSheet('addSheet'); return; }
-      if (ev.target.closest('#refreshBtn')) { syncPosts(true); return; }
     });
 
     el('miniToggle').onclick = togglePlay;
     el('npToggle').onclick = togglePlay;
     el('openPlayerBtn').onclick = function () { openSheet('playerSheet'); };
     el('closePlayerBtn').onclick = closeSheets;
-    el('closeReaderBtn').onclick = closeSheets;
-    el('closeReaderTopBtn').onclick = closeSheets;
     el('cancelAddBtn').onclick = closeSheets;
     el('shade').onclick = closeSheets;
 
@@ -1127,11 +640,9 @@
       playStation(st.id);
     };
 
-    renderTabs();
     renderTopBar();
     renderContent();
     updateAudioUI();
-    syncPosts(true, true);
   </script>
 </body>
 </html>
