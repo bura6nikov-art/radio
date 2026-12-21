@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#2b1d16">
-  <title>Светлый эфир</title>
+  <title>Светлый эфир — православное радио</title>
   <style>
     :root {
       --bg: #f7f1ea;
@@ -60,12 +60,54 @@
       overflow: hidden;
     }
 
-    .hero-ico {
+    .hero-settings {
       position: absolute;
-      right: 22px;
-      top: 20px;
-      font-size: 54px;
-      user-select: none;
+      right: 16px;
+      top: 16px;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #ffffff26;
+      border-radius: 14px;
+      background: #ffffff1a;
+      color: #fff7ee;
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+    }
+
+    .header-player {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #ffffff1a;
+      border: 1px solid #ffffff26;
+      border-radius: 16px;
+    }
+
+    .header-player[hidden] { display: none; }
+
+    .header-player-name {
+      flex: 1;
+      min-width: 0;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-btn {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent2);
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
     }
 
     .kicker {
@@ -122,17 +164,6 @@
     @keyframes connectPulse {
       0%, 100% { box-shadow: 0 0 0 4px #e3a03d33; }
       50% { box-shadow: 0 0 0 8px #e3a03d11; }
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 14px 16px 6px;
-      font-size: 13.5px;
-      color: var(--muted);
-      font-weight: 700;
     }
 
     .pill-btn {
@@ -209,6 +240,19 @@
     .play-btn:hover { transform: scale(1.04); }
     .play-btn:active { transform: scale(.96); }
     .play-btn.playing { background: var(--ink); }
+
+    .station-volume {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+    }
 
     .mini {
       position: fixed;
@@ -315,6 +359,84 @@
     }
 
     .vol-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    #volRange[hidden] { display: none; }
+
+    .volume-buttons {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .volume-buttons[hidden] { display: none; }
+
+    .volume-btn {
+      flex: none;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 28px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .volume-pct {
+      min-width: 56px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .vol-row.volume-slider-large input[type="range"] { height: 36px; }
+    .vol-row.volume-slider-large input[type="range"]::-webkit-slider-thumb {
+      width: 28px;
+      height: 28px;
+    }
+
+    .settings-sheet {
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .setting-group { margin-bottom: 16px; }
+    .setting-label { margin-bottom: 8px; font-weight: 800; }
+    .setting-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .setting-option.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .custom-stations-list { display: grid; gap: 8px; margin-bottom: 12px; }
+
+    .custom-station {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .custom-info { flex: 1; min-width: 0; }
+    .custom-info b { display: block; }
+    .custom-info small {
+      display: block;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .custom-delete {
+      width: auto;
+      margin: 0;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .custom-empty { color: var(--muted); margin-bottom: 12px; }
 
     .field {
       width: 100%;
@@ -365,17 +487,21 @@
 <body class="no-mini">
 
   <header class="hero">
-    <div class="hero-ico" id="heroIcon" aria-hidden="true">🕊️</div>
-    <div class="kicker" id="heroKicker">Радио · Вера и книги</div>
-    <h1 id="heroTitle">Светлый эфир</h1>
+    <button class="hero-settings" id="openSettingsBtn" aria-label="Настройки">⚙️</button>
+    <div class="kicker" id="heroKicker">Светлый эфир</div>
+    <h1 id="heroTitle">Православное радио</h1>
     <p class="tag" id="heroTag">Спокойное радио на каждый день.</p>
     <div class="status idle" id="status">
       <span class="dot"></span>
       <span id="statusText">Нажмите на волну, чтобы включить</span>
     </div>
+    <div class="header-player" id="headerPlayer" hidden>
+      <span class="header-player-name" id="headerStationName"></span>
+      <button class="header-btn" id="headerToggle" aria-label="Пауза или воспроизведение">▶</button>
+      <button class="header-btn" id="headerVolumeBtn" aria-label="Громкость">🔊</button>
+    </div>
   </header>
 
-  <div class="top-bar" id="topBar"></div>
   <main class="list" id="content"></main>
 
   <div class="mini" id="mini">
@@ -394,22 +520,51 @@
   <section class="sheet" id="playerSheet" aria-modal="true" role="dialog">
     <div class="grab"></div>
     <h2 id="npTitle">Радио Вера</h2>
-    <div class="vol-row">
+    <div class="vol-row" id="volumeRow">
       <span>🔊</span>
+      <div class="volume-buttons" id="volumeButtons" hidden>
+        <button class="volume-btn" id="volMinus" aria-label="Уменьшить громкость">−</button>
+        <span class="volume-pct" id="volPctButtons">85%</span>
+        <button class="volume-btn" id="volPlus" aria-label="Увеличить громкость">+</button>
+      </div>
       <input type="range" id="volRange" min="0" max="1" step="0.02" value="0.85">
-      <span id="volPct" style="font-weight:800;min-width:40px;text-align:right">85%</span>
+      <span class="volume-pct" id="volPct">85%</span>
     </div>
     <button class="btn primary" id="npToggle">Пауза / Включить</button>
     <button class="btn alt" id="closePlayerBtn">Закрыть</button>
   </section>
 
-  <section class="sheet" id="addSheet" aria-modal="true" role="dialog">
+  <section class="sheet settings-sheet" id="settingsSheet" aria-modal="true" role="dialog">
     <div class="grab"></div>
-    <h2>Добавить волну</h2>
-    <input class="field" id="customName" placeholder="Название станции">
-    <input class="field" id="customUrl" type="url" placeholder="Ссылка https://...">
-    <button class="btn primary" id="saveCustomBtn">Сохранить и включить</button>
-    <button class="btn alt" id="cancelAddBtn">Отмена</button>
+    <h2>Настройки</h2>
+
+    <div class="setting-group">
+      <div class="setting-label">Где показывать станцию</div>
+      <div class="setting-options">
+        <button class="pill-btn setting-option" data-setting="stationLocation" data-value="bottom">Внизу</button>
+        <button class="pill-btn setting-option" data-setting="stationLocation" data-value="top">Вверху</button>
+        <button class="pill-btn setting-option" data-setting="stationLocation" data-value="list">В списке</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">Громкость</div>
+      <div class="setting-options">
+        <button class="pill-btn setting-option" data-setting="volumeControl" data-value="buttons">Крупные кнопки</button>
+        <button class="pill-btn setting-option" data-setting="volumeControl" data-value="slider">Большой ползунок</button>
+        <button class="pill-btn setting-option" data-setting="volumeControl" data-value="compact">Компактно</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">Мои волны</div>
+      <div class="custom-stations-list" id="customStationsList"></div>
+      <input class="field" id="customName" placeholder="Название станции">
+      <input class="field" id="customUrl" type="url" placeholder="Ссылка https://...">
+      <button class="btn primary" id="saveCustomBtn">Добавить волну</button>
+    </div>
+
+    <button class="btn alt" id="closeSettingsBtn">Готово</button>
   </section>
 
   <div class="toast" id="toast"></div>
@@ -431,7 +586,9 @@
     var state = {
       customStations: [],
       volume: 0.85,
-      lastStationId: 'vera'
+      lastStationId: 'vera',
+      stationLocation: 'bottom',
+      volumeControl: 'buttons'
     };
 
     try {
@@ -439,6 +596,8 @@
       if (Array.isArray(saved.customStations)) state.customStations = saved.customStations;
       if (typeof saved.volume === 'number') state.volume = saved.volume;
       if (saved.lastStationId) state.lastStationId = saved.lastStationId;
+      if (['bottom', 'top', 'list'].indexOf(saved.stationLocation) !== -1) state.stationLocation = saved.stationLocation;
+      if (['buttons', 'slider', 'compact'].indexOf(saved.volumeControl) !== -1) state.volumeControl = saved.volumeControl;
     } catch (e) {}
 
     var audio = new Audio();
@@ -460,7 +619,9 @@
         localStorage.setItem(STORE, JSON.stringify({
           customStations: state.customStations,
           volume: state.volume,
-          lastStationId: currentId
+          lastStationId: currentId,
+          stationLocation: state.stationLocation,
+          volumeControl: state.volumeControl
         }));
       } catch (e) {}
     }
@@ -521,15 +682,10 @@
     });
     audio.addEventListener('error', function () { if (audio.getAttribute('src')) { playState = 'error'; updateAudioUI(); } });
 
-    function renderTopBar() {
-      el('topBar').innerHTML = '<span>Волны</span><button class="pill-btn" id="openAddBtn">+ Своя волна</button>';
-    }
-
     function renderContent() {
-      el('heroKicker').textContent = 'Радио · Вера и книги';
-      el('heroTitle').textContent = 'Светлый эфир';
+      el('heroKicker').textContent = 'Светлый эфир';
+      el('heroTitle').textContent = 'Православное радио';
       el('heroTag').textContent = 'Спокойное радио на каждый день.';
-      el('heroIcon').textContent = '🕊️';
 
       el('content').innerHTML = stations().map(function (st) {
         var active = st.id === currentId;
@@ -537,14 +693,62 @@
         var playing = active && playState === 'playing';
         var action = loading ? '×' : playing ? '⏸' : '▶';
         var actionLabel = loading ? 'Отменить подключение' : playing ? 'Пауза' : 'Слушать';
+        var volumeButton = active && state.stationLocation === 'list'
+          ? '<button class="station-volume" data-volume="1" aria-label="Громкость">🔊</button>'
+          : '';
         return (
           '<article class="station' + (active ? ' active' : '') + '" data-play="' + st.id + '">' +
             '<div class="pic" style="background:' + st.bg + '">' + st.e + '</div>' +
             '<div class="info"><div class="name">' + esc(st.name) + '</div><div class="desc">' + esc(st.desc) + '</div></div>' +
+            volumeButton +
             '<button class="play-btn' + ((playing || loading) ? ' playing' : '') + '" aria-label="' + actionLabel + '">' + action + '</button>' +
           '</article>'
         );
       }).join('');
+    }
+
+    function renderCustomStations() {
+      var list = el('customStationsList');
+      if (!state.customStations.length) {
+        list.innerHTML = '<div class="custom-empty">Пока нет своих волн.</div>';
+        return;
+      }
+      list.innerHTML = state.customStations.map(function (st) {
+        return (
+          '<div class="custom-station">' +
+            '<div class="custom-info"><b>' + esc(st.name) + '</b><small>' + esc(st.url) + '</small></div>' +
+            '<button class="btn alt custom-delete" data-delete-custom="' + esc(st.id) + '">Удалить</button>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderVolumeControl() {
+      var buttonsMode = state.volumeControl === 'buttons';
+      el('volumeRow').classList.toggle('volume-slider-large', state.volumeControl === 'slider');
+      el('volumeButtons').hidden = !buttonsMode;
+      el('volRange').hidden = buttonsMode;
+      el('volPct').hidden = buttonsMode;
+      var pct = Math.round(state.volume * 100) + '%';
+      el('volPct').textContent = pct;
+      el('volPctButtons').textContent = pct;
+    }
+
+    function renderSettings() {
+      document.querySelectorAll('[data-setting]').forEach(function (btn) {
+        var active = state[btn.getAttribute('data-setting')] === btn.getAttribute('data-value');
+        btn.classList.toggle('on', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      renderCustomStations();
+      renderVolumeControl();
+    }
+
+    function changeVolume(delta) {
+      state.volume = Math.min(1, Math.max(0, Math.round((state.volume + delta) * 100) / 100));
+      audio.volume = state.volume;
+      saveState();
+      renderVolumeControl();
     }
 
     function updateAudioUI() {
@@ -554,20 +758,27 @@
       status.classList.toggle('connecting', playState === 'loading');
 
       if (playState === 'playing') {
-        el('statusText').textContent = 'В эфире: ' + st.name;
+        el('statusText').textContent = 'В эфире';
       } else if (playState === 'loading') {
-        el('statusText').textContent = 'Подключение: ' + st.name + '…';
+        el('statusText').textContent = 'Подключение…';
       } else if (playState === 'error') {
         status.classList.add('err');
         el('statusText').textContent = 'Поток недоступен';
       } else {
         status.classList.add('idle');
         el('statusText').textContent = playState === 'paused'
-          ? 'Пауза · ' + st.name
+          ? 'Пауза'
           : 'Нажмите на волну, чтобы включить';
       }
 
-      if (st && playState !== 'idle') {
+      el('npTitle').textContent = st.name;
+      el('npToggle').textContent =
+        playState === 'loading' ? 'Отмена' : playState === 'playing' ? 'Пауза' : 'Включить';
+
+      var showMini = st && playState !== 'idle' && state.stationLocation === 'bottom';
+      var showHeaderPlayer = st && playState !== 'idle' && state.stationLocation === 'top';
+
+      if (showMini) {
         el('mini').classList.add('show');
         document.body.classList.remove('no-mini');
         el('miniIcon').textContent = st.e;
@@ -581,18 +792,29 @@
           playState === 'loading' ? '×' : playState === 'playing' ? '⏸' : '▶';
         el('miniToggle').setAttribute('aria-label',
           playState === 'loading' ? 'Отменить подключение' : 'Пауза или воспроизведение');
-        el('npToggle').textContent =
-          playState === 'loading' ? 'Отмена' : playState === 'playing' ? 'Пауза' : 'Включить';
-        el('npTitle').textContent = st.name;
       } else {
         el('mini').classList.remove('show');
         document.body.classList.add('no-mini');
       }
+
+      if (showHeaderPlayer) {
+        el('headerPlayer').hidden = false;
+        el('headerStationName').textContent = st.name;
+        el('headerToggle').textContent =
+          playState === 'loading' ? '×' : playState === 'playing' ? '⏸' : '▶';
+        el('headerToggle').setAttribute('aria-label',
+          playState === 'loading' ? 'Отменить подключение' : 'Пауза или воспроизведение');
+      } else {
+        el('headerPlayer').hidden = true;
+      }
+
       renderContent();
     }
 
     function openSheet(id) {
       document.body.classList.add('sheet-open');
+      if (id === 'playerSheet') renderVolumeControl();
+      if (id === 'settingsSheet') renderSettings();
       el('shade').classList.add('show');
       el(id).classList.add('show');
     }
@@ -601,31 +823,64 @@
       document.body.classList.remove('sheet-open');
       el('shade').classList.remove('show');
       el('playerSheet').classList.remove('show');
-      el('addSheet').classList.remove('show');
+      el('settingsSheet').classList.remove('show');
     }
 
     document.addEventListener('click', function (ev) {
+      var settingBtn = ev.target.closest('[data-setting]');
+      if (settingBtn) {
+        state[settingBtn.getAttribute('data-setting')] = settingBtn.getAttribute('data-value');
+        saveState();
+        renderSettings();
+        updateAudioUI();
+        return;
+      }
+
+      var deleteBtn = ev.target.closest('[data-delete-custom]');
+      if (deleteBtn) {
+        var id = deleteBtn.getAttribute('data-delete-custom');
+        if (!confirm('Удалить эту волну?')) return;
+        state.customStations = state.customStations.filter(function (st) { return st.id !== id; });
+        if (currentId === id) {
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          currentId = STATIONS[0].id;
+          playState = 'idle';
+        }
+        saveState();
+        renderSettings();
+        updateAudioUI();
+        return;
+      }
+
+      var volumeBtn = ev.target.closest('[data-volume]');
+      if (volumeBtn) { openSheet('playerSheet'); return; }
+
       var stCard = ev.target.closest('[data-play]');
       if (stCard) { playStation(stCard.getAttribute('data-play')); return; }
-
-      if (ev.target.closest('#openAddBtn')) { openSheet('addSheet'); return; }
     });
 
     el('miniToggle').onclick = togglePlay;
     el('npToggle').onclick = togglePlay;
     el('openPlayerBtn').onclick = function () { openSheet('playerSheet'); };
     el('closePlayerBtn').onclick = closeSheets;
-    el('cancelAddBtn').onclick = closeSheets;
+    el('openSettingsBtn').onclick = function () { openSheet('settingsSheet'); };
+    el('closeSettingsBtn').onclick = closeSheets;
+    el('headerToggle').onclick = togglePlay;
+    el('headerVolumeBtn').onclick = function () { openSheet('playerSheet'); };
     el('shade').onclick = closeSheets;
 
     el('volRange').value = state.volume;
-    el('volPct').textContent = Math.round(state.volume * 100) + '%';
     el('volRange').addEventListener('input', function () {
       state.volume = parseFloat(this.value);
       audio.volume = state.volume;
-      el('volPct').textContent = Math.round(state.volume * 100) + '%';
       saveState();
+      renderVolumeControl();
     });
+
+    el('volMinus').onclick = function () { changeVolume(-0.1); };
+    el('volPlus').onclick = function () { changeVolume(0.1); };
 
     el('saveCustomBtn').onclick = function () {
       var name = el('customName').value.trim();
@@ -636,11 +891,11 @@
       saveState();
       el('customName').value = '';
       el('customUrl').value = '';
-      closeSheets();
-      playStation(st.id);
+      renderSettings();
+      toast('Волна добавлена');
     };
 
-    renderTopBar();
+    renderSettings();
     renderContent();
     updateAudioUI();
   </script>
