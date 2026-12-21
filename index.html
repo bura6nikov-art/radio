@@ -1,10 +1,17 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#2b1d16">
+  <meta name="description" content="Спокойное радио и посты на каждый день">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Светлый эфир">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕊️</text></svg>">
   <title>Светлый эфир</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
   <style>
     :root {
       --bg: #f7f1ea;
@@ -16,11 +23,49 @@
       --accent2: #e3a03d;
       --shadow: 0 10px 28px rgba(55, 32, 18, .09);
       --reader-size: 19px;
+      --header-bg: radial-gradient(120% 95% at 88% 0%, #7a3c20 0%, #3b251a 58%, #2b1d16 100%);
+      --header-ink: #fff7ee;
+      --tabbar-bg: var(--card);
+      --tabbar-on: #f5eadc;
+      --mini-bg: var(--ink);
+      --mini-ink: #fff7ee;
+      --toast-bg: var(--ink);
+      --toast-ink: #fff;
+      --shade-bg: #1a0f0a80;
+      --sheet-bg: var(--bg);
+      --input-bg: var(--card);
+      --success: #7bd88f;
+      --warning: #e3a03d;
+      --error: #ff8a7a;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1a1410;
+      --card: #2d241e;
+      --ink: #f5ede4;
+      --muted: #a89588;
+      --line: #3d332b;
+      --accent: #d97742;
+      --accent2: #f0b555;
+      --shadow: 0 10px 28px rgba(0, 0, 0, .3);
+      --header-bg: radial-gradient(120% 95% at 88% 0%, #4a2a18 0%, #2d1f16 58%, #1a1410 100%);
+      --header-ink: #f5ede4;
+      --tabbar-on: #3d332b;
+      --mini-bg: #2d241e;
+      --mini-ink: #f5ede4;
+      --toast-bg: #f5ede4;
+      --toast-ink: #1a1410;
+      --shade-bg: #00000080;
+      --input-bg: #2d241e;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -29,6 +74,7 @@
       color: var(--ink);
       font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       padding-bottom: 150px;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
     body.no-mini { padding-bottom: 92px; }
@@ -47,11 +93,12 @@
 
     .hero {
       position: relative;
-      background: radial-gradient(120% 95% at 88% 0%, #7a3c20 0%, #3b251a 58%, #2b1d16 100%);
-      color: #fff7ee;
+      background: var(--header-bg);
+      color: var(--header-ink);
       padding: 24px 20px 22px;
       border-radius: 0 0 28px 28px;
       overflow: hidden;
+      transition: background 0.3s ease;
     }
 
     .hero-ico {
@@ -84,6 +131,8 @@
       font-size: 14.5px;
     }
 
+    [data-theme="dark"] .tag { color: #c4b5a5; }
+
     .status {
       display: inline-flex;
       align-items: center;
@@ -100,12 +149,13 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #7bd88f;
+      background: var(--success);
       box-shadow: 0 0 0 4px #7bd88f33;
+      transition: background 0.3s ease;
     }
 
-    .status.idle .dot { background: #e3a03d; box-shadow: 0 0 0 4px #e3a03d33; }
-    .status.err .dot { background: #ff8a7a; box-shadow: 0 0 0 4px #ff8a7a33; }
+    .status.idle .dot { background: var(--warning); box-shadow: 0 0 0 4px #e3a03d33; }
+    .status.err .dot { background: var(--error); box-shadow: 0 0 0 4px #ff8a7a33; }
 
     .top-bar {
       display: flex;
@@ -118,6 +168,11 @@
       font-weight: 700;
     }
 
+    .top-bar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
     .pill-btn {
       background: var(--card);
       border: 1px solid var(--line);
@@ -126,6 +181,58 @@
       border-radius: 14px;
       font-weight: 800;
       font-size: 13.5px;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    .search-box {
+      margin: 0 16px 12px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--input-bg);
+      color: var(--ink);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-box::before {
+      content: "🔍";
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      opacity: 0.5;
     }
 
     .list {
@@ -144,11 +251,35 @@
       padding: 14px;
       box-shadow: var(--shadow);
       cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .station:active {
+      transform: scale(0.98);
     }
 
     .station.active {
       border-color: var(--accent);
       background: #fff6ec;
+    }
+
+    [data-theme="dark"] .station.active {
+      background: #3d2f1f;
+    }
+
+    .station-retry {
+      display: none;
+      margin-top: 8px;
+      padding: 6px 12px;
+      background: var(--error);
+      color: white;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .station.error .station-retry {
+      display: inline-block;
     }
 
     .pic {
@@ -176,11 +307,15 @@
       font-weight: 700;
       display: grid;
       place-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .play-btn:active {
+      transform: scale(0.9);
     }
 
     .play-btn.playing { background: var(--ink); }
 
-    /* Карточки постов в ленте */
     .post-card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -188,12 +323,29 @@
       padding: 16px;
       box-shadow: var(--shadow);
       cursor: pointer;
-      transition: transform .12s ease, border-color .15s ease;
+      transition: all 0.2s ease;
+      position: relative;
     }
 
     .post-card:active {
-      transform: scale(.99);
+      transform: scale(0.99);
       border-color: var(--accent);
+    }
+
+    .post-card.pinned {
+      border-color: var(--accent2);
+      background: linear-gradient(135deg, var(--card) 0%, #fff8e6 100%);
+    }
+
+    [data-theme="dark"] .post-card.pinned {
+      background: linear-gradient(135deg, var(--card) 0%, #3d3520 100%);
+    }
+
+    .pin-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 16px;
     }
 
     .post-meta {
@@ -211,6 +363,7 @@
       font-size: 19px;
       line-height: 1.28;
       font-weight: 850;
+      padding-right: 24px;
     }
 
     .post-preview {
@@ -224,10 +377,42 @@
       overflow: hidden;
     }
 
+    .post-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
     .post-open {
       font-size: 13.5px;
       font-weight: 800;
       color: var(--ink);
+    }
+
+    .share-btn {
+      padding: 6px 12px;
+      background: var(--accent2);
+      color: var(--ink);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .share-btn:active {
+      transform: scale(0.95);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state .emoji {
+      font-size: 48px;
+      margin-bottom: 12px;
     }
 
     .mini {
@@ -240,13 +425,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--ink);
-      color: #fff7ee;
+      background: var(--mini-bg);
+      color: var(--mini-ink);
       border-radius: 18px;
       padding: 10px 13px;
       box-shadow: 0 12px 28px #2b1d1655;
       transform: translateY(200%);
-      transition: transform .28s ease;
+      transition: transform 0.28s ease, background 0.3s ease;
     }
 
     .mini.show { transform: none; }
@@ -275,6 +460,8 @@
     .mini-text b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mini-text small { display: block; color: #decab8; font-size: 12px; }
 
+    [data-theme="dark"] .mini-text small { color: #a89588; }
+
     .mini-go {
       width: 42px;
       height: 42px;
@@ -285,6 +472,11 @@
       font-weight: 850;
       display: grid;
       place-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .mini-go:active {
+      transform: scale(0.9);
     }
 
     .tabbar {
@@ -295,9 +487,10 @@
       z-index: 9;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: var(--card);
+      background: var(--tabbar-bg);
       border-top: 1px solid var(--line);
       padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+      transition: background 0.3s ease;
     }
 
     .tab-btn {
@@ -310,19 +503,20 @@
       font-size: 13.5px;
       font-weight: 750;
       color: var(--muted);
+      transition: all 0.2s ease;
     }
 
     .tab-btn span { font-size: 20px; line-height: 1; }
-    .tab-btn.on { background: #f5eadc; color: var(--ink); }
+    .tab-btn.on { background: var(--tabbar-on); color: var(--ink); }
 
     .shade {
       position: fixed;
       inset: 0;
-      background: #1a0f0a80;
+      background: var(--shade-bg);
       z-index: 10;
       opacity: 0;
       pointer-events: none;
-      transition: opacity .22s;
+      transition: opacity 0.22s;
     }
 
     .shade.show { opacity: 1; pointer-events: auto; }
@@ -333,18 +527,19 @@
       right: 0;
       bottom: 0;
       z-index: 11;
-      background: var(--bg);
+      background: var(--sheet-bg);
       border-radius: 26px 26px 0 0;
       padding: 10px 18px calc(24px + env(safe-area-inset-bottom));
       transform: translateY(105%);
-      transition: transform .28s ease;
+      transition: transform 0.28s ease, background 0.3s ease;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .sheet.show { transform: none; }
-    .grab { width: 42px; height: 5px; border-radius: 9px; background: #d8c7b6; margin: 4px auto 14px; }
+    .grab { width: 42px; height: 5px; border-radius: 9px; background: var(--muted); opacity: 0.3; margin: 4px auto 14px; }
     .sheet h2 { margin: 0 0 12px; font-size: 21px; line-height: 1.28; }
 
-    /* Полноэкранная читалка поста внутри приложения */
     .reader-sheet {
       max-height: 92vh;
       display: flex;
@@ -377,6 +572,8 @@
       margin-bottom: 12px;
       font-size: var(--reader-size);
       line-height: 1.72;
+      flex: 1;
+      min-height: 200px;
     }
 
     .reader-scroll p {
@@ -403,10 +600,27 @@
     .field {
       width: 100%;
       border: 1px solid var(--line);
-      background: var(--card);
+      background: var(--input-bg);
+      color: var(--ink);
       border-radius: 14px;
       padding: 12px 13px;
       outline: none;
+      margin-bottom: 10px;
+      transition: border-color 0.2s ease;
+    }
+
+    .field:focus {
+      border-color: var(--accent);
+    }
+
+    .field.error {
+      border-color: var(--error);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: -6px;
       margin-bottom: 10px;
     }
 
@@ -417,30 +631,96 @@
       font-weight: 800;
       font-size: 15px;
       margin-bottom: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
     }
 
     .primary { background: var(--accent); color: #fff; }
-    .alt { background: var(--card); border: 1px solid var(--line); }
+    .alt { background: var(--card); border: 1px solid var(--line); color: var(--ink); }
 
     .toast {
       position: fixed;
       left: 50%;
       bottom: 140px;
       transform: translate(-50%, 14px);
-      background: var(--ink);
-      color: #fff;
+      background: var(--toast-bg);
+      color: var(--toast-ink);
       padding: 10px 16px;
       border-radius: 99px;
       font-weight: 700;
       font-size: 14px;
       opacity: 0;
-      transition: .22s;
+      transition: all 0.22s ease;
       z-index: 20;
       white-space: nowrap;
       pointer-events: none;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .toast.success { background: var(--success); color: #1a1a1a; }
+    .toast.error { background: var(--error); color: #fff; }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, var(--card) 25%, var(--line) 50%, var(--card) 75%);
+      background-size: 200% 100%;
+      animation: skeleton 1.5s infinite;
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    @keyframes skeleton {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skeleton-title {
+      height: 20px;
+      background: var(--line);
+      border-radius: 4px;
+      margin-bottom: 8px;
+      width: 70%;
+    }
+
+    .skeleton-text {
+      height: 14px;
+      background: var(--line);
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .skeleton-text.short { width: 40%; }
   </style>
 </head>
 <body class="no-mini">
@@ -457,6 +737,11 @@
   </header>
 
   <div class="top-bar" id="topBar"></div>
+
+  <div class="search-box" id="searchBox" style="display:none">
+    <input type="text" id="searchInput" placeholder="Поиск по постам..." autocomplete="off">
+  </div>
+
   <main class="list" id="content"></main>
 
   <div class="mini" id="mini">
@@ -500,7 +785,10 @@
     </div>
     <h2 id="readerTitle"></h2>
     <div class="reader-scroll" id="readerBody"></div>
-    <button class="btn alt" id="closeReaderBtn">Закрыть</button>
+    <div style="display:flex;gap:8px">
+      <button class="btn alt" id="sharePostBtn" style="flex:1">📤 Поделиться</button>
+      <button class="btn alt" id="closeReaderBtn" style="flex:1">Закрыть</button>
+    </div>
   </section>
 
   <section class="sheet" id="addSheet" aria-modal="true" role="dialog">
@@ -508,6 +796,7 @@
     <h2>Добавить волну</h2>
     <input class="field" id="customName" placeholder="Название станции">
     <input class="field" id="customUrl" type="url" placeholder="Ссылка https://...">
+    <div class="field-hint">Поддерживаются MP3, AAC, Icecast потоки</div>
     <button class="btn primary" id="saveCustomBtn">Сохранить и включить</button>
     <button class="btn alt" id="cancelAddBtn">Отмена</button>
   </section>
@@ -515,6 +804,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // ===== CONFIG =====
     var STATIONS = [
       { id: 'vera', e: '🕊️', bg: '#f1dfcc', name: 'Радио Вера', desc: 'Беседы о вере, семье и жизни', url: 'https://radiovera.hostingradio.ru:8007/radiovera_128' },
       { id: 'kniga', e: '📖', bg: '#e6d0c1', name: 'Радио Книга 105.0', desc: 'Чтения, рассказы и классика', url: 'https://bookradio.hostingradio.ru:8069/fm' }
@@ -555,18 +845,26 @@
       }
     ];
 
-    var STORE = 'svetly_posts_v2';
+    var STORE = 'svetly_posts_v3';
     var CACHE_TTL = 6 * 60 * 60 * 1000;
+    var MAX_RETRIES = 3;
+    var RETRY_DELAY = 2000;
 
+    // ===== STATE =====
     var state = {
       tab: 'radio',
       customStations: [],
       volume: 0.85,
       fontSize: 19,
       lastStationId: 'vera',
-      postsCache: { updatedAt: 0, items: [] }
+      postsCache: { updatedAt: 0, items: [] },
+      theme: 'light',
+      pinnedPosts: [],
+      searchQuery: '',
+      retryCounts: {}
     };
 
+    // ===== INIT =====
     try {
       var saved = JSON.parse(localStorage.getItem(STORE) || '{}');
       if (saved.tab === 'read' || saved.tab === 'radio') state.tab = saved.tab;
@@ -575,7 +873,12 @@
       if (typeof saved.fontSize === 'number') state.fontSize = Math.min(25, Math.max(16, saved.fontSize));
       if (saved.lastStationId) state.lastStationId = saved.lastStationId;
       if (saved.postsCache && Array.isArray(saved.postsCache.items)) state.postsCache = saved.postsCache;
+      if (saved.theme === 'dark' || saved.theme === 'light') state.theme = saved.theme;
+      if (Array.isArray(saved.pinnedPosts)) state.pinnedPosts = saved.pinnedPosts;
     } catch (e) {}
+
+    // Apply saved theme
+    document.documentElement.setAttribute('data-theme', state.theme);
 
     var audio = new Audio();
     audio.preload = 'none';
@@ -584,12 +887,23 @@
     var currentId = state.lastStationId;
     var playState = 'idle';
     var syncing = false;
+    var currentPostIndex = -1;
 
+    // ===== UTILS =====
     function el(id) { return document.getElementById(id); }
+
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
+    }
+
+    function sanitizeHTML(html) {
+      if (typeof DOMPurify !== 'undefined') {
+        return DOMPurify.sanitize(html, { ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'blockquote', 'a'], ALLOWED_ATTR: ['href'] });
+      }
+      // Fallback: basic escape
+      return esc(html);
     }
 
     function saveState() {
@@ -600,36 +914,50 @@
           volume: state.volume,
           fontSize: state.fontSize,
           lastStationId: currentId,
-          postsCache: state.postsCache
+          postsCache: state.postsCache,
+          theme: state.theme,
+          pinnedPosts: state.pinnedPosts
         }));
       } catch (e) {}
     }
 
     var toastTimer;
-    function toast(msg) {
+    function toast(msg, type) {
       var t = el('toast');
       t.textContent = msg;
-      t.classList.add('show');
+      t.className = 'toast show' + (type ? ' ' + type : '');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2000);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2500);
     }
 
     function stations() { return STATIONS.concat(state.customStations); }
+
     function currentStation() {
       var list = stations();
       for (var i = 0; i < list.length; i++) if (list[i].id === currentId) return list[i];
       return list[0];
     }
 
+    function isValidStreamUrl(url) {
+      try {
+        var u = new URL(url);
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // ===== POST PROCESSING =====
     function plainText(html) {
       var d = document.createElement('div');
-      d.innerHTML = html || '';
+      d.innerHTML = sanitizeHTML(html || '');
       return (d.textContent || '').replace(/\s+/g, ' ').trim();
     }
 
     function extractParagraphs(item) {
+      var cleanHTML = sanitizeHTML(item.content || item.description || '');
       var d = document.createElement('div');
-      d.innerHTML = item.content || item.description || '';
+      d.innerHTML = cleanHTML;
       var paras = [];
       d.querySelectorAll('p, blockquote').forEach(function (node) {
         var txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
@@ -654,19 +982,43 @@
         if (!isNaN(dt)) dateStr = dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
       }
       return {
+        id: 'post_' + btoa(unescape(encodeURIComponent(item.title || Date.now()))).substring(0, 16),
         source: source,
         date: dateStr,
         title: plainText(item.title || ''),
-        paragraphs: paras.length ? paras : [plainText(item.description || '')]
+        paragraphs: paras.length ? paras : [plainText(item.description || '')],
+        link: item.link || ''
       };
     }
 
     function getPosts() {
-      return (state.postsCache.items && state.postsCache.items.length)
+      var posts = (state.postsCache.items && state.postsCache.items.length)
         ? state.postsCache.items
-        : FALLBACK_POSTS;
+        : FALLBACK_POSTS.map(function(p, i) { return Object.assign({ id: 'fallback_' + i }, p); });
+
+      // Apply search filter
+      if (state.searchQuery) {
+        var q = state.searchQuery.toLowerCase();
+        posts = posts.filter(function(p) {
+          return p.title.toLowerCase().indexOf(q) !== -1 ||
+                 p.paragraphs.join(' ').toLowerCase().indexOf(q) !== -1 ||
+                 p.source.toLowerCase().indexOf(q) !== -1;
+        });
+      }
+
+      // Sort: pinned first, then by order
+      posts.sort(function(a, b) {
+        var aPinned = state.pinnedPosts.indexOf(a.id) !== -1;
+        var bPinned = state.pinnedPosts.indexOf(b.id) !== -1;
+        if (aPinned && !bPinned) return -1;
+        if (!aPinned && bPinned) return 1;
+        return 0;
+      });
+
+      return posts;
     }
 
+    // ===== RSS SYNC =====
     function syncPosts(force) {
       if (syncing) return;
       var fresh = state.postsCache.updatedAt && (Date.now() - state.postsCache.updatedAt < CACHE_TTL);
@@ -674,6 +1026,7 @@
 
       syncing = true;
       renderTopBar('Загружаем посты...');
+      showSkeleton();
 
       Promise.allSettled(RSS_FEEDS.map(function (f) {
         return fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f.url))
@@ -681,7 +1034,8 @@
           .then(function (data) {
             if (!data || !Array.isArray(data.items)) return [];
             return data.items.slice(0, 8).map(function (it) { return toPost(it, f.source); });
-          });
+          })
+          .catch(function () { return []; });
       })).then(function (res) {
         var posts = [];
         var seen = {};
@@ -696,9 +1050,9 @@
         if (posts.length) {
           state.postsCache = { updatedAt: Date.now(), items: posts };
           saveState();
-          if (force) toast('Посты обновлены');
+          if (force) toast('Посты обновлены', 'success');
         } else if (force) {
-          toast('Нет связи — показаны сохранённые');
+          toast('Нет связи — показаны сохранённые', 'error');
         }
       }).finally(function () {
         syncing = false;
@@ -707,7 +1061,16 @@
       });
     }
 
-    function playStation(id) {
+    function showSkeleton() {
+      if (state.tab !== 'read') return;
+      el('content').innerHTML = Array(3).fill(0).map(function() {
+        return '<div class="skeleton"><div class="skeleton-title"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>';
+      }).join('');
+    }
+
+    // ===== AUDIO =====
+    function playStation(id, retryCount) {
+      retryCount = retryCount || 0;
       var st = stations().find(function (x) { return x.id === id; });
       if (!st) return;
       if (currentId === id && playState === 'playing') { pauseRadio(); return; }
@@ -721,8 +1084,23 @@
       var sep = st.url.indexOf('?') === -1 ? '?' : '&';
       audio.src = st.url + sep + '_t=' + Date.now();
       audio.load();
+
       var p = audio.play();
-      if (p && p.catch) p.catch(function () { playState = 'error'; updateAudioUI(); });
+      if (p && p.catch) {
+        p.catch(function (err) {
+          console.warn('Playback error:', err);
+          if (retryCount < MAX_RETRIES) {
+            state.retryCounts[id] = retryCount + 1;
+            toast('Переподключение (' + (retryCount + 1) + '/' + MAX_RETRIES + ')...');
+            setTimeout(function() { playStation(id, retryCount + 1); }, RETRY_DELAY);
+          } else {
+            playState = 'error';
+            state.retryCounts[id] = 0;
+            updateAudioUI();
+            toast('Поток недоступен. Проверьте ссылку.', 'error');
+          }
+        });
+      }
     }
 
     function pauseRadio() {
@@ -730,6 +1108,7 @@
       audio.removeAttribute('src');
       audio.load();
       playState = 'paused';
+      state.retryCounts[currentId] = 0;
       updateAudioUI();
     }
 
@@ -738,21 +1117,45 @@
       else playStation(currentId || STATIONS[0].id);
     }
 
-    audio.addEventListener('playing', function () { playState = 'playing'; updateAudioUI(); });
-    audio.addEventListener('waiting', function () { if (playState !== 'paused') { playState = 'loading'; updateAudioUI(); } });
-    audio.addEventListener('error', function () { if (audio.getAttribute('src')) { playState = 'error'; updateAudioUI(); } });
+    audio.addEventListener('playing', function () {
+      playState = 'playing';
+      state.retryCounts[currentId] = 0;
+      updateAudioUI();
+    });
 
+    audio.addEventListener('waiting', function () {
+      if (playState !== 'paused') { playState = 'loading'; updateAudioUI(); }
+    });
+
+    audio.addEventListener('error', function () {
+      if (audio.getAttribute('src')) {
+        playState = 'error';
+        updateAudioUI();
+      }
+    });
+
+    // ===== RENDER =====
     function renderTopBar(note) {
       var bar = el('topBar');
       if (state.tab === 'radio') {
-        bar.innerHTML = '<span>Волны</span><button class="pill-btn" id="openAddBtn">+ Своя волна</button>';
+        bar.innerHTML =
+          '<span>Волны</span>' +
+          '<div class="top-bar-actions">' +
+            '<button class="icon-btn" id="themeBtn" aria-label="Сменить тему">' + (state.theme === 'light' ? '🌙' : '☀️') + '</button>' +
+            '<button class="pill-btn" id="openAddBtn">+ Своя волна</button>' +
+          '</div>';
+        el('searchBox').style.display = 'none';
       } else {
         var stamp = note || (state.postsCache.updatedAt
           ? 'Обновлено: ' + new Date(state.postsCache.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
           : 'Посты');
         bar.innerHTML =
           '<span>' + esc(stamp) + '</span>' +
-          '<button class="pill-btn" id="refreshBtn">Обновить</button>';
+          '<div class="top-bar-actions">' +
+            '<button class="icon-btn" id="themeBtn" aria-label="Сменить тему">' + (state.theme === 'light' ? '🌙' : '☀️') + '</button>' +
+            '<button class="pill-btn" id="refreshBtn">Обновить</button>' +
+          '</div>';
+        el('searchBox').style.display = 'block';
       }
     }
 
@@ -766,10 +1169,15 @@
         el('content').innerHTML = stations().map(function (st) {
           var active = st.id === currentId;
           var playing = active && (playState === 'playing' || playState === 'loading');
+          var hasError = active && playState === 'error';
           return (
-            '<article class="station' + (active ? ' active' : '') + '" data-play="' + st.id + '">' +
+            '<article class="station' + (active ? ' active' : '') + (hasError ? ' error' : '') + ' fade-in" data-play="' + st.id + '">' +
               '<div class="pic" style="background:' + st.bg + '">' + st.e + '</div>' +
-              '<div class="info"><div class="name">' + esc(st.name) + '</div><div class="desc">' + esc(st.desc) + '</div></div>' +
+              '<div class="info">' +
+                '<div class="name">' + esc(st.name) + '</div>' +
+                '<div class="desc">' + esc(st.desc) + '</div>' +
+                (hasError ? '<button class="station-retry" data-retry="' + st.id + '">↻ Повторить</button>' : '') +
+              '</div>' +
               '<button class="play-btn' + (playing ? ' playing' : '') + '" aria-label="Слушать">' + (playing ? '⏸' : '▶') + '</button>' +
             '</article>'
           );
@@ -777,18 +1185,33 @@
       } else {
         el('heroKicker').textContent = 'Лента';
         el('heroTitle').textContent = 'Почитать';
-        el('heroTag').textContent = 'Нажмите на карточку, чтобы открыть пост целиком.';
+        el('heroTag').textContent = state.searchQuery ? 'Результаты поиска' : 'Нажмите на карточку, чтобы открыть пост целиком.';
         el('heroIcon').textContent = '📖';
 
         var posts = getPosts();
+        if (!posts.length) {
+          el('content').innerHTML =
+            '<div class="empty-state">' +
+              '<div class="emoji">🔍</div>' +
+              '<div>Ничего не найдено</div>' +
+              '<div style="font-size:13px;margin-top:4px">Попробуйте другой запрос</div>' +
+            '</div>';
+          return;
+        }
+
         el('content').innerHTML = posts.map(function (p, idx) {
           var preview = p.paragraphs.join(' ');
+          var isPinned = state.pinnedPosts.indexOf(p.id) !== -1;
           return (
-            '<article class="post-card" data-post="' + idx + '">' +
+            '<article class="post-card' + (isPinned ? ' pinned' : '') + ' fade-in" data-post="' + idx + '" data-id="' + p.id + '">' +
+              (isPinned ? '<div class="pin-badge">📌</div>' : '') +
               '<div class="post-meta"><span>' + esc(p.source) + '</span><span>' + esc(p.date) + '</span></div>' +
               '<h2 class="post-title">' + esc(p.title) + '</h2>' +
               '<p class="post-preview">' + esc(preview) + '</p>' +
-              '<div class="post-open">Читать полностью →</div>' +
+              '<div class="post-actions">' +
+                '<div class="post-open">Читать полностью →</div>' +
+                '<button class="share-btn" data-share="' + idx + '">📤 Поделиться</button>' +
+              '</div>' +
             '</article>'
           );
         }).join('');
@@ -796,14 +1219,60 @@
     }
 
     function openPost(idx) {
-      var p = getPosts()[idx];
+      var posts = getPosts();
+      var p = posts[idx];
       if (!p) return;
+      currentPostIndex = idx;
       el('readerMeta').textContent = [p.source, p.date].filter(Boolean).join(' · ');
       el('readerTitle').textContent = p.title;
       document.documentElement.style.setProperty('--reader-size', state.fontSize + 'px');
       el('readerBody').innerHTML = p.paragraphs.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
       el('readerBody').scrollTop = 0;
       openSheet('readerSheet');
+    }
+
+    function sharePost(idx) {
+      var posts = getPosts();
+      var p = posts[idx];
+      if (!p) return;
+
+      var text = p.title + '\n\n' + p.paragraphs.join('\n\n');
+      if (p.link) text += '\n\nИсточник: ' + p.link;
+
+      if (navigator.share) {
+        navigator.share({
+          title: p.title,
+          text: text
+        }).catch(function() {});
+      } else {
+        // Fallback: copy to clipboard
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          toast('Скопировано в буфер обмена', 'success');
+        } catch (e) {
+          toast('Не удалось скопировать', 'error');
+        }
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function togglePin(postId) {
+      var idx = state.pinnedPosts.indexOf(postId);
+      if (idx === -1) {
+        state.pinnedPosts.push(postId);
+        toast('Пост закреплён', 'success');
+      } else {
+        state.pinnedPosts.splice(idx, 1);
+        toast('Закрепление снято');
+      }
+      saveState();
+      renderContent();
     }
 
     function updateAudioUI() {
@@ -820,7 +1289,7 @@
         document.body.classList.remove('no-mini');
         el('miniIcon').textContent = st.e;
         el('miniTitle').textContent = st.name;
-        el('miniSub').textContent = playState === 'playing' ? 'В эфире' : 'На паузе';
+        el('miniSub').textContent = playState === 'playing' ? 'В эфире' : (playState === 'error' ? 'Ошибка' : 'На паузе');
         el('miniToggle').textContent = (playState === 'playing' || playState === 'loading') ? '⏸' : '▶';
         el('npTitle').textContent = st.name;
       }
@@ -833,12 +1302,24 @@
       el('playerSheet').classList.remove('show');
       el('readerSheet').classList.remove('show');
       el('addSheet').classList.remove('show');
+      currentPostIndex = -1;
     }
 
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      saveState();
+      renderTopBar();
+      toast(state.theme === 'dark' ? 'Тёмная тема' : 'Светлая тема');
+    }
+
+    // ===== EVENTS =====
     document.addEventListener('click', function (ev) {
       var tab = ev.target.closest('[data-tab]');
       if (tab) {
         state.tab = tab.getAttribute('data-tab');
+        state.searchQuery = '';
+        el('searchInput').value = '';
         saveState();
         document.querySelectorAll('.tabbar .tab-btn').forEach(function (b) {
           b.classList.toggle('on', b.getAttribute('data-tab') === state.tab);
@@ -849,11 +1330,27 @@
         return;
       }
 
+      if (ev.target.closest('#themeBtn')) { toggleTheme(); return; }
+
+      var retryBtn = ev.target.closest('[data-retry]');
+      if (retryBtn) {
+        ev.stopPropagation();
+        playStation(retryBtn.getAttribute('data-retry'));
+        return;
+      }
+
+      var shareBtn = ev.target.closest('[data-share]');
+      if (shareBtn) {
+        ev.stopPropagation();
+        sharePost(Number(shareBtn.getAttribute('data-share')));
+        return;
+      }
+
       var stCard = ev.target.closest('[data-play]');
       if (stCard) { playStation(stCard.getAttribute('data-play')); return; }
 
       var postCard = ev.target.closest('[data-post]');
-      if (postCard) { openPost(Number(postCard.getAttribute('data-post'))); return; }
+      if (postCard && !ev.target.closest('[data-share]')) { openPost(Number(postCard.getAttribute('data-post'))); return; }
 
       var fontBtn = ev.target.closest('[data-font]');
       if (fontBtn) {
@@ -865,6 +1362,33 @@
 
       if (ev.target.closest('#openAddBtn')) { openSheet('addSheet'); return; }
       if (ev.target.closest('#refreshBtn')) { syncPosts(true); return; }
+      if (ev.target.closest('#sharePostBtn') && currentPostIndex >= 0) { sharePost(currentPostIndex); return; }
+    });
+
+    // Long press to pin post
+    var pressTimer;
+    document.addEventListener('touchstart', function (ev) {
+      var postCard = ev.target.closest('[data-post]');
+      if (postCard && !ev.target.closest('[data-share]')) {
+        pressTimer = setTimeout(function() {
+          var postId = postCard.getAttribute('data-id');
+          if (postId) togglePin(postId);
+        }, 800);
+      }
+    });
+
+    document.addEventListener('touchend', function () {
+      clearTimeout(pressTimer);
+    });
+
+    document.addEventListener('touchmove', function () {
+      clearTimeout(pressTimer);
+    });
+
+    // Search
+    el('searchInput').addEventListener('input', function () {
+      state.searchQuery = this.value.trim();
+      renderContent();
     });
 
     el('miniToggle').onclick = togglePlay;
@@ -887,16 +1411,55 @@
     el('saveCustomBtn').onclick = function () {
       var name = el('customName').value.trim();
       var url = el('customUrl').value.trim();
-      if (!name || !/^https:\/\//i.test(url)) { toast('Нужны название и ссылка https://'); return; }
+      var urlField = el('customUrl');
+
+      urlField.classList.remove('error');
+
+      if (!name) {
+        toast('Введите название станции', 'error');
+        el('customName').focus();
+        return;
+      }
+      if (!url) {
+        urlField.classList.add('error');
+        toast('Введите ссылку на поток', 'error');
+        urlField.focus();
+        return;
+      }
+      if (!isValidStreamUrl(url)) {
+        urlField.classList.add('error');
+        toast('Ссылка должна начинаться с http:// или https://', 'error');
+        urlField.focus();
+        return;
+      }
+
       var st = { id: 'custom_' + Date.now(), e: '📡', bg: '#f4e5cc', name: name, desc: 'Своя волна', url: url };
       state.customStations.unshift(st);
       saveState();
       el('customName').value = '';
       el('customUrl').value = '';
       closeSheets();
+      toast('Станция добавлена', 'success');
       playStation(st.id);
     };
 
+    // Clear error state on input
+    el('customUrl').addEventListener('input', function() {
+      this.classList.remove('error');
+    });
+
+    // ===== SERVICE WORKER =====
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('sw.js').then(function(registration) {
+          console.log('Service Worker registered:', registration.scope);
+        }).catch(function(err) {
+          console.log('Service Worker registration failed:', err);
+        });
+      });
+    }
+
+    // ===== START =====
     renderTopBar();
     renderContent();
     updateAudioUI();
