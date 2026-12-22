@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svetly-ether-v2';
+const CACHE_NAME = 'svetly-ether-v3';
 const urlsToCache = [
   '/',
   '/index.html',

@@ -112,7 +112,7 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .widget .fallback{color:var(--muted);font-size:14px;margin:10px 0 0}
 .widget input,.widget select{max-width:100%;font:inherit}
 .widget img{max-width:100%;height:auto}
-.widget iframe{display:block;width:100%;height:560px;border:0;border-radius:12px;background:#fff}
+.widget .more{display:inline-block;margin-top:10px;font-weight:700}
 #az_days_wrap .today{font-weight:800;font-size:calc(17px*var(--ui));margin-bottom:6px}
 #az_days_wrap .fasting-message{margin-bottom:10px}
 #az_days_wrap ul{margin:8px 0 0;padding-left:20px}
@@ -148,18 +148,42 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
     <h2>Цитата из Библии</h2>
     <div id="az_bqod_wrap"></div>
   </div>
+  <div class="widget" id="term" hidden>
+    <h2>Термин дня</h2>
+    <div id="az_term_wrap"></div>
+  </div>
+  <div class="widget" id="question" hidden>
+    <h2>Вопрос дня</h2>
+    <div id="az_question_wrap"></div>
+  </div>
   <div class="widget">
     <h2>Именины</h2>
-    <div id="namedayWidget" date-replace="0" data-absoluteurl="https://azbyka.ru/"></div>
-    <p class="fallback">Если блок пуст, проверьте интернет или <a href="https://azbyka.ru/days/" target="_blank" rel="noopener">откройте календарь на «Азбуке веры»</a>.</p>
+    <link href="https://azbyka.ru/days/css/nameday_widget.css" rel="stylesheet" />
+    <div id="name-day">
+      <div class="form-row controls">
+        <input id="ndwName" name="name" type="text" class="text" placeholder="Имя в крещении" autocomplete="off" minlength="2">
+      </div>
+      <div class="form-row controls">
+        <input id="ndwBirthday" name="birthday" type="text" class="text" placeholder="Дата рожд. (дд.мм)" pattern="\d{1,2}.\d{1,2}" maxlength="5">
+        <button type="submit" id="nameday-button" class="search-button" title="Определить">Определить</button>
+      </div>
+      <div class="form-row">
+        <label><input id="ndwNewmartyr" name="newmartyr" type="checkbox" checked> С новомучениками</label>
+      </div>
+      <div id="namedayWidgetResult"></div>
+    </div>
+    <script src="https://azbyka.ru/days/js/namedayWidget.js"></script>
+    <script>
+      namedayWidget({ formUrl: 'https://azbyka.ru/days/saints/nameday', searchNameUrl: 'https://azbyka.ru/days/saints/nameday/search-name', blank: true, replace: false });
+    </script>
+    <p class="fallback">Если блок не работает, <a href="https://azbyka.ru/days/" target="_blank" rel="noopener">откройте календарь на «Азбуке веры»</a>.</p>
   </div>
   <div class="widget">
     <h2>Календарь на год</h2>
-    <iframe src="https://azbyka.ru/days/calendar" title="Православный календарь на год — Азбука веры" loading="lazy"></iframe>
-    <p class="fallback">Фрейм не отображается? <a href="https://azbyka.ru/days/calendar" target="_blank" rel="noopener">Открыть календарь на год ›</a></p>
+    <p>Посты, праздники и поминовения усопших на весь год — на «Азбуке веры».</p>
+    <a class="more" href="https://azbyka.ru/days/calendar" target="_blank" rel="noopener">Открыть календарь на год ›</a>
   </div>
 </section>
-<script async src="https://azbyka.ru/days/js/nameday.min.js"></script>
 <nav class="bar" aria-label="Разделы">
   <button data-tab="radio" class="on" aria-current="page">Радио</button>
   <button data-tab="calendar">Календарь</button>
@@ -345,19 +369,18 @@ function loadDayWidget() {
     });
 }
 
-var quoteDay = '';
-function loadQuote() {
-  var today = new Date().toDateString();
-  if (quoteDay === today || !window.fetch) return;
-  quoteDay = today;
-  fetch('https://azbyka.ru/wp-json/az/v1/bquote-of-day')
+function loadTextWidget(url, wrapId, boxId) {
+  var wrap = el(wrapId), box = el(boxId);
+  if (!window.fetch || wrap.getAttribute('data-requested')) return;
+  wrap.setAttribute('data-requested', '1');
+  fetch(url)
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (json) {
       if (!json.html) throw new Error('empty');
-      el('az_bqod_wrap').innerHTML = json.html;
-      el('quote').hidden = false;
+      wrap.innerHTML = json.html;
+      box.hidden = false;
     })
-    .catch(function () { quoteDay = ''; el('quote').hidden = true; });
+    .catch(function () { wrap.removeAttribute('data-requested'); box.hidden = true; });
 }
 
 var tabIcons = { radio: 'wave', calendar: 'calendar' };
@@ -370,7 +393,12 @@ function showTab(tab) {
     b.classList.toggle('on', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  if (tab === 'calendar') { loadDayWidget(); loadQuote(); }
+  if (tab === 'calendar') {
+    loadDayWidget();
+    loadTextWidget('https://azbyka.ru/wp-json/az/v1/bquote-of-day', 'az_bqod_wrap', 'quote');
+    loadTextWidget('https://azbyka.ru/wp-json/az/v1/term-of-day', 'az_term_wrap', 'term');
+    loadTextWidget('https://azbyka.ru/wp-json/az/v1/question-of-day', 'az_question_wrap', 'question');
+  }
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('[data-tab]').forEach(function (b) {
