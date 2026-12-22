@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#2b1d16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.json">
 <title>Светлый эфир — православное радио</title>
 <style>
 :root{--bg:#f7f1ea;--card:#fffaf4;--ink:#2b1d16;--muted:#7d695a;--line:#e7d9c9;--accent:#b85b2c;--accent2:#e3a03d;--on-accent:#fff;--on-accent2:#2b1d16;--active:#fff6ec;--from:#6b3520;--mid:#3b251a;--to:#2b1d16;--hero-ink:#fff7ee;--kicker:#f2c68e;--shade:#1a0f0a80;--toast-bg:#2b1d16;--toast-ink:#fff;--ui:1}
@@ -1245,9 +1244,6 @@ el('addBtn').onclick = function () {
 };
 
 window.addEventListener('resize', function () { startFx(true); });
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-}
 showVolume();
 renderSettings();
 updateUI();
