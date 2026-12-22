@@ -105,37 +105,22 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:99px;color:var(--muted);font-size:12px;font-weight:700}
 .bar button.on{color:var(--accent);background:var(--active);box-shadow:inset 0 1px 0 #fff6}
 
-.cal{max-width:640px;margin:auto;padding:12px 16px}
-.widget{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:12px;overflow-wrap:anywhere;box-shadow:0 6px 20px rgba(43,29,22,.05)}
-.widget h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:calc(18px*var(--ui))}
-.widget h2 svg{flex:none;width:22px;height:22px;color:var(--accent)}
-.widget a{color:var(--accent);text-decoration:none}
-.widget a:hover{text-decoration:underline}
-.widget .fallback{color:var(--muted);font-size:14px;margin:10px 0 0}
-.widget input,.widget select{max-width:100%;font:inherit}
-.widget img{max-width:100%;height:auto}
-.widget .more{display:inline-block;margin-top:12px;padding:12px 18px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:800}
-.widget .more:hover{text-decoration:none;opacity:.92}
-#az_days_wrap .today{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-#az_days_wrap .today>a{font-weight:800;font-size:calc(17px*var(--ui))}
-#az_days_wrap .prev,#az_days_wrap .next{padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-#az_days_wrap .prev:hover,#az_days_wrap .next:hover{border-color:var(--accent)}
-#az_days_wrap .fasting-message{display:inline-block;padding:5px 14px;border-radius:99px;background:var(--active);margin-bottom:12px}
-#az_days_wrap .fasting-message a{color:var(--accent);font-weight:700;font-size:14px}
-#az_days_wrap .fasting-message a:hover{text-decoration:none}
-#az_days_wrap ul{list-style:none;margin:10px 0 0;padding:0}
-#az_days_wrap li{position:relative;padding-left:16px;margin-bottom:7px;line-height:1.45}
-#az_days_wrap li::before{content:'';position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--accent2)}
-#az_days_wrap li.ideograph-4{padding-left:0}
-#az_days_wrap li.ideograph-4::before{display:none}
-#az_days_wrap .secondary-content{color:var(--muted);font-size:13px}
-#az_days_wrap img.saint-ideograph{vertical-align:middle;margin-right:4px}
-#az_bqod_wrap,#az_term_wrap,#az_question_wrap{line-height:1.6}
-#name-day .form-row{margin-bottom:10px}
-#name-day input[type=text]{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
-#name-day input[type=checkbox]{accent-color:var(--accent)}
-#nameday-button{width:100%;padding:12px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;cursor:pointer}
-#namedayWidgetResult{margin-top:10px}
+body.cal-tab{--bg:#fafafa;--card:#fff;--ink:#111;--muted:#666;--line:#e2e2e2;--accent:#111;--accent2:#999;--active:#f0f0f0;--on-accent:#fff;background:#fafafa;color:#111}
+.cal{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:auto;padding:12px 16px}
+@media(max-width:420px){.cal{grid-template-columns:1fr}}
+.widget{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;overflow-wrap:anywhere}
+.widget.wide,.wide{grid-column:1/-1}
+.widget a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.widget a:hover{border-color:var(--ink)}
+.tile-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:8px}
+.big-num{font-size:56px;font-weight:800;line-height:1.05}
+.tile-sub{color:var(--muted);font-size:14px;margin-top:4px}
+.tile-list{margin:0;padding-left:18px}
+.tile-list li{margin-bottom:6px;line-height:1.4}
+.reading{margin-bottom:10px}
+.reading-text{color:var(--muted);font-size:14px;margin:4px 0 0;line-height:1.5}
+.widget a.more{display:inline-block;padding:12px 18px;border:0;border-radius:14px;background:var(--ink);color:var(--card);font-weight:800}
+.fallback{color:var(--muted);font-size:14px;margin:10px 0 0;grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -158,49 +143,43 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 </header>
 <main class="list" id="list"></main>
 <section class="cal" id="calendar" hidden>
-  <div class="widget" id="dayWidget">
-    <h2 data-icon="calendar">День</h2>
-    <div id="az_days_wrap"></div>
-    <p class="fallback" id="dayFallback" hidden>Не удалось загрузить блок дня. <a href="https://azbyka.ru/days/" target="_blank" rel="noopener">Открыть календарь на «Азбуке веры» ›</a></p>
+  <div class="widget wide" id="todayWidget">
+    <div class="tile-label">Сегодня</div>
+    <div class="big-num" id="todayNum"></div>
+    <div class="tile-sub" id="todayDate"></div>
+    <p class="fallback" id="dayFallback" hidden>Не удалось загрузить данные. <a href="https://azbyka.ru/days/" target="_blank" rel="noopener">Открыть календарь на «Азбуке веры» ›</a></p>
   </div>
-  <div class="widget" id="quote" hidden>
-    <h2 data-icon="azbyka-evangelie">Цитата из Библии</h2>
+  <div class="widget" id="fastWidget">
+    <div class="tile-label">Пост</div>
+    <div id="fastText"></div>
+  </div>
+  <div class="widget" id="feastWidget" hidden>
+    <div class="tile-label">Днесь</div>
+    <div id="feastText"></div>
+  </div>
+  <div class="widget wide" id="saintsWidget" hidden>
+    <div class="tile-label">Святые дня</div>
+    <ul class="tile-list" id="saintsList"></ul>
+  </div>
+  <div class="widget wide" id="readingsWidget" hidden>
+    <div class="tile-label">Чтения</div>
+    <div id="readingsList"></div>
+  </div>
+  <div class="widget" id="upcomingWidget" hidden>
+    <div class="tile-label">Впереди</div>
+    <div id="upcomingText"></div>
+  </div>
+  <div class="widget wide" id="theophanWidget" hidden>
+    <div class="tile-label">Чтение дня</div>
+    <div id="theophanText"></div>
+  </div>
+  <div class="widget wide" id="quote" hidden>
+    <div class="tile-label">Цитата дня</div>
     <div id="az_bqod_wrap"></div>
   </div>
-  <div class="widget" id="term" hidden>
-    <h2 data-icon="kniga">Термин дня</h2>
-    <div id="az_term_wrap"></div>
-  </div>
-  <div class="widget" id="question" hidden>
-    <h2 data-icon="help">Вопрос дня</h2>
-    <div id="az_question_wrap"></div>
-  </div>
-  <div class="widget">
-    <h2 data-icon="azbyka-psaltir">Именины</h2>
-    <link href="https://azbyka.ru/days/css/nameday_widget.css" rel="stylesheet" />
-    <div id="name-day">
-      <div class="form-row controls">
-        <input id="ndwName" name="name" type="text" class="text" placeholder="Имя в крещении" autocomplete="off" minlength="2">
-      </div>
-      <div class="form-row controls">
-        <input id="ndwBirthday" name="birthday" type="text" class="text" placeholder="Дата рожд. (дд.мм)" pattern="\d{1,2}.\d{1,2}" maxlength="5">
-        <button type="submit" id="nameday-button" class="search-button" title="Определить">Определить</button>
-      </div>
-      <div class="form-row">
-        <label><input id="ndwNewmartyr" name="newmartyr" type="checkbox" checked> С новомучениками</label>
-      </div>
-      <div id="namedayWidgetResult"></div>
-    </div>
-    <script src="https://azbyka.ru/days/js/namedayWidget.js"></script>
-    <script>
-      namedayWidget({ formUrl: 'https://azbyka.ru/days/saints/nameday', searchNameUrl: 'https://azbyka.ru/days/saints/nameday/search-name', blank: true, replace: false });
-    </script>
-    <p class="fallback">Если блок не работает, <a href="https://azbyka.ru/days/" target="_blank" rel="noopener">откройте календарь на «Азбуке веры»</a>.</p>
-  </div>
-  <div class="widget">
-    <h2 data-icon="calendar">Календарь на год</h2>
-    <p>Посты, праздники и поминовения усопших на весь год — на «Азбуке веры».</p>
-    <a class="more" href="https://azbyka.ru/days/calendar" target="_blank" rel="noopener">Открыть календарь на год ›</a>
+  <div class="widget wide">
+    <div class="tile-label">Календарь на год</div>
+    <a class="more" href="https://azbyka.ru/days/calendar" target="_blank" rel="noopener">Открыть на «Азбуке веры» ›</a>
   </div>
 </section>
 <nav class="bar" aria-label="Разделы">
@@ -372,37 +351,171 @@ if ('mediaSession' in navigator) {
   });
 }
 
-/* Виджеты «Азбуки веры» */
-function loadDayWidget(date) {
-  var wrap = el('az_days_wrap');
-  if (!window.fetch || (!date && wrap.getAttribute('data-requested'))) return;
-  wrap.setAttribute('data-requested', '1');
-  fetch('https://azbyka.ru/days/widgets/presentations.json?prevNextLinks=1' + (date ? '&date=' + date : ''))
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (json) {
-      if (!json.presentations) throw new Error('empty');
-      wrap.innerHTML = json.presentations;
+/* Календарь: «Азбука веры» + GetBible (синодальный перевод) */
+function pad2(n) { return String(n).padStart(2, '0'); }
+function isoDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function pluralDays(n) {
+  var m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'день';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'дня';
+  return 'дней';
+}
+function fetchJson(url) {
+  return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+function parseAzDay(html) {
+  var doc = new DOMParser().parseFromString(html, 'text/html');
+  var dateLink = doc.querySelector('.today > a');
+  var fastEl = doc.querySelector('.fasting-message');
+  var feasts = [], saints = [];
+  doc.querySelectorAll('.main-block li').forEach(function (li) {
+    var text = li.textContent.replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    var isFeast = Array.prototype.some.call(li.querySelectorAll('a'), function (a) {
+      return (a.getAttribute('href') || '').indexOf('/prazdnik-') !== -1;
+    });
+    (isFeast ? feasts : saints).push(text);
+  });
+  return {
+    date: dateLink ? dateLink.textContent.trim() : '',
+    fast: fastEl ? fastEl.textContent.trim() : '',
+    feasts: feasts,
+    saints: saints
+  };
+}
+function fetchAzDay(date) {
+  var url = 'https://azbyka.ru/days/widgets/presentations.json?prevNextLinks=1' + (date ? '&date=' + date : '');
+  return fetchJson(url).then(function (json) {
+    if (!json.presentations) throw new Error('empty');
+    return parseAzDay(json.presentations);
+  });
+}
+function fillList(id, items) {
+  var ul = el(id);
+  ul.innerHTML = '';
+  items.forEach(function (t) {
+    var li = document.createElement('li');
+    li.textContent = t;
+    ul.appendChild(li);
+  });
+}
+function loadDayData() {
+  var now = new Date();
+  el('todayNum').textContent = now.getDate();
+  el('todayDate').textContent = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' });
+  fetchAzDay()
+    .then(function (day) {
       el('dayFallback').hidden = true;
+      el('fastText').textContent = day.fast || 'Поста нет';
+      if (day.feasts.length) {
+        el('feastText').textContent = day.feasts.join('. ');
+        el('feastWidget').hidden = false;
+      }
+      if (day.saints.length) {
+        fillList('saintsList', day.saints);
+        el('saintsWidget').hidden = false;
+      }
+    })
+    .catch(function () { el('dayFallback').hidden = false; });
+}
+function loadUpcoming() {
+  var now = new Date();
+  function next(i) {
+    if (i > 14) { el('upcomingWidget').hidden = true; return; }
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    fetchAzDay(isoDate(d)).then(function (day) {
+      if (!day.feasts.length) { next(i + 1); return; }
+      el('upcomingText').textContent = day.feasts[0] + ' · ' + (i === 1 ? 'завтра' : 'через ' + i + ' ' + pluralDays(i));
+      el('upcomingWidget').hidden = false;
+    }).catch(function () { next(i + 1); });
+  }
+  next(1);
+}
+var BOOK_NR = { Gen:1, Exod:2, Lev:3, Num:4, Deut:5, Josh:6, Judg:7, Ruth:8, '1Sam':9, '2Sam':10, '1Kgs':11, '2Kgs':12, '1Chr':13, '2Chr':14, Ezra:15, Neh:16, Esth:17, Job:18, Ps:19, Prov:20, Eccl:21, Song:22, Isa:23, Jer:24, Lam:25, Ezek:26, Dan:27, Hos:28, Joel:29, Amos:30, Obad:31, Jonah:32, Mic:33, Nah:34, Hab:35, Zeph:36, Hag:37, Zech:38, Mal:39, Matt:40, Mat:40, Mark:41, Mk:41, Lk:42, Luke:42, John:43, Jn:43, Acts:44, Rom:45, '1Cor':46, '2Cor':47, Gal:48, Eph:49, Phil:50, Col:51, '1Thess':52, '2Thess':53, '1Tim':54, '2Tim':55, Titus:56, Phlm:57, Hebr:58, Jas:59, '1Pet':60, '2Pet':61, '1John':62, '2John':63, '3John':64, Jude:65, Rev:66 };
+function parseRef(href) {
+  var q = (href || '').split('?')[1] || '';
+  var m = q.match(/^([A-Za-z0-9]+)\.(\d+):(.+)$/);
+  if (!m) return null;
+  return { book: m[1], chapter: +m[2], spec: m[3] };
+}
+function verseList(spec) {
+  var out = [];
+  spec.split(',').forEach(function (part) {
+    var rg = part.split('-');
+    if (rg.length === 2) {
+      for (var i = parseInt(rg[0], 10); i <= parseInt(rg[1], 10); i++) out.push(i);
+    } else {
+      var n = parseInt(part, 10);
+      if (n) out.push(n);
+    }
+  });
+  return out;
+}
+function loadReadingText(ref) {
+  var nr = BOOK_NR[ref.book];
+  if (!nr) return Promise.resolve('');
+  return fetchJson('https://api.getbible.net/v2/synodal/' + nr + '/' + ref.chapter + '.json')
+    .then(function (json) {
+      if (!json.verses) return '';
+      var wanted = verseList(ref.spec);
+      return json.verses.filter(function (v) { return wanted.indexOf(v.verse) !== -1; })
+        .map(function (v) { return v.text; }).join(' ');
+    })
+    .catch(function () { return ''; });
+}
+function loadTheophan() {
+  fetchJson('https://azbyka.ru/days/api/thoughts-st-theophan/' + isoDate(new Date()) + '.json')
+    .then(function (json) {
+      if (!json.text) throw new Error('empty');
+      var doc = new DOMParser().parseFromString(json.text, 'text/html');
+      var firstP = doc.querySelector('p');
+      var refs = [];
+      if (firstP) {
+        firstP.querySelectorAll('.bibref a').forEach(function (a) {
+          refs.push({ label: a.textContent, href: a.getAttribute('href') });
+        });
+        firstP.parentNode.removeChild(firstP);
+      }
+      if (refs.length) {
+        var box = el('readingsList');
+        box.innerHTML = '';
+        refs.forEach(function (r) {
+          var div = document.createElement('div');
+          div.className = 'reading';
+          var b = document.createElement('b');
+          b.textContent = r.label;
+          div.appendChild(b);
+          box.appendChild(div);
+          var parsed = parseRef(r.href);
+          if (parsed) {
+            loadReadingText(parsed).then(function (text) {
+              if (!text) return;
+              var p = document.createElement('p');
+              p.className = 'reading-text';
+              p.textContent = text;
+              div.appendChild(p);
+            });
+          }
+        });
+        el('readingsWidget').hidden = false;
+      }
+      el('theophanText').innerHTML = doc.body.innerHTML;
+      el('theophanWidget').hidden = false;
     })
     .catch(function () {
-      wrap.removeAttribute('data-requested');
-      el('dayFallback').hidden = false;
+      el('readingsWidget').hidden = true;
+      el('theophanWidget').hidden = true;
     });
 }
-window.updateData = function (date) { loadDayWidget(date); return false; };
-
-function loadTextWidget(url, wrapId, boxId) {
-  var wrap = el(wrapId), box = el(boxId);
-  if (!window.fetch || wrap.getAttribute('data-requested')) return;
-  wrap.setAttribute('data-requested', '1');
-  fetch(url)
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+function loadQuoteWidget() {
+  if (!window.fetch) return;
+  fetchJson('https://azbyka.ru/wp-json/az/v1/bquote-of-day')
     .then(function (json) {
       if (!json.html) throw new Error('empty');
-      wrap.innerHTML = json.html;
-      box.hidden = false;
+      el('az_bqod_wrap').innerHTML = json.html;
+      el('quote').hidden = false;
     })
-    .catch(function () { wrap.removeAttribute('data-requested'); box.hidden = true; });
+    .catch(function () { el('quote').hidden = true; });
 }
 
 var tabIcons = { radio: 'wave', calendar: 'calendar' };
@@ -410,16 +523,17 @@ function showTab(tab) {
   el('list').hidden = tab !== 'radio';
   el('hero').hidden = tab !== 'radio';
   el('calendar').hidden = tab !== 'calendar';
+  document.body.classList.toggle('cal-tab', tab === 'calendar');
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     var on = b.dataset.tab === tab;
     b.classList.toggle('on', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   if (tab === 'calendar') {
-    loadDayWidget();
-    loadTextWidget('https://azbyka.ru/wp-json/az/v1/bquote-of-day', 'az_bqod_wrap', 'quote');
-    loadTextWidget('https://azbyka.ru/wp-json/az/v1/term-of-day', 'az_term_wrap', 'term');
-    loadTextWidget('https://azbyka.ru/wp-json/az/v1/question-of-day', 'az_question_wrap', 'question');
+    loadDayData();
+    loadUpcoming();
+    loadTheophan();
+    loadQuoteWidget();
   }
   window.scrollTo(0, 0);
 }
@@ -427,9 +541,6 @@ document.querySelectorAll('[data-tab]').forEach(function (b) {
   var label = b.textContent;
   b.innerHTML = icon(tabIcons[b.dataset.tab]) + label;
   b.onclick = function () { showTab(b.dataset.tab); };
-});
-document.querySelectorAll('.widget h2[data-icon]').forEach(function (h) {
-  h.innerHTML = icon(h.getAttribute('data-icon')) + '<span>' + h.textContent + '</span>';
 });
 
 function updateUI() {
