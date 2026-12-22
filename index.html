@@ -572,6 +572,7 @@ function fetchAzDay(date) {
 
 var calCache = makeLru(20, 86400000);
 var calDayKey = isoDate(new Date());
+var calRequestToken = 0;
 var readingTextCache = makeLru(100, 604800000);
 var calOffset = 0;
 function calDate() {
@@ -589,6 +590,7 @@ function calResetDay() {
   var key = isoDate(new Date());
   if (key === calDayKey) return false;
   calDayKey = key;
+  calRequestToken++;
   calCache.clear();
   clearCalWidgets();
   return true;
@@ -614,11 +616,12 @@ function applyDayData(day, calc) {
     el('saintsWidget').hidden = false;
   }
 }
-function loadDayData() {
+function loadDayData(token) {
   var now = calDate();
   el('calHeadDate').textContent = now.toLocaleDateString('ru-RU', { weekday: 'long' }) + ', ' + now.toLocaleDateString('ru-RU');
   el('todayNum').textContent = now.getDate();
   el('todayDate').textContent = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' });
+  el('dayFallback').hidden = true;
   var calc = churchDay(now);
   var cached = calCache.get('day');
   if (cached) {
@@ -628,16 +631,18 @@ function loadDayData() {
   }
   fetchAzDay(isoDate(now))
     .then(function (day) {
+      if (token !== calRequestToken) return;
       calCache.set('day', day);
       el('dayFallback').hidden = true;
       applyDayData(day, calc);
     })
     .catch(function () {
+      if (token !== calRequestToken) return;
       el('dayFallback').hidden = false;
       applyDayData({ fast: '', feasts: [], saints: [] }, calc);
     });
 }
-function loadUpcoming() {
+function loadUpcoming(token) {
   if (calCache.has('upcoming')) {
     var cached = calCache.get('upcoming');
     el('upcomingText').textContent = cached || 'Ближайших праздников не найдено.';
@@ -649,6 +654,7 @@ function loadUpcoming() {
   for (var i = 1; i <= 7; i++) dates.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i));
   Promise.all(dates.map(function (d) { return fetchAzDay(isoDate(d)).catch(function () { return null; }); }))
     .then(function (days) {
+      if (token !== calRequestToken) return;
       var idx = days.findIndex(function (day) { return day && day.feasts.length; });
       var text;
       if (idx === -1) text = days.every(function (d) { return !d; }) ? 'Нет данных о следующих днях.' : 'Ближайших праздников не найдено.';
@@ -658,6 +664,7 @@ function loadUpcoming() {
       el('upcomingWidget').hidden = false;
     })
     .catch(function () {
+      if (token !== calRequestToken) return;
       calCache.set('upcoming', 'Нет данных о следующих днях.');
       el('upcomingText').textContent = 'Нет данных о следующих днях.';
       el('upcomingWidget').hidden = false;
@@ -718,7 +725,9 @@ function setReadingsExpanded(exp) {
   document.querySelectorAll('#readingsList .reading-text').forEach(function (p) { p.hidden = !exp; });
   el('readingsToggle').textContent = exp ? 'Скрыть текст' : 'Показать текст';
 }
-function renderTheophan(text) {
+function renderTheophan(text, token) {
+  var requestToken = token === undefined ? calRequestToken : token;
+  if (requestToken !== calRequestToken) return;
   var rawDoc = new DOMParser().parseFromString(text, 'text/html');
   var rawFirstP = rawDoc.querySelector('p');
   var refs = [];
@@ -749,7 +758,7 @@ function renderTheophan(text) {
       var parsed = parseRef(r.href);
       if (parsed) {
         loadReadingText(parsed).then(function (text) {
-          if (!text) return;
+          if (requestToken !== calRequestToken || !text) return;
           el('readingsToggle').hidden = false;
           var p = document.createElement('p');
           p.className = 'reading-text';
@@ -765,17 +774,19 @@ function renderTheophan(text) {
   el('theophanWidget').hidden = false;
   el('theophanToggle').hidden = false;
 }
-function loadTheophan() {
+function loadTheophan(token) {
   if (!window.fetch) return;
   var cached = calCache.get('theophan');
-  if (cached) { renderTheophan(cached); return; }
+  if (cached) { renderTheophan(cached, token); return; }
   fetchJson('https://azbyka.ru/days/api/thoughts-st-theophan/' + isoDate(calDate()) + '.json')
     .then(function (json) {
+      if (token !== calRequestToken) return;
       if (!json.text) throw new Error('empty');
       calCache.set('theophan', json.text);
-      renderTheophan(json.text);
+      renderTheophan(json.text, token);
     })
     .catch(function () {
+      if (token !== calRequestToken) return;
       el('readingsList').innerHTML = '<p class="fallback">Чтения недоступны без интернета.</p>';
       el('readingsWidget').hidden = false;
       el('readingsToggle').hidden = true;
@@ -784,7 +795,7 @@ function loadTheophan() {
       el('theophanToggle').hidden = true;
     });
 }
-function loadQuoteWidget() {
+function loadQuoteWidget(token) {
   if (!window.fetch) return;
   if (calOffset !== 0) { el('quote').hidden = true; return; }
   var cached = calCache.get('quote');
@@ -795,12 +806,14 @@ function loadQuoteWidget() {
   }
   fetchJson('https://azbyka.ru/wp-json/az/v1/bquote-of-day')
     .then(function (json) {
+      if (token !== calRequestToken) return;
       if (!json.html) throw new Error('empty');
       calCache.set('quote', json.html);
       el('az_bqod_wrap').innerHTML = sanitizeHtml(json.html);
       el('quote').hidden = false;
     })
     .catch(function () {
+      if (token !== calRequestToken) return;
       el('az_bqod_wrap').textContent = 'Цитата дня недоступна без интернета.';
       el('quote').hidden = false;
     });
@@ -829,11 +842,13 @@ function loadNamedayWidget() {
 
 function loadCalendar() {
   calResetDay();
-  loadDayData();
-  loadUpcoming();
-  loadTheophan();
-  loadQuoteWidget();
-  loadNamedayWidget();
+  var token = ++calRequestToken;
+  loadDayData(token);
+  loadUpcoming(token);
+  loadTheophan(token);
+  loadQuoteWidget(token);
+  el('namedayTile').hidden = calOffset !== 0;
+  if (calOffset === 0) loadNamedayWidget();
 }
 (function calMidnight() {
   var n = new Date();
