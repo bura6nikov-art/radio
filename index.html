@@ -109,7 +109,16 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .widget{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;overflow-wrap:anywhere}
 .widget a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--line)}
 .widget a:hover{border-color:var(--accent)}
-.tile-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:8px}
+.cal-head{margin:4px 4px 14px}
+.cal-title{font-size:calc(26px*var(--ui));font-weight:800;letter-spacing:-.02em}
+.cal-date{color:var(--muted);font-size:14px;margin-top:2px}
+.tile-label{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:8px}
+.tile-label svg{width:18px;height:18px;flex:none;color:var(--accent)}
+.tile-toggle{margin-top:10px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.collapsible{max-height:140px;overflow:hidden;position:relative}
+.collapsible::after{content:'';position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--card))}
+.collapsible.expanded{max-height:none}
+.collapsible.expanded::after{display:none}
 .big-num{font-size:56px;font-weight:800;line-height:1.05;color:var(--accent)}
 .tile-sub{color:var(--muted);font-size:14px;margin-top:4px}
 .tile-list{margin:0;padding-left:18px}
@@ -140,42 +149,48 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 </header>
 <main class="list" id="list"></main>
 <section class="cal" id="calendar" hidden>
+  <div class="cal-head">
+    <div class="cal-title">Календарь</div>
+    <div class="cal-date" id="calHeadDate"></div>
+  </div>
   <div class="widget wide" id="todayWidget">
-    <div class="tile-label">Сегодня</div>
+    <div class="tile-label" data-icon="calendar">Сегодня</div>
     <div class="big-num" id="todayNum"></div>
     <div class="tile-sub" id="todayDate"></div>
     <p class="fallback" id="dayFallback" hidden>Не удалось загрузить данные. <a href="https://azbyka.ru/days/" target="_blank" rel="noopener">Открыть календарь на «Азбуке веры» ›</a></p>
   </div>
   <div class="widget" id="fastWidget">
-    <div class="tile-label">Пост</div>
+    <div class="tile-label" data-icon="drop">Пост</div>
     <div id="fastText"></div>
   </div>
   <div class="widget" id="feastWidget" hidden>
-    <div class="tile-label">Днесь</div>
+    <div class="tile-label" data-icon="voskresenie">Днесь</div>
     <div id="feastText"></div>
   </div>
   <div class="widget wide" id="saintsWidget" hidden>
-    <div class="tile-label">Святые дня</div>
+    <div class="tile-label" data-icon="vera">Святые дня</div>
     <ul class="tile-list" id="saintsList"></ul>
   </div>
   <div class="widget wide" id="readingsWidget" hidden>
-    <div class="tile-label">Чтения</div>
+    <div class="tile-label" data-icon="azbyka-evangelie">Чтения</div>
     <div id="readingsList"></div>
+    <button class="tile-toggle" id="readingsToggle" hidden>Показать текст</button>
   </div>
   <div class="widget" id="upcomingWidget" hidden>
-    <div class="tile-label">Впереди</div>
+    <div class="tile-label" data-icon="next">Впереди</div>
     <div id="upcomingText"></div>
   </div>
   <div class="widget wide" id="theophanWidget" hidden>
-    <div class="tile-label">Чтение дня</div>
-    <div id="theophanText"></div>
+    <div class="tile-label" data-icon="kniga">Чтение дня</div>
+    <div class="collapsible" id="theophanText"></div>
+    <button class="tile-toggle" id="theophanToggle" hidden>Показать полностью</button>
   </div>
   <div class="widget wide" id="quote" hidden>
-    <div class="tile-label">Цитата дня</div>
+    <div class="tile-label" data-icon="azbyka-psaltir">Цитата дня</div>
     <div id="az_bqod_wrap"></div>
   </div>
   <div class="widget wide">
-    <div class="tile-label">Календарь на год</div>
+    <div class="tile-label" data-icon="calendar">Календарь на год</div>
     <a class="more" href="https://azbyka.ru/days/calendar" target="_blank" rel="noopener">Открыть на «Азбуке веры» ›</a>
   </div>
 </section>
@@ -222,6 +237,8 @@ var ICONS = {
   'azbyka-psaltir': 'M12 3c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8zM9 18h6v4H9z',
   calendar: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01',
   help: 'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4M12 18h.01M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20z',
+  drop: 'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',
+  next: 'M5 12h14M13 6l6 6-6 6',
   wave: 'M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M12 12h.01',
   play: 'M8 5l11 7-11 7z', pause: 'M8 5v14M16 5v14', stop: 'M6 6l12 12M18 6L6 18',
   up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6',
@@ -398,6 +415,7 @@ function fillList(id, items) {
 }
 function loadDayData() {
   var now = new Date();
+  el('calHeadDate').textContent = now.toLocaleDateString('ru-RU', { weekday: 'long' }) + ', ' + now.toLocaleDateString('ru-RU');
   el('todayNum').textContent = now.getDate();
   el('todayDate').textContent = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' });
   fetchAzDay()
@@ -460,10 +478,22 @@ function loadReadingText(ref) {
     })
     .catch(function () { return ''; });
 }
+var readingsExpanded = false;
+function setReadingsExpanded(exp) {
+  readingsExpanded = exp;
+  document.querySelectorAll('#readingsList .reading-text').forEach(function (p) { p.hidden = !exp; });
+  el('readingsToggle').textContent = exp ? 'Скрыть текст' : 'Показать текст';
+}
 function loadTheophan() {
   fetchJson('https://azbyka.ru/days/api/thoughts-st-theophan/' + isoDate(new Date()) + '.json')
     .then(function (json) {
       if (!json.text) throw new Error('empty');
+      readingsExpanded = false;
+      el('readingsToggle').hidden = true;
+      el('readingsToggle').textContent = 'Показать текст';
+      el('theophanToggle').hidden = true;
+      el('theophanToggle').textContent = 'Показать полностью';
+      el('theophanText').classList.remove('expanded');
       var doc = new DOMParser().parseFromString(json.text, 'text/html');
       var firstP = doc.querySelector('p');
       var refs = [];
@@ -487,8 +517,10 @@ function loadTheophan() {
           if (parsed) {
             loadReadingText(parsed).then(function (text) {
               if (!text) return;
+              el('readingsToggle').hidden = false;
               var p = document.createElement('p');
               p.className = 'reading-text';
+              p.hidden = !readingsExpanded;
               p.textContent = text;
               div.appendChild(p);
             });
@@ -498,6 +530,7 @@ function loadTheophan() {
       }
       el('theophanText').innerHTML = doc.body.innerHTML;
       el('theophanWidget').hidden = false;
+      el('theophanToggle').hidden = false;
     })
     .catch(function () {
       el('readingsWidget').hidden = true;
@@ -538,6 +571,14 @@ document.querySelectorAll('[data-tab]').forEach(function (b) {
   b.innerHTML = icon(tabIcons[b.dataset.tab]) + label;
   b.onclick = function () { showTab(b.dataset.tab); };
 });
+document.querySelectorAll('.tile-label[data-icon]').forEach(function (h) {
+  h.innerHTML = icon(h.getAttribute('data-icon')) + '<span>' + h.textContent + '</span>';
+});
+el('readingsToggle').onclick = function () { setReadingsExpanded(!readingsExpanded); };
+el('theophanToggle').onclick = function () {
+  var expanded = el('theophanText').classList.toggle('expanded');
+  this.textContent = expanded ? 'Свернуть' : 'Показать полностью';
+};
 
 function updateUI() {
   var st = find(state.lastStationId) || STATIONS[0];
