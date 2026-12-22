@@ -518,6 +518,7 @@ function loadQuoteWidget() {
 var tabIcons = { radio: 'wave', calendar: 'calendar' };
 function showTab(tab) {
   el('list').hidden = tab !== 'radio';
+  el('hero').hidden = tab !== 'radio';
   el('calendar').hidden = tab !== 'calendar';
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     var on = b.dataset.tab === tab;
