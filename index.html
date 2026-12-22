@@ -171,6 +171,28 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
     <div class="tile-label" data-icon="vera">Святые дня</div>
     <ul class="tile-list" id="saintsList"></ul>
   </div>
+  <div class="widget wide" id="namedayTile">
+    <div class="tile-label" data-icon="azbyka-psaltir">Именины</div>
+    <link href="https://azbyka.ru/days/css/nameday_widget.css" rel="stylesheet" />
+    <div id="name-day">
+      <div class="form-row controls">
+        <input id="ndwName" name="name" type="text" class="text" placeholder="Имя в крещении" autocomplete="off" minlength="2">
+      </div>
+      <div class="form-row controls">
+        <input id="ndwBirthday" name="birthday" type="text" class="text" placeholder="Дата рожд. (дд.мм)" pattern="\d{1,2}.\d{1,2}" maxlength="5">
+        <button type="submit" id="nameday-button" class="search-button" title="Определить">Определить</button>
+      </div>
+      <div class="form-row">
+        <label><input id="ndwNewmartyr" name="newmartyr" type="checkbox" checked> С новомучениками</label>
+      </div>
+      <div id="namedayWidgetResult"></div>
+    </div>
+    <script src="https://azbyka.ru/days/js/namedayWidget.js"></script>
+    <script>
+      namedayWidget({ formUrl: 'https://azbyka.ru/days/saints/nameday', searchNameUrl: 'https://azbyka.ru/days/saints/nameday/search-name', blank: true, replace: false });
+    </script>
+    <p class="fallback">Если блок не работает, <a href="https://azbyka.ru/days/" target="_blank" rel="noopener">откройте календарь на «Азбуке веры»</a>.</p>
+  </div>
   <div class="widget wide" id="readingsWidget" hidden>
     <div class="tile-label" data-icon="azbyka-evangelie">Чтения</div>
     <div id="readingsList"></div>
@@ -365,7 +387,7 @@ if ('mediaSession' in navigator) {
   });
 }
 
-/* Календарь: «Азбука веры» + GetBible (синодальный перевод) */
+/* Календарь: расчёт как запасной вариант + данные «Азбуки веры» и GetBible */
 function pad2(n) { return String(n).padStart(2, '0'); }
 function isoDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function pluralDays(n) {
@@ -377,6 +399,56 @@ function pluralDays(n) {
 function fetchJson(url) {
   return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
 }
+
+function pascha(y) {
+  var d = (19 * (y % 19) + 15) % 30, e = (2 * (y % 4) + 4 * (y % 7) - d + 34) % 7;
+  var n = d + e + 114;
+  return Date.UTC(y, Math.floor(n / 31) - 1, n % 31 + 1 + 13);
+}
+function churchDay(date) {
+  var y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate(), wd = date.getDay();
+  var p = Math.round((Date.UTC(y, m - 1, d) - pascha(y)) / 864e5);
+  var md = m * 100 + d;
+  var moving = { '-7': 'Вход Господень в Иерусалим', '0': 'Пасха Христова', '39': 'Вознесение Господне', '49': 'День Святой Троицы' };
+  var fixed = { 107: 'Рождество Христово', 114: 'Обрезание Господне', 119: 'Крещение Господне', 215: 'Сретение Господне', 407: 'Благовещение', 707: 'Рождество Иоанна Предтечи', 712: 'Апостолов Петра и Павла', 819: 'Преображение Господне', 828: 'Успение Богородицы', 911: 'Усекновение главы Иоанна Предтечи', 921: 'Рождество Богородицы', 927: 'Воздвижение Креста', 1014: 'Покров Богородицы', 1204: 'Введение во храм' };
+  var fast;
+  if (p >= -48 && p < 0) fast = p >= -6 ? 'Страстная седмица' : 'Великий пост';
+  else if (p >= 57 && md <= 711) fast = 'Петров пост';
+  else if (md >= 814 && md <= 827) fast = 'Успенский пост';
+  else if (md >= 1128 || md <= 106) fast = 'Рождественский пост';
+  else if (md === 118 || md === 911 || md === 927) fast = 'Постный день';
+  else if (md <= 117 || md === 119 || (p >= -69 && p <= -63) || (p >= 0 && p <= 7) || (p >= 50 && p <= 56)) fast = 'Поста нет';
+  else if (p >= -55 && p <= -49) fast = 'Масленица, без мяса';
+  else fast = wd === 3 || wd === 5 ? 'Постный день' : 'Поста нет';
+  if (fast === 'Постный день' && (wd === 3 || wd === 5) && md !== 118 && md !== 911 && md !== 927 &&
+      ((p > 7 && p < 49) || [215, 521, 707, 712, 828, 921, 1009].indexOf(md) !== -1)) fast = 'Постный день, можно рыбу';
+  var feast = [moving[p], fixed[md]].filter(Boolean).join('. ');
+  return { fast: fast, feast: feast };
+}
+
+function sanitizeHtml(html) {
+  var doc = new DOMParser().parseFromString(html, 'text/html');
+  var allowed = { P:1, SPAN:1, A:1, EM:1, STRONG:1, B:1, I:1, BR:1, DIV:1, UL:1, OL:1, LI:1 };
+  var drop = { SCRIPT:1, STYLE:1, IFRAME:1, OBJECT:1, EMBED:1, FORM:1, INPUT:1, BUTTON:1, IMG:1, SVG:1, MATH:1, LINK:1, META:1, BASE:1 };
+  var nodes = doc.body.querySelectorAll('*');
+  for (var i = nodes.length - 1; i >= 0; i--) {
+    var node = nodes[i];
+    if (drop[node.tagName]) { node.parentNode.removeChild(node); continue; }
+    if (!allowed[node.tagName]) {
+      while (node.firstChild) node.parentNode.insertBefore(node.firstChild, node);
+      node.parentNode.removeChild(node);
+      continue;
+    }
+    Array.prototype.slice.call(node.attributes).forEach(function (attr) {
+      var name = attr.name.toLowerCase();
+      if (node.tagName === 'A' && name === 'href' && /^https:\/\//i.test(attr.value)) return;
+      if (node.tagName === 'A' && name === 'target' && /^[A-Za-z_][A-Za-z0-9_-]*$/.test(attr.value)) return;
+      node.removeAttribute(attr.name);
+    });
+  }
+  return doc.body.innerHTML;
+}
+
 function parseAzDay(html) {
   var doc = new DOMParser().parseFromString(html, 'text/html');
   var dateLink = doc.querySelector('.today > a');
@@ -404,6 +476,26 @@ function fetchAzDay(date) {
     return parseAzDay(json.presentations);
   });
 }
+
+var calCache = {};
+var calDayKey = isoDate(new Date());
+var readingTextCache = {};
+
+function calResetDay() {
+  var key = isoDate(new Date());
+  if (key === calDayKey) return false;
+  calDayKey = key;
+  calCache = {};
+  ['feastWidget', 'saintsWidget', 'readingsWidget', 'upcomingWidget', 'theophanWidget', 'quote'].forEach(function (id) {
+    el(id).hidden = true;
+  });
+  el('saintsList').innerHTML = '';
+  el('readingsList').innerHTML = '';
+  el('theophanText').innerHTML = '';
+  el('az_bqod_wrap').innerHTML = '';
+  return true;
+}
+
 function fillList(id, items) {
   var ul = el(id);
   ul.innerHTML = '';
@@ -413,45 +505,79 @@ function fillList(id, items) {
     ul.appendChild(li);
   });
 }
+function applyDayData(day, calc) {
+  el('fastText').textContent = day.fast || calc.fast || '—';
+  var feasts = day.feasts.length ? day.feasts : (calc.feast ? [calc.feast] : []);
+  if (feasts.length) {
+    el('feastText').textContent = feasts.join('. ');
+    el('feastWidget').hidden = false;
+  }
+  if (day.saints.length) {
+    fillList('saintsList', day.saints);
+    el('saintsWidget').hidden = false;
+  }
+}
 function loadDayData() {
   var now = new Date();
   el('calHeadDate').textContent = now.toLocaleDateString('ru-RU', { weekday: 'long' }) + ', ' + now.toLocaleDateString('ru-RU');
   el('todayNum').textContent = now.getDate();
   el('todayDate').textContent = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' });
+  var calc = churchDay(now);
+  if (calCache.day) {
+    el('dayFallback').hidden = true;
+    applyDayData(calCache.day, calc);
+    return;
+  }
   fetchAzDay()
     .then(function (day) {
+      calCache.day = day;
       el('dayFallback').hidden = true;
-      el('fastText').textContent = day.fast || 'Поста нет';
-      if (day.feasts.length) {
-        el('feastText').textContent = day.feasts.join('. ');
-        el('feastWidget').hidden = false;
-      }
-      if (day.saints.length) {
-        fillList('saintsList', day.saints);
-        el('saintsWidget').hidden = false;
-      }
+      applyDayData(day, calc);
     })
-    .catch(function () { el('dayFallback').hidden = false; });
+    .catch(function () {
+      el('dayFallback').hidden = false;
+      applyDayData({ fast: '', feasts: [], saints: [] }, calc);
+    });
 }
 function loadUpcoming() {
+  if (Object.prototype.hasOwnProperty.call(calCache, 'upcoming')) {
+    if (calCache.upcoming) {
+      el('upcomingText').textContent = calCache.upcoming;
+      el('upcomingWidget').hidden = false;
+    } else {
+      el('upcomingWidget').hidden = true;
+    }
+    return;
+  }
   var now = new Date();
   function next(i) {
-    if (i > 14) { el('upcomingWidget').hidden = true; return; }
+    if (i > 14) { calCache.upcoming = null; el('upcomingWidget').hidden = true; return; }
     var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
     fetchAzDay(isoDate(d)).then(function (day) {
       if (!day.feasts.length) { next(i + 1); return; }
-      el('upcomingText').textContent = day.feasts[0] + ' · ' + (i === 1 ? 'завтра' : 'через ' + i + ' ' + pluralDays(i));
+      var text = day.feasts[0] + ' · ' + (i === 1 ? 'завтра' : 'через ' + i + ' ' + pluralDays(i));
+      calCache.upcoming = text;
+      el('upcomingText').textContent = text;
       el('upcomingWidget').hidden = false;
     }).catch(function () { next(i + 1); });
   }
   next(1);
 }
+
 var BOOK_NR = { Gen:1, Exod:2, Lev:3, Num:4, Deut:5, Josh:6, Judg:7, Ruth:8, '1Sam':9, '2Sam':10, '1Kgs':11, '2Kgs':12, '1Chr':13, '2Chr':14, Ezra:15, Neh:16, Esth:17, Job:18, Ps:19, Prov:20, Eccl:21, Song:22, Isa:23, Jer:24, Lam:25, Ezek:26, Dan:27, Hos:28, Joel:29, Amos:30, Obad:31, Jonah:32, Mic:33, Nah:34, Hab:35, Zeph:36, Hag:37, Zech:38, Mal:39, Matt:40, Mat:40, Mark:41, Mk:41, Lk:42, Luke:42, John:43, Jn:43, Acts:44, Rom:45, '1Cor':46, '2Cor':47, Gal:48, Eph:49, Phil:50, Col:51, '1Thess':52, '2Thess':53, '1Tim':54, '2Tim':55, Titus:56, Phlm:57, Hebr:58, Jas:59, '1Pet':60, '2Pet':61, '1John':62, '2John':63, '3John':64, Jude:65, Rev:66 };
 function parseRef(href) {
   var q = (href || '').split('?')[1] || '';
-  var m = q.match(/^([A-Za-z0-9]+)\.(\d+):(.+)$/);
+  var m = q.match(/^([A-Za-z0-9]+)\.(.+)$/);
   if (!m) return null;
-  return { book: m[1], chapter: +m[2], spec: m[3] };
+  var segments = [], currentChapter = null;
+  m[2].split(';').forEach(function (part) {
+    var cm = part.match(/^(\d+):(.+)$/);
+    if (cm) { currentChapter = +cm[1]; part = cm[2]; }
+    if (currentChapter === null) return;
+    segments.push({ chapter: currentChapter, spec: part });
+  });
+  if (!segments.length) return null;
+  return { book: m[1], segments: segments };
 }
 function verseList(spec) {
   var out = [];
@@ -469,68 +595,81 @@ function verseList(spec) {
 function loadReadingText(ref) {
   var nr = BOOK_NR[ref.book];
   if (!nr) return Promise.resolve('');
-  return fetchJson('https://api.getbible.net/v2/synodal/' + nr + '/' + ref.chapter + '.json')
-    .then(function (json) {
-      if (!json.verses) return '';
-      var wanted = verseList(ref.spec);
-      return json.verses.filter(function (v) { return wanted.indexOf(v.verse) !== -1; })
-        .map(function (v) { return v.text; }).join(' ');
-    })
-    .catch(function () { return ''; });
+  return Promise.all(ref.segments.map(function (seg) {
+    var key = nr + '|' + seg.chapter + '|' + seg.spec;
+    if (readingTextCache[key] !== undefined) return Promise.resolve(readingTextCache[key]);
+    return fetchJson('https://api.getbible.net/v2/synodal/' + nr + '/' + seg.chapter + '.json')
+      .then(function (json) {
+        if (!json.verses) return '';
+        var wanted = verseList(seg.spec);
+        var text = json.verses.filter(function (v) { return wanted.indexOf(v.verse) !== -1; })
+          .map(function (v) { return v.text; }).join(' ');
+        readingTextCache[key] = text;
+        return text;
+      })
+      .catch(function () { return ''; });
+  })).then(function (parts) { return parts.filter(Boolean).join(' '); });
 }
+
 var readingsExpanded = false;
 function setReadingsExpanded(exp) {
   readingsExpanded = exp;
   document.querySelectorAll('#readingsList .reading-text').forEach(function (p) { p.hidden = !exp; });
   el('readingsToggle').textContent = exp ? 'Скрыть текст' : 'Показать текст';
 }
+function renderTheophan(text) {
+  var doc = new DOMParser().parseFromString(sanitizeHtml(text), 'text/html');
+  var firstP = doc.querySelector('p');
+  var refs = [];
+  if (firstP) {
+    firstP.querySelectorAll('.bibref a').forEach(function (a) {
+      refs.push({ label: a.textContent, href: a.getAttribute('href') });
+    });
+    firstP.parentNode.removeChild(firstP);
+  }
+  readingsExpanded = false;
+  el('readingsToggle').hidden = true;
+  el('readingsToggle').textContent = 'Показать текст';
+  el('theophanToggle').hidden = true;
+  el('theophanToggle').textContent = 'Показать полностью';
+  el('theophanText').classList.remove('expanded');
+  if (refs.length) {
+    var box = el('readingsList');
+    box.innerHTML = '';
+    refs.forEach(function (r) {
+      var div = document.createElement('div');
+      div.className = 'reading';
+      var b = document.createElement('b');
+      b.textContent = r.label;
+      div.appendChild(b);
+      box.appendChild(div);
+      var parsed = parseRef(r.href);
+      if (parsed) {
+        loadReadingText(parsed).then(function (text) {
+          if (!text) return;
+          el('readingsToggle').hidden = false;
+          var p = document.createElement('p');
+          p.className = 'reading-text';
+          p.hidden = !readingsExpanded;
+          p.textContent = text;
+          div.appendChild(p);
+        });
+      }
+    });
+    el('readingsWidget').hidden = false;
+  }
+  el('theophanText').innerHTML = doc.body.innerHTML;
+  el('theophanWidget').hidden = false;
+  el('theophanToggle').hidden = false;
+}
 function loadTheophan() {
+  if (!window.fetch) return;
+  if (calCache.theophan) { renderTheophan(calCache.theophan); return; }
   fetchJson('https://azbyka.ru/days/api/thoughts-st-theophan/' + isoDate(new Date()) + '.json')
     .then(function (json) {
       if (!json.text) throw new Error('empty');
-      readingsExpanded = false;
-      el('readingsToggle').hidden = true;
-      el('readingsToggle').textContent = 'Показать текст';
-      el('theophanToggle').hidden = true;
-      el('theophanToggle').textContent = 'Показать полностью';
-      el('theophanText').classList.remove('expanded');
-      var doc = new DOMParser().parseFromString(json.text, 'text/html');
-      var firstP = doc.querySelector('p');
-      var refs = [];
-      if (firstP) {
-        firstP.querySelectorAll('.bibref a').forEach(function (a) {
-          refs.push({ label: a.textContent, href: a.getAttribute('href') });
-        });
-        firstP.parentNode.removeChild(firstP);
-      }
-      if (refs.length) {
-        var box = el('readingsList');
-        box.innerHTML = '';
-        refs.forEach(function (r) {
-          var div = document.createElement('div');
-          div.className = 'reading';
-          var b = document.createElement('b');
-          b.textContent = r.label;
-          div.appendChild(b);
-          box.appendChild(div);
-          var parsed = parseRef(r.href);
-          if (parsed) {
-            loadReadingText(parsed).then(function (text) {
-              if (!text) return;
-              el('readingsToggle').hidden = false;
-              var p = document.createElement('p');
-              p.className = 'reading-text';
-              p.hidden = !readingsExpanded;
-              p.textContent = text;
-              div.appendChild(p);
-            });
-          }
-        });
-        el('readingsWidget').hidden = false;
-      }
-      el('theophanText').innerHTML = doc.body.innerHTML;
-      el('theophanWidget').hidden = false;
-      el('theophanToggle').hidden = false;
+      calCache.theophan = json.text;
+      renderTheophan(json.text);
     })
     .catch(function () {
       el('readingsWidget').hidden = true;
@@ -539,14 +678,38 @@ function loadTheophan() {
 }
 function loadQuoteWidget() {
   if (!window.fetch) return;
+  if (calCache.quote) {
+    el('az_bqod_wrap').innerHTML = sanitizeHtml(calCache.quote);
+    el('quote').hidden = false;
+    return;
+  }
   fetchJson('https://azbyka.ru/wp-json/az/v1/bquote-of-day')
     .then(function (json) {
       if (!json.html) throw new Error('empty');
-      el('az_bqod_wrap').innerHTML = json.html;
+      calCache.quote = json.html;
+      el('az_bqod_wrap').innerHTML = sanitizeHtml(json.html);
       el('quote').hidden = false;
     })
     .catch(function () { el('quote').hidden = true; });
 }
+function loadCalendar() {
+  calResetDay();
+  loadDayData();
+  loadUpcoming();
+  loadTheophan();
+  loadQuoteWidget();
+}
+(function calMidnight() {
+  var n = new Date();
+  setTimeout(function () {
+    calResetDay();
+    if (!el('calendar').hidden) loadCalendar();
+    calMidnight();
+  }, new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 1) - n);
+})();
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden && !el('calendar').hidden) loadCalendar();
+});
 
 var tabIcons = { radio: 'wave', calendar: 'calendar' };
 function showTab(tab) {
@@ -558,12 +721,7 @@ function showTab(tab) {
     b.classList.toggle('on', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  if (tab === 'calendar') {
-    loadDayData();
-    loadUpcoming();
-    loadTheophan();
-    loadQuoteWidget();
-  }
+  if (tab === 'calendar') { loadCalendar(); }
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('[data-tab]').forEach(function (b) {
