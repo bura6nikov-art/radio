@@ -230,72 +230,42 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
     &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot;&gt;
     &lt;title&gt;Лента — Светлый эфир&lt;/title&gt;
     &lt;style&gt;
-        :root {
-            --bg: #edeef0;
-            --header-bg: #ffffff;
-            --card-bg: #ffffff;
-            --text: #000000;
-            --text-secondary: #4a5568;
-            --text-muted: #818c99;
-            --border: #e2e4e8;
-            --accent: #2787f5;
-            --accent-text: #ffffff;
-            --tab-bg: #f0f2f5;
-            --tab-text: #555555;
-            --media-bg: #f0f2f5;
-            --skeleton-base: #e3e6ea;
-            --warn-bg: #fff8e1;
-            --warn-text: #8d6e00;
-            --error-bg: #ffebee;
-            --error-text: #c62828;
-            --new-card-bg: #f3f9ff;
-            --new-card-border: #a8d1ff;
-            --new-badge-bg: #2787f5;
-            --new-badge-text: #ffffff;
-            --btn-bg: #f2f4f7;
-            --btn-icon: #7a869a;
-            --liked-bg-1: #fff0f4;
-            --liked-bg-2: #ffdbe5;
-            --liked-border: #ffb8c9;
-            --liked-icon: #ff2e55;
-            --link-card-bg: #fafbfc;
-            --shadow: rgba(0,0,0,0.08);
-        }
+        :root{--bg:#f7f1ea;--card:#fffaf4;--ink:#2b1d16;--muted:#7d695a;--line:#e7d9c9;--accent:#b85b2c;--accent2:#e3a03d;--on-accent:#fff;--on-accent2:#2b1d16;--active:#fff6ec;--from:#6b3520;--mid:#3b251a;--to:#2b1d16;--hero-ink:#fff7ee;--kicker:#f2c68e;--shade:#1a0f0a80;--toast-bg:#2b1d16;--toast-ink:#fff;--ui:1}
+:root[data-theme=pastel]{--bg:#fdf1f5;--card:#fff8fb;--ink:#4a2c3a;--muted:#8a6475;--line:#f0d4df;--accent:#a84e6e;--accent2:#e8a0b4;--on-accent2:#4a2c3a;--active:#fdeaf1;--from:#8a5a6e;--mid:#5a3a48;--to:#3a2430;--hero-ink:#fff7fa;--kicker:#f3c6d4}
+:root[data-theme=sea]{--bg:#eef7f7;--card:#f8fdfd;--ink:#203b3f;--muted:#5f7d82;--line:#d2e5e7;--accent:#3f8f96;--accent2:#7fc8c9;--on-accent2:#203b3f;--active:#e6f4f4;--from:#3f8f96;--mid:#2f6f78;--to:#17363c;--hero-ink:#f2ffff;--kicker:#bfe8e8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#15181d;--card:#20252c;--ink:#f2f0ea;--muted:#a8b0ba;--line:#343b45;--accent:#d08a5a;--accent2:#e3b341;--on-accent:#15181d;--on-accent2:#15181d;--active:#2a3038;--from:#4a352c;--mid:#2a211d;--to:#101216;--hero-ink:#f2f0ea;--kicker:#e3b341;--shade:#00000080;--toast-bg:#f2f0ea;--toast-ink:#15181d}
+:root[data-theme=graphite]{color-scheme:dark;--bg:#101113;--card:#1b1d20;--ink:#eeeeee;--muted:#a2a6ad;--line:#303338;--accent:#8fb8ff;--accent2:#8fb8ff;--on-accent:#101113;--on-accent2:#17130c;--active:#232a36;--from:#2c3442;--mid:#1b1f27;--to:#0b0c0e;--hero-ink:#fff;--kicker:#8fb8ff;--shade:#00000080;--toast-bg:#eeeeee;--toast-ink:#101113}
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg: #0f1115;
-                --header-bg: #16181d;
-                --card-bg: #1c1e22;
-                --text: #f2f3f5;
-                --text-secondary: #b8bec7;
-                --text-muted: #8b929e;
-                --border: #2c3038;
-                --accent: #4da3ff;
-                --accent-text: #0b1220;
-                --tab-bg: #2a2e37;
-                --tab-text: #d0d5dd;
-                --media-bg: #252932;
-                --skeleton-base: #252932;
-                --warn-bg: #3a2f0b;
-                --warn-text: #ffd54f;
-                --error-bg: #3b1414;
-                --error-text: #ff8a80;
-                --new-card-bg: #172538;
-                --new-card-border: #2b4f7c;
-                --new-badge-bg: #4da3ff;
-                --new-badge-text: #0b1220;
-                --btn-bg: #2a2e37;
-                --btn-icon: #a5b0c2;
-                --liked-bg-1: #3a1a24;
-                --liked-bg-2: #4a1c2b;
-                --liked-border: #7c2d44;
-                --liked-icon: #ff5c7c;
-                --link-card-bg: #23262c;
-                --shadow: rgba(0,0,0,0.35);
-            }
+        :root{
+          --card-bg:var(--card);
+          --text:var(--ink);
+          --text-secondary:var(--muted);
+          --text-muted:var(--muted);
+          --border:var(--line);
+          --accent-text:var(--on-accent);
+          --tab-bg:var(--active);
+          --tab-text:var(--muted);
+          --media-bg:var(--active);
+          --skeleton-base:var(--line);
+          --warn-bg:var(--active);
+          --warn-text:var(--ink);
+          --error-bg:var(--active);
+          --error-text:var(--accent);
+          --new-card-bg:var(--active);
+          --new-card-border:var(--accent);
+          --new-badge-bg:var(--accent);
+          --new-badge-text:var(--on-accent);
+          --btn-bg:var(--active);
+          --btn-icon:var(--accent);
+          --liked-bg-1:var(--active);
+          --liked-bg-2:var(--active);
+          --liked-border:var(--accent);
+          --liked-icon:var(--accent);
+          --link-card-bg:var(--card);
+          --header-bg:radial-gradient(120% 95% at 88% 0,var(--from),var(--mid) 58%,var(--to));
+          --shadow:rgba(0,0,0,.12);
         }
-
+        :root[data-theme=dark],:root[data-theme=graphite]{--shadow:rgba(0,0,0,.35)}
         * {
             box-sizing: border-box;
             margin: 0;
@@ -1297,6 +1267,39 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 
         .lb-nav.left { left: 10px; }
         .lb-nav.right { right: 10px; }
+
+        .kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--kicker);font-weight:800}
+        body{background:var(--bg);color:var(--text);font:calc(16px*var(--ui))/1.5 system-ui,Roboto,sans-serif;padding-bottom:120px}
+        .top-bar{background:var(--header-bg);color:var(--hero-ink);border-radius:0 0 28px 28px;box-shadow:0 10px 28px var(--shadow)}
+        .header{padding:20px 20px 14px}
+        .header h1{margin:4px 0 10px;color:var(--hero-ink);font-size:calc(28px*var(--ui));line-height:1.15}
+        .update-status{color:var(--kicker);font-size:calc(13.5px*var(--ui))}
+        .refresh-btn{color:var(--hero-ink)}
+        .tabs{padding:0 16px 16px;border-top:0;gap:8px}
+        .tab{background:#ffffff1a;border:1px solid #ffffff30;border-radius:99px;color:var(--hero-ink);font-size:calc(13px*var(--ui));padding:8px 12px}
+        .tab.no-avatar{padding:8px 12px}
+        .tab.active{background:var(--accent2);border-color:var(--accent2);color:var(--on-accent2)}
+        .tab-avatar-placeholder{background:var(--accent2);color:var(--on-accent2)}
+        .tab.active .tab-avatar-placeholder{background:var(--on-accent2);color:var(--accent2)}
+        .token-panel{background:var(--bg);border-top:1px solid var(--line)}
+        .feed{display:grid;gap:12px;max-width:640px;margin:auto;padding:16px}
+        .post,.skeleton-card{margin-bottom:0;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--card-bg);box-shadow:none}
+        .post.is-new{background:var(--active);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+        .post-header{margin-bottom:10px}
+        .group-avatar,.group-avatar-placeholder{width:64px;height:64px;border-radius:16px;margin-right:13px}
+        .group-avatar-placeholder{background:var(--active);color:var(--accent);font-size:28px}
+        .group-name{font-size:calc(17px*var(--ui));font-weight:800}
+        .post-date{font-size:calc(13.5px*var(--ui))}
+        .post-text{font-size:calc(15px*var(--ui));line-height:1.5}
+        .new-badge{border-radius:99px;padding:2px 8px}
+        .post-footer{justify-content:flex-end;padding-top:8px}
+        .fav-btn{width:40px;height:40px;border-radius:12px;background:var(--active)}
+        .fav-btn.liked{background:var(--accent);border-color:var(--accent)}
+        .fav-btn.liked .fav-icon{fill:var(--on-accent);stroke:var(--on-accent)}
+        .post-image,.img-failed,.card-thumb{border-radius:16px}
+        .link-card,.doc-card,.simple-card{border-radius:16px}
+        .error-box,.warn-box{border-radius:16px}
+        .back-to-top{bottom:100px;border-radius:99px}
     &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -1304,7 +1307,8 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 &lt;div class=&quot;top-bar&quot;&gt;
     &lt;div class=&quot;header&quot;&gt;
         &lt;div class=&quot;header-left&quot;&gt;
-            &lt;h1&gt;Лента VK&lt;/h1&gt;
+            &lt;div class=&quot;kicker&quot;&gt;Светлый эфир&lt;/div&gt;
+            &lt;h1&gt;Лента&lt;/h1&gt;
             &lt;div class=&quot;update-status&quot; id=&quot;updateStatus&quot;&gt;Загрузка...&lt;/div&gt;
         &lt;/div&gt;
         &lt;button class=&quot;refresh-btn&quot; id=&quot;tokenBtn&quot; aria-label=&quot;Настроить токен VK&quot;&gt;🔑&lt;/button&gt;
@@ -1389,21 +1393,30 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 
     const SOURCES = [
         &#x27;veruj&#x27;,
-        &#x27;club222255485&#x27;,
-        &#x27;nikolai.guryanov&#x27;,
-        &#x27;pravoslavie_ru&#x27;,
-        &#x27;optinaru&#x27;,
-        &#x27;spastv&#x27;,
-        &#x27;foma_magazine&#x27;,
+        &#x27;pozitivniy_batushka&#x27;,
+        &#x27;heropriest&#x27;,
+        &#x27;batyushkaonline&#x27;,
+        &#x27;lifekompass&#x27;,
+        &#x27;nickolay_babkin&#x27;,
         &#x27;azbykav&#x27;,
-        &#x27;predanie&#x27;,
-        &#x27;azbyka.testy&#x27;,
-        &#x27;azbyka_vernosti&#x27;
+        &#x27;foma_magazine&#x27;,
+        &#x27;12hramov&#x27;,
+        &#x27;pravoslav&#x27;,
+        &#x27;pravoslav_molitvoslov&#x27;,
+        &#x27;prcalendar&#x27;,
+        &#x27;zhiviy_v_pomochty&#x27;,
+        &#x27;orthodoxpsiholog&#x27;,
+        &#x27;orthodox_woman&#x27;,
+        &#x27;pravoslavie_i_deti&#x27;,
+        &#x27;p_trapeza&#x27;,
+        &#x27;russikona&#x27;,
+        &#x27;pravoslavnieshutyat&#x27;,
+        &#x27;club82101515&#x27;,
     ];
 
-    const FEED_CACHE_KEY = &#x27;vk_feed_cache_v14&#x27;;
+    const FEED_CACHE_KEY = &#x27;vk_feed_cache_v15&#x27;;
     const FAV_KEY = &#x27;vk_favorites_v10&#x27;;
-    const SOURCE_META_KEY = &#x27;vk_source_meta_v2&#x27;;
+    const SOURCE_META_KEY = &#x27;vk_source_meta_v3&#x27;;
     const LAST_VISIT_KEY = &#x27;vk_last_visit_ts_v1&#x27;;
 
     let currentFilter = &#x27;all&#x27;;
@@ -1412,17 +1425,26 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
     let favPosts = {};
 
     let sourceMeta = {
-        veruj: { name: &#x27;Верую&#x27;, avatar: &#x27;&#x27; },
-        club222255485: { name: &#x27;Сообщество&#x27;, avatar: &#x27;&#x27; },
-        &#x27;nikolai.guryanov&#x27;: { name: &#x27;О. Николай Гурьянов&#x27;, avatar: &#x27;&#x27; },
-        pravoslavie_ru: { name: &#x27;Православие.Ru&#x27;, avatar: &#x27;&#x27; },
-        optinaru: { name: &#x27;Оптина пустынь&#x27;, avatar: &#x27;&#x27; },
-        spastv: { name: &#x27;Телеканал СПАС&#x27;, avatar: &#x27;&#x27; },
-        foma_magazine: { name: &#x27;Журнал Фома&#x27;, avatar: &#x27;&#x27; },
-        azbykav: { name: &#x27;Азбука веры&#x27;, avatar: &#x27;&#x27; },
-        predanie: { name: &#x27;Предание&#x27;, avatar: &#x27;&#x27; },
-        &#x27;azbyka.testy&#x27;: { name: &#x27;Богословие в тестах&#x27;, avatar: &#x27;&#x27; },
-        azbyka_vernosti: { name: &#x27;Азбука верности&#x27;, avatar: &#x27;&#x27; }
+        &#x27;veruj&#x27;: { name: &#x27;Верую † Православие&#x27;, avatar: &#x27;&#x27; },
+        &#x27;pozitivniy_batushka&#x27;: { name: &#x27;Позитивный Батюшка. Священник Антоний Русакевич&#x27;, avatar: &#x27;&#x27; },
+        &#x27;heropriest&#x27;: { name: &#x27;Священник Нашего Времени&#x27;, avatar: &#x27;&#x27; },
+        &#x27;batyushkaonline&#x27;: { name: &#x27;Батюшка онлайн&#x27;, avatar: &#x27;&#x27; },
+        &#x27;lifekompass&#x27;: { name: &#x27;Компас | Священник Павел Марковский&#x27;, avatar: &#x27;&#x27; },
+        &#x27;nickolay_babkin&#x27;: { name: &#x27;Священник Николай Бабкин&#x27;, avatar: &#x27;&#x27; },
+        &#x27;azbykav&#x27;: { name: &#x27;Азбука веры&#x27;, avatar: &#x27;&#x27; },
+        &#x27;foma_magazine&#x27;: { name: &#x27;Православный журнал «Фома»&#x27;, avatar: &#x27;&#x27; },
+        &#x27;12hramov&#x27;: { name: &#x27;12 Храмов. Современный взгляд на Православие&#x27;, avatar: &#x27;&#x27; },
+        &#x27;pravoslav&#x27;: { name: &#x27;†ПРАВОСЛАВНЫЕ†&#x27;, avatar: &#x27;&#x27; },
+        &#x27;pravoslav_molitvoslov&#x27;: { name: &#x27;Православный Молитвослов | Молитвы&#x27;, avatar: &#x27;&#x27; },
+        &#x27;prcalendar&#x27;: { name: &#x27;Православный календарь&#x27;, avatar: &#x27;&#x27; },
+        &#x27;zhiviy_v_pomochty&#x27;: { name: &#x27;Живый в помощи | Православие&#x27;, avatar: &#x27;&#x27; },
+        &#x27;orthodoxpsiholog&#x27;: { name: &#x27;Православная психология&#x27;, avatar: &#x27;&#x27; },
+        &#x27;orthodox_woman&#x27;: { name: &#x27;Православная женщина&#x27;, avatar: &#x27;&#x27; },
+        &#x27;pravoslavie_i_deti&#x27;: { name: &#x27;Православие и дети&#x27;, avatar: &#x27;&#x27; },
+        &#x27;p_trapeza&#x27;: { name: &#x27;†ПОСТНАЯ ТРАПЕЗА. ПРАВОСЛАВНЫЙ ПОСТ. РЕЦЕПТЫ†&#x27;, avatar: &#x27;&#x27; },
+        &#x27;russikona&#x27;: { name: &#x27;Музей русской иконы имени Михаила Абрамова&#x27;, avatar: &#x27;&#x27; },
+        &#x27;pravoslavnieshutyat&#x27;: { name: &#x27;Православные тоже шутят&#x27;, avatar: &#x27;&#x27; },
+        &#x27;club82101515&#x27;: { name: &#x27;Подслушано в храме&#x27;, avatar: &#x27;&#x27; },
     };
 
     let initialLastVisitTs = 0;
@@ -2807,7 +2829,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
     });
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" hidden></iframe>
+&lt;/html&gt;" hidden></iframe></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
@@ -3448,6 +3470,7 @@ function showTab(tab) {
   if (tab === 'calendar') loadCalendar();
   window.scrollTo(0, 0);
 }
+el('feedFrame').addEventListener('load', syncFeedTheme);
 document.querySelectorAll('[data-tab]').forEach(function (b) {
   var label = b.textContent;
   b.innerHTML = icon(tabIcons[b.dataset.tab]) + label;
@@ -3513,9 +3536,19 @@ function sleepSettingsHtml() {
     '</div><div class="tile-sub" id="sleepSettingsStatus" role="status" hidden></div></div>';
 }
 
+function syncFeedTheme() {
+  var frame = el('feedFrame');
+  if (!frame || !frame.contentWindow) return;
+  try {
+    var root = frame.contentWindow.document.documentElement;
+    root.setAttribute('data-theme', state.theme);
+    root.style.setProperty('--ui', { normal: 1, large: 1.15, xlarge: 1.3 }[state.uiSize]);
+  } catch (e) {}
+}
 function renderSettings() {
   document.documentElement.setAttribute('data-theme', state.theme);
   document.documentElement.style.setProperty('--ui', { normal: 1, large: 1.15, xlarge: 1.3 }[state.uiSize]);
+  syncFeedTheme();
   var f = document.activeElement, sel = f && f.dataset.key ? '[data-key="' + f.dataset.key + '"][data-value="' + f.dataset.value + '"]' : '';
   el('settings').innerHTML = OPTIONS.map(function (o) {
     return '<div class="group"><div class="label">' + o[1] + '</div><div class="options ' + o[0] + '">' + Object.keys(o[2]).map(function (v) {
