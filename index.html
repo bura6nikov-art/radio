@@ -2907,7 +2907,6 @@ function tocBook(k,i,rerender){
   const open=readerExpandedBook===i;
   const card=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;toc-book&#x27;+(open?&#x27; open&#x27;:&#x27;&#x27;));card.id=&#x27;toc-book-card-&#x27;+i;
   const head=el(&#x27;button&#x27;,&#x27;&#x27;,()=&gt;{
-    if(k.n===&#x27;Псалтирь&#x27;){chapters(i);return}
     if(k.c.length&lt;2){show(i,0);return}
     readerExpandedBook=open?null:i;
     rerender()
@@ -2979,7 +2978,6 @@ function psalterPage(i){
 function list(){
   readerListPage=list;
   if(readerExpandedBook===null)readerExpandedBook=B[S.pos[0]]&amp;&amp;S.pos[0]&gt;0?S.pos[0]:1;
-  if(B[readerExpandedBook]&amp;&amp;B[readerExpandedBook].n===&#x27;Псалтирь&#x27;)readerExpandedBook=1;
   const sections=[[&#x27;ВЕТХИЙ ЗАВЕТ&#x27;,&#x27;Ветхий Завет&#x27;],[&#x27;НОВЫЙ ЗАВЕТ&#x27;,&#x27;Новый Завет&#x27;]].map(([testament])=&gt;[testament,B.map((k,i)=&gt;i).filter(i=&gt;B[i].t===testament)]);
   tocPage(&#x27;Библия&#x27;,sections,true)
 }
@@ -2988,7 +2986,7 @@ S.marks.forEach((x,i)=&gt;{const r=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;mk
 function chapters(i){
   const k=B[i],returnPage=readerListPage||homeMenu;
   readerChapterReturn=returnPage;
-  if(k.n===&#x27;Псалтирь&#x27;)return psalterPage(i);
+  if(k.n===&#x27;Псалтирь&#x27;&amp;&amp;returnPage!==list)return psalterPage(i);
   readerExpandedBook=i&gt;0?i:1;
   if(k.c.length&lt;2&amp;&amp;$(&#x27;#title&#x27;).dataset.v!==&#x27;read&#x27;)return show(i,0);
   readerTocScrollTarget=i&gt;0?i:1;
