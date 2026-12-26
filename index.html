@@ -73,8 +73,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;opacity:.7}
 #feedFrame{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:1}
 #readerFrame{position:fixed;top:0;left:0;width:100%;height:calc(100% - 5.5rem - env(safe-area-inset-bottom));border:0;background:var(--bg);z-index:1}
-body.reader-immersive .bar{display:none!important}
-body.reader-immersive #readerFrame{height:100%}
 body.reader-book-open .bar{display:none!important}
 body.reader-book-open #readerFrame{height:100%}
 [hidden]{display:none!important}
@@ -2676,7 +2674,7 @@ button{cursor:pointer}button:disabled{opacity:.35}:focus-visible{outline:2px sol
 header button{border:0;font-size:30px;line-height:1;width:48px;height:48px;padding:0;color:var(--mut)}
 header #title{flex:1;width:auto;font-size:15px;letter-spacing:.25em;text-transform:uppercase}
 main{max-width:34em;margin:auto;padding:12px 24px 32px}
-body.reading:not(.immersive) main{padding-bottom:120px}
+body.reading main{padding-bottom:120px}
 h1{font:400 34px/1.2 C,&#x27;Cormorant Garamond&#x27;,L,serif;text-align:center;margin:8px 0}
 .kick{text-align:center;color:var(--gold);font:13px I,system-ui,sans-serif;letter-spacing:.35em;text-transform:uppercase}
 .sub{text-align:center;color:var(--mut);font:15px I,system-ui,sans-serif}
@@ -2686,7 +2684,6 @@ p{margin:0 0 .75em}sup{font:.65em I,system-ui,sans-serif;vertical-align:baseline
 .v{cursor:text}.verse-number{display:inline-block;min-width:1.8em;padding:6px 2px;margin:-6px -2px .4em;text-align:center;cursor:pointer}.sel{background:var(--hi)}
 .v,.verse-number{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 main{-webkit-touch-callout:none}
-body.immersive main{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 img{display:block;max-width:100%;margin:1em auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}.grid button{padding:10px 0}
 .row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px}
@@ -2733,8 +2730,6 @@ body.settings-open{overflow:hidden}
 #readerFontSelect{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:16px I,system-ui,sans-serif}
 @media(max-width:360px){.reader-actions{gap:8px}.reader-action{font-size:14px}.reader-settings-sheet{padding-left:16px;padding-right:16px}}
 .mk{display:flex}.mk button:last-child{border:0}
-body.immersive header,body.immersive .reader-bottom,body.immersive #up{display:none!important}
-body.immersive main{padding-top:calc(12px + env(safe-area-inset-top))}
 #up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border:0;border-radius:4px;background:var(--gold);color:var(--bg);font-size:22px;padding:0}
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
 &lt;header&gt;&lt;button id=&quot;menu&quot; aria-label=&quot;Назад&quot;&gt;‹&lt;/button&gt;&lt;button id=&quot;title&quot;&gt;&lt;/button&gt;&lt;button id=&quot;find&quot; aria-label=&quot;Закладка&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;&lt;button id=&quot;readerSettingsButton&quot; class=&quot;reader-settings-button&quot; aria-label=&quot;Настройки чтения&quot; title=&quot;Настройки чтения&quot;&gt;Аа&lt;/button&gt;&lt;/header&gt;&lt;button id=&quot;up&quot; aria-label=&quot;Наверх&quot; hidden&gt;↑&lt;/button&gt;
@@ -2852,14 +2847,14 @@ function closeReaderSettings(){
   readerSettingsSheet.hidden=true;readerSettingsShade.hidden=true;document.body.classList.remove(&#x27;settings-open&#x27;);readerTabbar(readerSettingsReturnTabbar);
   if(readerSettingsTrigger&amp;&amp;readerSettingsTrigger.focus)readerSettingsTrigger.focus()
 }
-function show(i,j,v){readerTabbar(false);document.body.classList.remove(&#x27;home&#x27;);document.body.classList.add(&#x27;reading&#x27;);setImmersive(false);$(&#x27;#up&#x27;).hidden=true;b=i;c=j;S.pos=[i,j];save();const k=B[i],h=k.c[j];$(&#x27;#title&#x27;).textContent=k.n;star(true);$(&#x27;#title&#x27;).dataset.v=&#x27;read&#x27;;
+function show(i,j,v){readerTabbar(false);document.body.classList.remove(&#x27;home&#x27;);document.body.classList.add(&#x27;reading&#x27;);$(&#x27;#up&#x27;).hidden=true;b=i;c=j;S.pos=[i,j];save();const k=B[i],h=k.c[j];$(&#x27;#title&#x27;).textContent=k.n;star(true);$(&#x27;#title&#x27;).dataset.v=&#x27;read&#x27;;
 m.innerHTML=&#x27;&#x27;;clearReaderBottom();m.append(el(&#x27;div&#x27;,k.n,null,&#x27;kick&#x27;),el(&#x27;h1&#x27;,h.h),el(&#x27;div&#x27;,i?&#x27;Библия · Синодальный перевод&#x27;+(k.s?&#x27; · неканоническая книга&#x27;:&#x27;&#x27;):&#x27;&#x27;,null,&#x27;sub&#x27;),el(&#x27;div&#x27;,&#x27;✠&#x27;,null,&#x27;orn&#x27;));
 for(const[n,t]of h.v){if(n===0){m.append(el(&#x27;p&#x27;,&#x27;&lt;img alt=&quot;Иллюстрация&quot; src=&quot;data:image/jpeg;base64,&#x27;+t+&#x27;&quot;&gt;&#x27;));continue}
 const p=el(&#x27;p&#x27;,(n?&#x27;&lt;sup class=&quot;verse-number&quot; role=&quot;button&quot; tabindex=&quot;0&quot; aria-label=&quot;Стих &#x27;+n+&#x27;&quot; title=&quot;Длинное нажатие: копировать или добавить в закладки&quot;&gt;&#x27;+n+&#x27;&lt;/sup&gt;&#x27;:&#x27;&#x27;)+t);
 if(n){
  p.className=&#x27;v&#x27;;p.id=&#x27;v&#x27;+n;
  const number=p.querySelector(&#x27;sup&#x27;);
- number.onkeydown=e=&gt;{if(e.key===&#x27;Enter&#x27;||e.key===&#x27; &#x27;){e.preventDefault();e.stopPropagation();toggleImmersive()}}
+ number.onkeydown=e=&gt;{if(e.key===&#x27;Enter&#x27;||e.key===&#x27; &#x27;){e.preventDefault();e.stopPropagation();verse(p,n)}}
 }
 m.append(p)}
 const nav=el(&#x27;nav&#x27;,&#x27;&#x27;);const go=(d,l)=&gt;{let x=i,y=j+d;if(y&lt;0){x--;if(x&gt;=0)y=B[x].c.length-1}else if(y&gt;=k.c.length){x++;y=0}
@@ -2867,26 +2862,15 @@ const n=el(&#x27;button&#x27;,l,()=&gt;show(x,y));n.disabled=!B[x];return n};
 nav.append(go(-1,&#x27;← Предыдущая&#x27;),go(1,&#x27;Следующая →&#x27;));
 const bottom=makeBottom(nav);document.body.append(bottom);
 scrollTo(0,0);if(v){const p=$(&#x27;#v&#x27;+v);if(p){p.classList.add(&#x27;sel&#x27;);p.scrollIntoView({block:&#x27;center&#x27;})}}}
-function setImmersive(on){
-  document.body.classList.toggle(&#x27;immersive&#x27;,on);
-  try{window.parent.postMessage({type:&#x27;reader-immersive&#x27;,active:on},&#x27;*&#x27;)}catch(e){}
-  m.querySelectorAll(&#x27;.act&#x27;).forEach(e=&gt;e.remove());
-  m.querySelectorAll(&#x27;.action-source&#x27;).forEach(e=&gt;e.classList.remove(&#x27;action-source&#x27;));
-  if(on)m.querySelectorAll(&#x27;.sel&#x27;).forEach(e=&gt;e.classList.remove(&#x27;sel&#x27;))
-}
-function toggleImmersive(){
-  if($(&#x27;#title&#x27;).dataset.v===&#x27;read&#x27;)setImmersive(!document.body.classList.contains(&#x27;immersive&#x27;))
-}
 function verse(p,n){const on=!p.classList.contains(&#x27;action-source&#x27;);m.querySelectorAll(&#x27;.action-source,.act&#x27;).forEach(e=&gt;e.matches(&#x27;.act&#x27;)?e.remove():e.classList.remove(&#x27;action-source&#x27;));if(!on)return;p.classList.add(&#x27;action-source&#x27;);
 const ref=B[b].n+&#x27; &#x27;+num(B[b].c[c],c)+&#x27;:&#x27;+n,a=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;act&#x27;);
 const cp=el(&#x27;button&#x27;,&#x27;Копировать&#x27;,e=&gt;{e.stopPropagation();navigator.clipboard.writeText(strip(B[b].c[c].v.find(x=&gt;x[0]==n)[1])+&#x27; (&#x27;+ref+&#x27;)&#x27;).then(()=&gt;cp.textContent=&#x27;Скопировано&#x27;,()=&gt;cp.textContent=&#x27;Не удалось&#x27;)});
 const bm=el(&#x27;button&#x27;,&#x27;В закладки&#x27;,()=&gt;{if(!S.marks.some(x=&gt;x[3]==ref))S.marks.push([b,c,n,ref]);save();bm.textContent=&#x27;Сохранено&#x27;});a.append(cp,&#x27; &#x27;,bm);p.after(a)}
-function page(t){readerTabbar(false);document.body.classList.remove(&#x27;home&#x27;);document.body.classList.remove(&#x27;reading&#x27;);setImmersive(false);$(&#x27;#up&#x27;).hidden=true;$(&#x27;#title&#x27;).textContent=t;star(false);$(&#x27;#title&#x27;).dataset.v=&#x27;&#x27;;m.innerHTML=&#x27;&#x27;;clearReaderBottom();scrollTo(0,0);m.append(el(&#x27;h1&#x27;,t))}
+function page(t){readerTabbar(false);document.body.classList.remove(&#x27;home&#x27;);document.body.classList.remove(&#x27;reading&#x27;);$(&#x27;#up&#x27;).hidden=true;$(&#x27;#title&#x27;).textContent=t;star(false);$(&#x27;#title&#x27;).dataset.v=&#x27;&#x27;;m.innerHTML=&#x27;&#x27;;clearReaderBottom();scrollTo(0,0);m.append(el(&#x27;h1&#x27;,t))}
 const bookName=k=&gt;k.n||&#x27;&#x27;;
 function top_(t,back){
   readerChapterReturn=null;
   document.body.classList.remove(&#x27;reading&#x27;);
-  setImmersive(false);
   $(&#x27;#title&#x27;).textContent=t;
   $(&#x27;#title&#x27;).dataset.v=back?&#x27;sub&#x27;:&#x27;list&#x27;;
   document.body.classList.toggle(&#x27;home&#x27;,!back);
@@ -3020,16 +3004,9 @@ m.onclick=e=&gt;{
     suppressClick=false;
     clearTimeout(suppressTimer);
     e.preventDefault();
-    e.stopPropagation();
-    return
+    e.stopPropagation()
   }
-  if($(&#x27;#title&#x27;).dataset.v!==&#x27;read&#x27;)return;
-  if(e.target.closest(&#x27;button,input,.act,nav,.size,.reader-bottom&#x27;))return;
-  toggleImmersive()
 };
-window.addEventListener(&#x27;message&#x27;,e=&gt;{
-  if(e.data&amp;&amp;e.data.type===&#x27;reader-exit-immersive&#x27;)setImmersive(false)
-});
 $(&#x27;#menu&#x27;).onclick=()=&gt;{const t=$(&#x27;#title&#x27;).dataset.v;if(t===&#x27;read&#x27;)return chapters(b);if(t===&#x27;ch&#x27;)return(readerChapterReturn||list)();homeMenu()};
 $(&#x27;#up&#x27;).onclick=()=&gt;scrollTo({top:0,behavior:&#x27;smooth&#x27;});
 $(&#x27;#find&#x27;).onclick=()=&gt;{if($(&#x27;#title&#x27;).dataset.v!==&#x27;read&#x27;)return search();const r=chRef(),n=S.marks.findIndex(x=&gt;x[3]===r);n&lt;0?S.marks.push([b,c,0,r]):S.marks.splice(n,1);save();star(true)};$(&#x27;#title&#x27;).onclick=()=&gt;{const t=$(&#x27;#title&#x27;).dataset.v;if(t!==&#x27;home&#x27;&amp;&amp;t!==&#x27;list&#x27;)chapters(b)};
@@ -3718,12 +3695,7 @@ function postReaderHome(frame) {
 function showTab(tab) {
   if (currentTab === 'reader' && tab !== 'reader') readerResetPending = true;
   if (tab !== 'reader') {
-    document.body.classList.remove('reader-immersive');
     document.body.classList.remove('reader-book-open');
-    var previousReader = el('readerFrame');
-    try {
-      if (previousReader.contentWindow) previousReader.contentWindow.postMessage({ type: 'reader-exit-immersive' }, '*');
-    } catch (e) {}
   }
   el('list').hidden = tab !== 'radio';
   el('hero').hidden = tab !== 'radio';
@@ -3748,9 +3720,6 @@ function showTab(tab) {
 window.addEventListener('message', function (ev) {
   var frame = el('readerFrame');
   if (!frame || ev.source !== frame.contentWindow || !ev.data) return;
-  if (ev.data.type === 'reader-immersive') {
-    document.body.classList.toggle('reader-immersive', !!ev.data.active && !frame.hidden);
-  }
   if (ev.data.type === 'reader-tabbar') {
     document.body.classList.toggle('reader-book-open', !ev.data.visible && !frame.hidden);
   }
