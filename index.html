@@ -2685,7 +2685,11 @@ h1{font:400 34px/1.2 C,&#x27;Cormorant Garamond&#x27;,L,serif;text-align:center;
 .orn{display:flex;align-items:center;gap:20px;margin:22px 0 26px;color:var(--acc);font-size:24px}.orn:before,.orn:after{content:&#x27;&#x27;;flex:1;border-top:2px solid var(--line)}
 h3{font-size:1em;margin:1.4em 0 .4em;color:var(--mut);font-weight:400}
 p{margin:0 0 .75em}sup{font:.65em I,system-ui,sans-serif;vertical-align:baseline;color:var(--gold);margin-right:.7em}
-.v{cursor:text}.verse-number{display:inline-block;min-width:1.8em;padding:6px 2px;margin:-6px -2px .4em;text-align:center;cursor:pointer}.sel{background:var(--hi)}img{display:block;max-width:100%;margin:1em auto}
+.v{cursor:text}.verse-number{display:inline-block;min-width:1.8em;padding:6px 2px;margin:-6px -2px .4em;text-align:center;cursor:pointer}.sel{background:var(--hi)}
+.v,.verse-number{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{-webkit-touch-callout:none}
+body.immersive main{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+img{display:block;max-width:100%;margin:1em auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}.grid button{padding:10px 0}
 .row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px}
 .reader-bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;width:100%;max-width:34em;max-height:82vh;overflow-y:auto;margin:auto;padding:18px 24px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);border-radius:26px 26px 0 0;box-shadow:0 -8px 30px #0001}
@@ -2731,7 +2735,7 @@ header #more{border:1px solid var(--line);border-radius:4px;font-size:24px;margi
 .book-menu-sub{grid-column:1;font:16px I,system-ui,sans-serif;color:var(--mut)}
 .book-menu-arrow{grid-column:2;grid-row:1/3;align-self:center;color:var(--gold);font-size:26px}
 .mk{display:flex}.mk button:last-child{border:0}
-body.immersive header,body.immersive .reader-bottom,body.immersive #up,body.immersive .act{display:none!important}
+body.immersive header,body.immersive .reader-bottom,body.immersive #up{display:none!important}
 body.immersive main{padding-top:calc(12px + env(safe-area-inset-top))}
 #up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border:0;border-radius:4px;background:var(--gold);color:var(--bg);font-size:22px;padding:0}
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
@@ -2891,15 +2895,14 @@ scrollTo(0,0);if(v){const p=$(&#x27;#v&#x27;+v);if(p){p.classList.add(&#x27;sel&
 function setImmersive(on){
   document.body.classList.toggle(&#x27;immersive&#x27;,on);
   try{window.parent.postMessage({type:&#x27;reader-immersive&#x27;,active:on},&#x27;*&#x27;)}catch(e){}
-  if(on){
-    m.querySelectorAll(&#x27;.act&#x27;).forEach(e=&gt;e.remove());
-    m.querySelectorAll(&#x27;.sel&#x27;).forEach(e=&gt;e.classList.remove(&#x27;sel&#x27;))
-  }
+  m.querySelectorAll(&#x27;.act&#x27;).forEach(e=&gt;e.remove());
+  m.querySelectorAll(&#x27;.action-source&#x27;).forEach(e=&gt;e.classList.remove(&#x27;action-source&#x27;));
+  if(on)m.querySelectorAll(&#x27;.sel&#x27;).forEach(e=&gt;e.classList.remove(&#x27;sel&#x27;))
 }
 function toggleImmersive(){
   if($(&#x27;#title&#x27;).dataset.v===&#x27;read&#x27;)setImmersive(!document.body.classList.contains(&#x27;immersive&#x27;))
 }
-function verse(p,n){const on=!p.classList.contains(&#x27;sel&#x27;);m.querySelectorAll(&#x27;.sel,.act&#x27;).forEach(e=&gt;e.matches(&#x27;.act&#x27;)?e.remove():e.classList.remove(&#x27;sel&#x27;));if(!on)return;p.classList.add(&#x27;sel&#x27;);
+function verse(p,n){const on=!p.classList.contains(&#x27;action-source&#x27;);m.querySelectorAll(&#x27;.action-source,.act&#x27;).forEach(e=&gt;e.matches(&#x27;.act&#x27;)?e.remove():e.classList.remove(&#x27;action-source&#x27;));if(!on)return;p.classList.add(&#x27;action-source&#x27;);
 const ref=B[b].n+&#x27; &#x27;+num(B[b].c[c],c)+&#x27;:&#x27;+n,a=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;act&#x27;);
 const cp=el(&#x27;button&#x27;,&#x27;Копировать&#x27;,e=&gt;{e.stopPropagation();navigator.clipboard.writeText(strip(B[b].c[c].v.find(x=&gt;x[0]==n)[1])+&#x27; (&#x27;+ref+&#x27;)&#x27;).then(()=&gt;cp.textContent=&#x27;Скопировано&#x27;,()=&gt;cp.textContent=&#x27;Не удалось&#x27;)});
 const bm=el(&#x27;button&#x27;,&#x27;В закладки&#x27;,()=&gt;{if(!S.marks.some(x=&gt;x[3]==ref))S.marks.push([b,c,n,ref]);save();bm.textContent=&#x27;Сохранено&#x27;});a.append(cp,&#x27; &#x27;,bm);p.after(a)}
@@ -3101,7 +3104,6 @@ m.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{
     cancelPress();
     if(!paragraph)return;
     suppressNextClick();
-    setImmersive(false);
     verse(paragraph,n)
   },500)
 });
