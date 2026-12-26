@@ -104,8 +104,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 @keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.bar{position:fixed;left:0;right:0;bottom:0;opacity:1;transition:opacity .6s ease;z-index:9;display:flex;gap:4px;width:100%;padding:6px 12px calc(6px + env(safe-area-inset-bottom));border-radius:0;background:var(--card);border:0;border-top:1px solid var(--line);box-shadow:none}
-.bar.feed-scroll-hidden{opacity:0;pointer-events:none}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;gap:4px;width:100%;padding:6px 12px calc(6px + env(safe-area-inset-bottom));border-radius:0;background:var(--card);border:0;border-top:1px solid var(--line);box-shadow:none}
 .bar button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border-radius:14px;color:var(--tab-inactive);font-size:.75rem;font-weight:600;background:transparent;transition:color .25s ease,background-color .25s ease,box-shadow .25s ease}
 .bar button:active{transform:none}
 .bar button:focus-visible{outline:2px solid var(--tab-accent);outline-offset:2px}
@@ -2244,12 +2243,6 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         return info.mp4 || &#x27;&#x27;;
     }
 
-    function setParentFeedScroll() {
-        try {
-            if (typeof window.parent.setFeedScrollActivity === &#x27;function&#x27;) window.parent.setFeedScrollActivity();
-        } catch (e) {}
-    }
-
     function setParentVideoMode(active) {
         try {
             if (typeof window.parent.setFeedVideoMode === &#x27;function&#x27;) window.parent.setFeedVideoMode(active);
@@ -2433,7 +2426,6 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         if (currentFilter) {
             scrollPositions[currentFilter] = y;
         }
-        setParentFeedScroll();
     }, { passive: true });
 
     function restoreScrollForCurrentFilter() {
@@ -2685,7 +2677,7 @@ h1{font:400 34px/1.2 C,&#x27;Cormorant Garamond&#x27;,L,serif;text-align:center;
 .orn{display:flex;align-items:center;gap:20px;margin:22px 0 26px;color:var(--acc);font-size:24px}.orn:before,.orn:after{content:&#x27;&#x27;;flex:1;border-top:2px solid var(--line)}
 h3{font-size:1em;margin:1.4em 0 .4em;color:var(--mut);font-weight:400}
 p{margin:0 0 .75em}sup{font:.65em I,system-ui,sans-serif;vertical-align:baseline;color:var(--gold);margin-right:.7em}
-.v{cursor:pointer}.sel{background:var(--hi)}img{display:block;max-width:100%;margin:1em auto}
+.v{cursor:text}.verse-number{display:inline-block;min-width:1.8em;padding:6px 2px;margin:-6px -2px .4em;text-align:center;cursor:pointer}.sel{background:var(--hi)}img{display:block;max-width:100%;margin:1em auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}.grid button{padding:10px 0}
 .row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px}
 nav{display:flex;align-items:center;gap:6px;margin:28px 0 22px}nav button{flex:1;padding:18px 2px;white-space:nowrap;font-size:15px}nav span{font:14px I,system-ui,sans-serif;color:var(--mut);text-align:center;max-width:5.5em}
@@ -2704,6 +2696,8 @@ header #more{border:1px solid var(--line);border-radius:4px;font-size:24px;margi
 .book-menu-sub{grid-column:1;font:16px I,system-ui,sans-serif;color:var(--mut)}
 .book-menu-arrow{grid-column:2;grid-row:1/3;align-self:center;color:var(--gold);font-size:26px}
 .mk{display:flex}.mk button:last-child{border:0}
+body.immersive header,body.immersive nav,body.immersive .size,body.immersive #up,body.immersive .kick,body.immersive .sub,body.immersive .orn,body.immersive .act{display:none!important}
+body.immersive main{padding-top:calc(12px + env(safe-area-inset-top))}
 #up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border:0;border-radius:4px;background:var(--gold);color:var(--bg);font-size:22px;padding:0}
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
 &lt;header&gt;&lt;button id=&quot;menu&quot; aria-label=&quot;Назад&quot;&gt;‹&lt;/button&gt;&lt;button id=&quot;title&quot;&gt;&lt;/button&gt;&lt;button id=&quot;find&quot; aria-label=&quot;Закладка&quot;&gt;☆&lt;/button&gt;&lt;/header&gt;&lt;button id=&quot;up&quot; aria-label=&quot;Наверх&quot; hidden&gt;↑&lt;/button&gt;
@@ -2721,23 +2715,40 @@ const short=n=&gt;n.replace(/ святого.*| святое.*| \(.*/,&#x27;&#x2
 const chRef=()=&gt;B[b].n+&#x27;, &#x27;+B[b].c[c].h;
 const star=on=&gt;{const s=$(&#x27;#find&#x27;);s.style.visibility=on?&#x27;visible&#x27;:&#x27;hidden&#x27;;s.textContent=S.marks.some(x=&gt;x[3]===chRef())?&#x27;★&#x27;:&#x27;☆&#x27;};
 const norm=s=&gt;s.toLowerCase().replace(/ё/g,&#x27;е&#x27;).replace(/\u0301/g,&#x27;&#x27;);
-function show(i,j,v){document.body.classList.remove(&#x27;home&#x27;);$(&#x27;#up&#x27;).hidden=true;b=i;c=j;S.pos=[i,j];save();const k=B[i],h=k.c[j];$(&#x27;#title&#x27;).textContent=short(k.n);star(true);$(&#x27;#title&#x27;).dataset.v=&#x27;read&#x27;;
+function show(i,j,v){document.body.classList.remove(&#x27;home&#x27;);document.body.classList.remove(&#x27;immersive&#x27;);$(&#x27;#up&#x27;).hidden=true;b=i;c=j;S.pos=[i,j];save();const k=B[i],h=k.c[j];$(&#x27;#title&#x27;).textContent=short(k.n);star(true);$(&#x27;#title&#x27;).dataset.v=&#x27;read&#x27;;
 m.innerHTML=&#x27;&#x27;;m.append(el(&#x27;div&#x27;,k.n,null,&#x27;kick&#x27;),el(&#x27;h1&#x27;,h.h),el(&#x27;div&#x27;,i?&#x27;Библия · Синодальный перевод&#x27;+(k.s?&#x27; · неканоническая книга&#x27;:&#x27;&#x27;):&#x27;&#x27;,null,&#x27;sub&#x27;),el(&#x27;div&#x27;,&#x27;✠&#x27;,null,&#x27;orn&#x27;));
 for(const[n,t]of h.v){if(n===0){m.append(el(&#x27;p&#x27;,&#x27;&lt;img alt=&quot;Иллюстрация&quot; src=&quot;data:image/jpeg;base64,&#x27;+t+&#x27;&quot;&gt;&#x27;));continue}
-const p=el(&#x27;p&#x27;,(n?&#x27;&lt;sup&gt;&#x27;+n+&#x27;&lt;/sup&gt;&#x27;:&#x27;&#x27;)+t);if(n){p.className=&#x27;v&#x27;;p.id=&#x27;v&#x27;+n;p.onclick=()=&gt;verse(p,n)}m.append(p)}
+const p=el(&#x27;p&#x27;,(n?&#x27;&lt;sup class=&quot;verse-number&quot; role=&quot;button&quot; tabindex=&quot;0&quot; aria-label=&quot;Действия со стихом &#x27;+n+&#x27;&quot;&gt;&#x27;+n+&#x27;&lt;/sup&gt;&#x27;:&#x27;&#x27;)+t);
+if(n){
+ p.className=&#x27;v&#x27;;p.id=&#x27;v&#x27;+n;
+ const number=p.querySelector(&#x27;sup&#x27;),openVerse=()=&gt;{setImmersive(false);verse(p,n)};
+ number.onclick=e=&gt;{e.stopPropagation();openVerse()};
+ number.onkeydown=e=&gt;{if(e.key===&#x27;Enter&#x27;||e.key===&#x27; &#x27;){e.preventDefault();e.stopPropagation();openVerse()}}
+}
+m.append(p)}
 const nav=el(&#x27;nav&#x27;,&#x27;&#x27;);const go=(d,l)=&gt;{let x=i,y=j+d;if(y&lt;0){x--;if(x&gt;=0)y=B[x].c.length-1}else if(y&gt;=k.c.length){x++;y=0}
 const n=el(&#x27;button&#x27;,l,()=&gt;show(x,y));n.disabled=!B[x];return n};
 nav.append(go(-1,&#x27;← Предыдущая&#x27;),el(&#x27;span&#x27;,i?(i&amp;&amp;B[i].n===&#x27;Псалтирь&#x27;?&#x27;Псалом &#x27;:&#x27;Глава &#x27;)+num(h,j)+&#x27; из &#x27;+k.c.filter(x=&gt;/\d/.test(x.h)).length:&#x27;&#x27;),go(1,&#x27;Следующая →&#x27;));
 const size=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;size&#x27;),pt=el(&#x27;span&#x27;,&#x27;📖︎ &#x27;+S.fs+&#x27; пт&#x27;),step=d=&gt;{S.fs=Math.min(32,Math.max(14,S.fs+d));look();save();pt.textContent=&#x27;📖︎ &#x27;+S.fs+&#x27; пт&#x27;};
 const less=el(&#x27;button&#x27;,&#x27;A−&#x27;,()=&gt;step(-2)),more=el(&#x27;button&#x27;,&#x27;A+&#x27;,()=&gt;step(2));less.ariaLabel=&#x27;Шрифт меньше&#x27;;more.ariaLabel=&#x27;Шрифт больше&#x27;;size.append(less,pt,more);m.append(nav,size);
 scrollTo(0,0);if(v){const p=$(&#x27;#v&#x27;+v);if(p){p.classList.add(&#x27;sel&#x27;);p.scrollIntoView({block:&#x27;center&#x27;})}}}
+function setImmersive(on){
+  document.body.classList.toggle(&#x27;immersive&#x27;,on);
+  if(on){
+    m.querySelectorAll(&#x27;.act&#x27;).forEach(e=&gt;e.remove());
+    m.querySelectorAll(&#x27;.sel&#x27;).forEach(e=&gt;e.classList.remove(&#x27;sel&#x27;))
+  }
+}
+function toggleImmersive(){
+  if($(&#x27;#title&#x27;).dataset.v===&#x27;read&#x27;)setImmersive(!document.body.classList.contains(&#x27;immersive&#x27;))
+}
 function verse(p,n){const on=!p.classList.contains(&#x27;sel&#x27;);m.querySelectorAll(&#x27;.sel,.act&#x27;).forEach(e=&gt;e.matches(&#x27;.act&#x27;)?e.remove():e.classList.remove(&#x27;sel&#x27;));if(!on)return;p.classList.add(&#x27;sel&#x27;);
 const ref=B[b].n+&#x27; &#x27;+num(B[b].c[c],c)+&#x27;:&#x27;+n,a=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;act&#x27;);
 const cp=el(&#x27;button&#x27;,&#x27;Копировать&#x27;,e=&gt;{e.stopPropagation();navigator.clipboard.writeText(strip(B[b].c[c].v.find(x=&gt;x[0]==n)[1])+&#x27; (&#x27;+ref+&#x27;)&#x27;).then(()=&gt;cp.textContent=&#x27;Скопировано&#x27;,()=&gt;cp.textContent=&#x27;Не удалось&#x27;)});
 const bm=el(&#x27;button&#x27;,&#x27;В закладки&#x27;,()=&gt;{if(!S.marks.some(x=&gt;x[3]==ref))S.marks.push([b,c,n,ref]);save();bm.textContent=&#x27;Сохранено&#x27;});a.append(cp,&#x27; &#x27;,bm);p.after(a)}
-function page(t){document.body.classList.remove(&#x27;home&#x27;);$(&#x27;#up&#x27;).hidden=true;$(&#x27;#title&#x27;).textContent=short(t);star(false);$(&#x27;#title&#x27;).dataset.v=&#x27;&#x27;;m.innerHTML=&#x27;&#x27;;scrollTo(0,0);m.append(el(&#x27;h1&#x27;,t))}
+function page(t){document.body.classList.remove(&#x27;home&#x27;);document.body.classList.remove(&#x27;immersive&#x27;);$(&#x27;#up&#x27;).hidden=true;$(&#x27;#title&#x27;).textContent=short(t);star(false);$(&#x27;#title&#x27;).dataset.v=&#x27;&#x27;;m.innerHTML=&#x27;&#x27;;scrollTo(0,0);m.append(el(&#x27;h1&#x27;,t))}
 const NAMES=&#x27;Бытие|Исход|Левит|Числа|Второзаконие|Иисус Навин|Судьи|Руфь|1 Царств|2 Царств|3 Царств|4 Царств|1 Паралипоменон|2 Паралипоменон|Ездра|Неемия|2 Ездры|Товит|Иудифь|Есфирь|Иов|Псалтирь|Притчи|Екклесиаст|Песнь песней|Премудрости Соломона|Сирах|Исаия|Иеремия|Плач Иеремии|Послание Иеремии|Варух|Иезекииль|Даниил|Осия|Иоиль|Амос|Авдий|Иона|Михей|Наум|Аввакум|Софония|Аггей|Захария|Малахия|1 Маккавейская|2 Маккавейская|3 Маккавейская|3 Ездры|От Матфея|От Марка|От Луки|От Иоанна|Деяния|Иакова|1 Петра|2 Петра|1 Иоанна|2 Иоанна|3 Иоанна|Иуды|Римлянам|1 Коринфянам|2 Коринфянам|Галатам|Ефесянам|Филиппийцам|Колоссянам|1 Фессалон.|2 Фессалон.|1 Тимофею|2 Тимофею|Титу|Филимону|Евреям|Откровение&#x27;.split(&#x27;|&#x27;);
-function top_(t,back){$(&#x27;#title&#x27;).textContent=t;$(&#x27;#title&#x27;).dataset.v=back?&#x27;sub&#x27;:&#x27;list&#x27;;document.body.classList.toggle(&#x27;home&#x27;,!back);$(&#x27;#find&#x27;).style.visibility=&#x27;visible&#x27;;$(&#x27;#find&#x27;).textContent=&#x27;⌕&#x27;;$(&#x27;#up&#x27;).hidden=false;m.innerHTML=&#x27;&#x27;;scrollTo(0,0)}
+function top_(t,back){document.body.classList.remove(&#x27;immersive&#x27;);$(&#x27;#title&#x27;).textContent=t;$(&#x27;#title&#x27;).dataset.v=back?&#x27;sub&#x27;:&#x27;list&#x27;;document.body.classList.toggle(&#x27;home&#x27;,!back);$(&#x27;#find&#x27;).style.visibility=&#x27;visible&#x27;;$(&#x27;#find&#x27;).textContent=&#x27;⌕&#x27;;$(&#x27;#up&#x27;).hidden=false;m.innerHTML=&#x27;&#x27;;scrollTo(0,0)}
 function list(){
   top_(&#x27;Библия&#x27;,true);
   $(&#x27;#title&#x27;).dataset.v=&#x27;list&#x27;;
@@ -2798,6 +2809,11 @@ function groupList(title,predicate){
 look();
 (async()=&gt;{try{const u=Uint8Array.from(atob(document.getElementById(&#x27;d&#x27;).textContent),x=&gt;x.charCodeAt(0));
 B=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream(&#x27;gzip&#x27;))).text());
+m.onclick=e=&gt;{
+  if($(&#x27;#title&#x27;).dataset.v!==&#x27;read&#x27;)return;
+  if(e.target.closest(&#x27;button,input,sup,.act,nav,.size&#x27;))return;
+  toggleImmersive()
+};
 $(&#x27;#menu&#x27;).onclick=()=&gt;{const t=$(&#x27;#title&#x27;).dataset.v;if(t===&#x27;read&#x27;)return chapters(b);homeMenu()};
 $(&#x27;#up&#x27;).onclick=()=&gt;scrollTo({top:0,behavior:&#x27;smooth&#x27;});
 $(&#x27;#find&#x27;).onclick=()=&gt;{if($(&#x27;#title&#x27;).dataset.v!==&#x27;read&#x27;)return search();const r=chRef(),n=S.marks.findIndex(x=&gt;x[3]===r);n&lt;0?S.marks.push([b,c,0,r]):S.marks.splice(n,1);save();star(true)};$(&#x27;#title&#x27;).onclick=()=&gt;{const t=$(&#x27;#title&#x27;).dataset.v;if(t!==&#x27;home&#x27;&amp;&amp;t!==&#x27;list&#x27;)chapters(b)};
@@ -3477,7 +3493,6 @@ document.addEventListener('visibilitychange', function () {
 
 var tabIcons = { radio: 'wave', calendar: 'calendar', reader: 'kniga', feed: 'feed' };
 function showTab(tab) {
-  resetFeedScrollActivity();
   el('list').hidden = tab !== 'radio';
   el('hero').hidden = tab !== 'radio';
   el('calendar').hidden = tab !== 'calendar';
@@ -3561,27 +3576,7 @@ function sleepSettingsHtml() {
     '</div><div class="tile-sub" id="sleepSettingsStatus" role="status" hidden></div></div>';
 }
 
-var feedTabbarTimer = null;
-function resetFeedScrollActivity() {
-  clearTimeout(feedTabbarTimer);
-  feedTabbarTimer = null;
-  var bar = document.querySelector('.bar');
-  if (bar) bar.classList.remove('feed-scroll-hidden');
-}
-function setFeedScrollActivity() {
-  var frame = el('feedFrame');
-  var bar = document.querySelector('.bar');
-  if (!frame || frame.hidden || !bar) return;
-  bar.classList.add('feed-scroll-hidden');
-  clearTimeout(feedTabbarTimer);
-  feedTabbarTimer = setTimeout(function () {
-    bar.classList.remove('feed-scroll-hidden');
-    feedTabbarTimer = null;
-  }, 220);
-}
-
 function setFeedVideoMode(active) {
-  resetFeedScrollActivity();
   if (active && (playState === 'playing' || playState === 'loading')) pauseRadio();
   document.body.classList.toggle('video-open', !!active);
 }
