@@ -73,6 +73,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;opacity:.7}
 #feedFrame{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:1}
 #readerFrame{position:fixed;top:0;left:0;width:100%;height:calc(100% - 5.5rem - env(safe-area-inset-bottom));border:0;background:var(--bg);z-index:1}
+body.reader-immersive .bar{display:none!important}
+body.reader-immersive #readerFrame{height:100%}
 [hidden]{display:none!important}
 .shade{position:fixed;inset:0;background:var(--shade);z-index:10}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;max-width:640px;max-height:92vh;overflow-y:auto;margin:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:0 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:.28s}
@@ -2715,15 +2717,14 @@ const short=n=&gt;n.replace(/ святого.*| святое.*| \(.*/,&#x27;&#x2
 const chRef=()=&gt;B[b].n+&#x27;, &#x27;+B[b].c[c].h;
 const star=on=&gt;{const s=$(&#x27;#find&#x27;);s.style.visibility=on?&#x27;visible&#x27;:&#x27;hidden&#x27;;s.textContent=S.marks.some(x=&gt;x[3]===chRef())?&#x27;★&#x27;:&#x27;☆&#x27;};
 const norm=s=&gt;s.toLowerCase().replace(/ё/g,&#x27;е&#x27;).replace(/\u0301/g,&#x27;&#x27;);
-function show(i,j,v){document.body.classList.remove(&#x27;home&#x27;);document.body.classList.remove(&#x27;immersive&#x27;);$(&#x27;#up&#x27;).hidden=true;b=i;c=j;S.pos=[i,j];save();const k=B[i],h=k.c[j];$(&#x27;#title&#x27;).textContent=short(k.n);star(true);$(&#x27;#title&#x27;).dataset.v=&#x27;read&#x27;;
+function show(i,j,v){document.body.classList.remove(&#x27;home&#x27;);setImmersive(false);$(&#x27;#up&#x27;).hidden=true;b=i;c=j;S.pos=[i,j];save();const k=B[i],h=k.c[j];$(&#x27;#title&#x27;).textContent=short(k.n);star(true);$(&#x27;#title&#x27;).dataset.v=&#x27;read&#x27;;
 m.innerHTML=&#x27;&#x27;;m.append(el(&#x27;div&#x27;,k.n,null,&#x27;kick&#x27;),el(&#x27;h1&#x27;,h.h),el(&#x27;div&#x27;,i?&#x27;Библия · Синодальный перевод&#x27;+(k.s?&#x27; · неканоническая книга&#x27;:&#x27;&#x27;):&#x27;&#x27;,null,&#x27;sub&#x27;),el(&#x27;div&#x27;,&#x27;✠&#x27;,null,&#x27;orn&#x27;));
 for(const[n,t]of h.v){if(n===0){m.append(el(&#x27;p&#x27;,&#x27;&lt;img alt=&quot;Иллюстрация&quot; src=&quot;data:image/jpeg;base64,&#x27;+t+&#x27;&quot;&gt;&#x27;));continue}
-const p=el(&#x27;p&#x27;,(n?&#x27;&lt;sup class=&quot;verse-number&quot; role=&quot;button&quot; tabindex=&quot;0&quot; aria-label=&quot;Действия со стихом &#x27;+n+&#x27;&quot;&gt;&#x27;+n+&#x27;&lt;/sup&gt;&#x27;:&#x27;&#x27;)+t);
+const p=el(&#x27;p&#x27;,(n?&#x27;&lt;sup class=&quot;verse-number&quot; role=&quot;button&quot; tabindex=&quot;0&quot; aria-label=&quot;Стих &#x27;+n+&#x27;&quot; title=&quot;Длинное нажатие: копировать или добавить в закладки&quot;&gt;&#x27;+n+&#x27;&lt;/sup&gt;&#x27;:&#x27;&#x27;)+t);
 if(n){
  p.className=&#x27;v&#x27;;p.id=&#x27;v&#x27;+n;
- const number=p.querySelector(&#x27;sup&#x27;),openVerse=()=&gt;{setImmersive(false);verse(p,n)};
- number.onclick=e=&gt;{e.stopPropagation();openVerse()};
- number.onkeydown=e=&gt;{if(e.key===&#x27;Enter&#x27;||e.key===&#x27; &#x27;){e.preventDefault();e.stopPropagation();openVerse()}}
+ const number=p.querySelector(&#x27;sup&#x27;);
+ number.onkeydown=e=&gt;{if(e.key===&#x27;Enter&#x27;||e.key===&#x27; &#x27;){e.preventDefault();e.stopPropagation();toggleImmersive()}}
 }
 m.append(p)}
 const nav=el(&#x27;nav&#x27;,&#x27;&#x27;);const go=(d,l)=&gt;{let x=i,y=j+d;if(y&lt;0){x--;if(x&gt;=0)y=B[x].c.length-1}else if(y&gt;=k.c.length){x++;y=0}
@@ -2734,6 +2735,7 @@ const less=el(&#x27;button&#x27;,&#x27;A−&#x27;,()=&gt;step(-2)),more=el(&#x27
 scrollTo(0,0);if(v){const p=$(&#x27;#v&#x27;+v);if(p){p.classList.add(&#x27;sel&#x27;);p.scrollIntoView({block:&#x27;center&#x27;})}}}
 function setImmersive(on){
   document.body.classList.toggle(&#x27;immersive&#x27;,on);
+  try{window.parent.postMessage({type:&#x27;reader-immersive&#x27;,active:on},&#x27;*&#x27;)}catch(e){}
   if(on){
     m.querySelectorAll(&#x27;.act&#x27;).forEach(e=&gt;e.remove());
     m.querySelectorAll(&#x27;.sel&#x27;).forEach(e=&gt;e.classList.remove(&#x27;sel&#x27;))
@@ -2746,9 +2748,9 @@ function verse(p,n){const on=!p.classList.contains(&#x27;sel&#x27;);m.querySelec
 const ref=B[b].n+&#x27; &#x27;+num(B[b].c[c],c)+&#x27;:&#x27;+n,a=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;act&#x27;);
 const cp=el(&#x27;button&#x27;,&#x27;Копировать&#x27;,e=&gt;{e.stopPropagation();navigator.clipboard.writeText(strip(B[b].c[c].v.find(x=&gt;x[0]==n)[1])+&#x27; (&#x27;+ref+&#x27;)&#x27;).then(()=&gt;cp.textContent=&#x27;Скопировано&#x27;,()=&gt;cp.textContent=&#x27;Не удалось&#x27;)});
 const bm=el(&#x27;button&#x27;,&#x27;В закладки&#x27;,()=&gt;{if(!S.marks.some(x=&gt;x[3]==ref))S.marks.push([b,c,n,ref]);save();bm.textContent=&#x27;Сохранено&#x27;});a.append(cp,&#x27; &#x27;,bm);p.after(a)}
-function page(t){document.body.classList.remove(&#x27;home&#x27;);document.body.classList.remove(&#x27;immersive&#x27;);$(&#x27;#up&#x27;).hidden=true;$(&#x27;#title&#x27;).textContent=short(t);star(false);$(&#x27;#title&#x27;).dataset.v=&#x27;&#x27;;m.innerHTML=&#x27;&#x27;;scrollTo(0,0);m.append(el(&#x27;h1&#x27;,t))}
+function page(t){document.body.classList.remove(&#x27;home&#x27;);setImmersive(false);$(&#x27;#up&#x27;).hidden=true;$(&#x27;#title&#x27;).textContent=short(t);star(false);$(&#x27;#title&#x27;).dataset.v=&#x27;&#x27;;m.innerHTML=&#x27;&#x27;;scrollTo(0,0);m.append(el(&#x27;h1&#x27;,t))}
 const NAMES=&#x27;Бытие|Исход|Левит|Числа|Второзаконие|Иисус Навин|Судьи|Руфь|1 Царств|2 Царств|3 Царств|4 Царств|1 Паралипоменон|2 Паралипоменон|Ездра|Неемия|2 Ездры|Товит|Иудифь|Есфирь|Иов|Псалтирь|Притчи|Екклесиаст|Песнь песней|Премудрости Соломона|Сирах|Исаия|Иеремия|Плач Иеремии|Послание Иеремии|Варух|Иезекииль|Даниил|Осия|Иоиль|Амос|Авдий|Иона|Михей|Наум|Аввакум|Софония|Аггей|Захария|Малахия|1 Маккавейская|2 Маккавейская|3 Маккавейская|3 Ездры|От Матфея|От Марка|От Луки|От Иоанна|Деяния|Иакова|1 Петра|2 Петра|1 Иоанна|2 Иоанна|3 Иоанна|Иуды|Римлянам|1 Коринфянам|2 Коринфянам|Галатам|Ефесянам|Филиппийцам|Колоссянам|1 Фессалон.|2 Фессалон.|1 Тимофею|2 Тимофею|Титу|Филимону|Евреям|Откровение&#x27;.split(&#x27;|&#x27;);
-function top_(t,back){document.body.classList.remove(&#x27;immersive&#x27;);$(&#x27;#title&#x27;).textContent=t;$(&#x27;#title&#x27;).dataset.v=back?&#x27;sub&#x27;:&#x27;list&#x27;;document.body.classList.toggle(&#x27;home&#x27;,!back);$(&#x27;#find&#x27;).style.visibility=&#x27;visible&#x27;;$(&#x27;#find&#x27;).textContent=&#x27;⌕&#x27;;$(&#x27;#up&#x27;).hidden=false;m.innerHTML=&#x27;&#x27;;scrollTo(0,0)}
+function top_(t,back){setImmersive(false);$(&#x27;#title&#x27;).textContent=t;$(&#x27;#title&#x27;).dataset.v=back?&#x27;sub&#x27;:&#x27;list&#x27;;document.body.classList.toggle(&#x27;home&#x27;,!back);$(&#x27;#find&#x27;).style.visibility=&#x27;visible&#x27;;$(&#x27;#find&#x27;).textContent=&#x27;⌕&#x27;;$(&#x27;#up&#x27;).hidden=false;m.innerHTML=&#x27;&#x27;;scrollTo(0,0)}
 function list(){
   top_(&#x27;Библия&#x27;,true);
   $(&#x27;#title&#x27;).dataset.v=&#x27;list&#x27;;
@@ -2809,11 +2811,62 @@ function groupList(title,predicate){
 look();
 (async()=&gt;{try{const u=Uint8Array.from(atob(document.getElementById(&#x27;d&#x27;).textContent),x=&gt;x.charCodeAt(0));
 B=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream(&#x27;gzip&#x27;))).text());
+let pressTimer=null,pressParagraph=null,pressNumber=0,pressX=0,pressY=0,suppressClick=false,suppressTimer=null;
+function cancelPress(){
+  clearTimeout(pressTimer);
+  pressTimer=null;
+  pressParagraph=null
+}
+function suppressNextClick(){
+  suppressClick=true
+}
+function releasePress(){
+  cancelPress();
+  if(!suppressClick)return;
+  clearTimeout(suppressTimer);
+  suppressTimer=setTimeout(()=&gt;suppressClick=false,250)
+}
+m.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{
+  suppressClick=false;
+  clearTimeout(suppressTimer);
+  if($(&#x27;#title&#x27;).dataset.v!==&#x27;read&#x27;||e.target.closest(&#x27;button,input,.act,nav,.size&#x27;))return;
+  const p=e.target.closest(&#x27;p&#x27;);
+  if(!p||!p.id||p.id[0]!==&#x27;v&#x27;)return;
+  cancelPress();
+  pressParagraph=p;
+  pressNumber=Number(p.id.slice(1));
+  pressX=e.clientX;pressY=e.clientY;
+  pressTimer=setTimeout(()=&gt;{
+    const paragraph=pressParagraph,n=pressNumber;
+    cancelPress();
+    if(!paragraph)return;
+    suppressNextClick();
+    setImmersive(false);
+    verse(paragraph,n)
+  },500)
+});
+m.addEventListener(&#x27;pointermove&#x27;,e=&gt;{
+  if(!pressParagraph)return;
+  if(Math.abs(e.clientX-pressX)&gt;10||Math.abs(e.clientY-pressY)&gt;10)cancelPress()
+});
+window.addEventListener(&#x27;pointerup&#x27;,releasePress);
+window.addEventListener(&#x27;pointercancel&#x27;,()=&gt;{cancelPress();suppressClick=false;clearTimeout(suppressTimer)});
+m.addEventListener(&#x27;contextmenu&#x27;,e=&gt;{if(e.target.closest(&#x27;p&#x27;))e.preventDefault()});
 m.onclick=e=&gt;{
+  if(suppressClick){
+    suppressClick=false;
+    clearTimeout(suppressTimer);
+    e.preventDefault();
+    e.stopPropagation();
+    return
+  }
   if($(&#x27;#title&#x27;).dataset.v!==&#x27;read&#x27;)return;
-  if(e.target.closest(&#x27;button,input,sup,.act,nav,.size&#x27;))return;
+  if(e.target.closest(&#x27;button,input,.act,nav,.size&#x27;))return;
   toggleImmersive()
 };
+window.addEventListener(&#x27;message&#x27;,e=&gt;{
+  if(e.data&amp;&amp;e.data.type===&#x27;reader-exit-immersive&#x27;)setImmersive(false)
+});
 $(&#x27;#menu&#x27;).onclick=()=&gt;{const t=$(&#x27;#title&#x27;).dataset.v;if(t===&#x27;read&#x27;)return chapters(b);homeMenu()};
 $(&#x27;#up&#x27;).onclick=()=&gt;scrollTo({top:0,behavior:&#x27;smooth&#x27;});
 $(&#x27;#find&#x27;).onclick=()=&gt;{if($(&#x27;#title&#x27;).dataset.v!==&#x27;read&#x27;)return search();const r=chRef(),n=S.marks.findIndex(x=&gt;x[3]===r);n&lt;0?S.marks.push([b,c,0,r]):S.marks.splice(n,1);save();star(true)};$(&#x27;#title&#x27;).onclick=()=&gt;{const t=$(&#x27;#title&#x27;).dataset.v;if(t!==&#x27;home&#x27;&amp;&amp;t!==&#x27;list&#x27;)chapters(b)};
@@ -3493,6 +3546,13 @@ document.addEventListener('visibilitychange', function () {
 
 var tabIcons = { radio: 'wave', calendar: 'calendar', reader: 'kniga', feed: 'feed' };
 function showTab(tab) {
+  if (tab !== 'reader') {
+    document.body.classList.remove('reader-immersive');
+    var previousReader = el('readerFrame');
+    try {
+      if (previousReader.contentWindow) previousReader.contentWindow.postMessage({ type: 'reader-exit-immersive' }, '*');
+    } catch (e) {}
+  }
   el('list').hidden = tab !== 'radio';
   el('hero').hidden = tab !== 'radio';
   el('calendar').hidden = tab !== 'calendar';
@@ -3511,6 +3571,13 @@ function showTab(tab) {
   if (tab === 'calendar') loadCalendar();
   window.scrollTo(0, 0);
 }
+window.addEventListener('message', function (ev) {
+  var frame = el('readerFrame');
+  if (!frame || ev.source !== frame.contentWindow || !ev.data) return;
+  if (ev.data.type === 'reader-immersive') {
+    document.body.classList.toggle('reader-immersive', !!ev.data.active && !frame.hidden);
+  }
+});
 el('feedFrame').addEventListener('load', syncFeedTheme);
 document.querySelectorAll('[data-tab]').forEach(function (b) {
   var label = b.textContent;
