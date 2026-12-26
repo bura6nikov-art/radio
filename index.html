@@ -2701,7 +2701,8 @@ header #more{border:1px solid var(--line);border-radius:4px;font-size:24px;margi
 .book-menu-sub{grid-column:1;font:16px I,system-ui,sans-serif;color:var(--mut)}
 .book-menu-arrow{grid-column:2;grid-row:1/3;align-self:center;color:var(--gold);font-size:26px}
 .mk{display:flex}.mk button:last-child{border:0}
-body.immersive .reader-bottom,body.immersive #up,body.immersive .act{display:none!important}
+body.immersive header,body.immersive .reader-bottom,body.immersive #up,body.immersive .act{display:none!important}
+body.immersive main{padding-top:calc(12px + env(safe-area-inset-top))}
 #up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border:0;border-radius:4px;background:var(--gold);color:var(--bg);font-size:22px;padding:0}
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
 &lt;header&gt;&lt;button id=&quot;menu&quot; aria-label=&quot;Назад&quot;&gt;‹&lt;/button&gt;&lt;button id=&quot;title&quot;&gt;&lt;/button&gt;&lt;button id=&quot;find&quot; aria-label=&quot;Закладка&quot;&gt;☆&lt;/button&gt;&lt;/header&gt;&lt;button id=&quot;up&quot; aria-label=&quot;Наверх&quot; hidden&gt;↑&lt;/button&gt;
