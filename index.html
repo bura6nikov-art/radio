@@ -2671,7 +2671,8 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
 :root[data-th=dark]{--bg:#1c1a18;--fg:#e4ded5;--mut:#9c948b;--line:#423c33;--acc:#e26a50;--hi:#574722}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs,20px)/1.55 L,Lora,Georgia,serif;padding-bottom:env(safe-area-inset-bottom)}
 body::after{content:&#x27;&#x27;;position:fixed;inset:0;background:#000;opacity:var(--dim,0);pointer-events:none;z-index:4;transition:opacity .25s ease;will-change:opacity}
-@media(prefers-reduced-motion:reduce){body::after{transition:none!important}}
+header,main,.reader-bottom,#up{filter:brightness(var(--brightness-filter,1));transition:filter .25s ease}
+@media(prefers-reduced-motion:reduce){body::after,header,main,.reader-bottom,#up{transition:none!important}}
 header{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
 button,input{font:16px I,Inter,system-ui,sans-serif;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:24px;padding:10px 14px}
 button{cursor:pointer}button:disabled{opacity:.35}:focus-visible{outline:2px solid var(--gold)}
@@ -2754,8 +2755,8 @@ const FONTS=[
   {id:&#x27;georgia&#x27;,name:&#x27;Georgia&#x27;,family:&#x27;Georgia,serif&#x27;},
   {id:&#x27;system&#x27;,name:&#x27;System&#x27;,family:&#x27;system-ui,sans-serif&#x27;}
 ];
-const getBrightness=()=&gt;{if(S.systemBrightness)return 1;const value=Number(S.brightness);return Number.isFinite(value)?Math.min(1,Math.max(.4,value)):1};
-const brightnessTrack=value=&gt;Math.round((value-.4)/.6*100);
+const getBrightness=()=&gt;{if(S.systemBrightness)return 1;const value=Number(S.brightness);return Number.isFinite(value)?Math.min(1.6,Math.max(.4,value)):1};
+const brightnessTrack=value=&gt;Math.round((value-.4)/1.2*100);
 try{Object.assign(S,JSON.parse(localStorage.bible||&#x27;{}&#x27;))}catch(e){}
 const save=()=&gt;{try{localStorage.bible=JSON.stringify(S)}catch(e){}};
 const look=()=&gt;{
@@ -2763,7 +2764,9 @@ const look=()=&gt;{
   document.body.style.setProperty(&#x27;--fs&#x27;,S.fs+&#x27;px&#x27;);
   const font=FONTS.find(f=&gt;f.id==(S.font||&#x27;charter&#x27;))||FONTS[0];
   document.body.style.fontFamily=font.family;
-  document.body.style.setProperty(&#x27;--dim&#x27;,String(1-getBrightness()));
+  const brightness=getBrightness();
+  document.body.style.setProperty(&#x27;--dim&#x27;,String(Math.max(0,1-brightness)));
+  document.body.style.setProperty(&#x27;--brightness-filter&#x27;,String(Math.max(1,brightness)));
   if(typeof syncPanel===&#x27;function&#x27;)syncPanel()
 };
 const el=(t,h,f,k)=&gt;{const e=document.createElement(t);e.innerHTML=h;if(f)e.onclick=f;if(k)e.className=k;return e};
@@ -2840,7 +2843,7 @@ function syncPanel(){
 function makeBottom(nav){
   const brightnessRow=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;brightness-row&#x27;);
   const slider=el(&#x27;input&#x27;,&#x27;&#x27;,null,&#x27;brightness-input&#x27;);
-  slider.id=&#x27;brightness&#x27;;slider.type=&#x27;range&#x27;;slider.min=&#x27;40&#x27;;slider.max=&#x27;100&#x27;;slider.step=&#x27;5&#x27;;slider.value=Math.round(getBrightness()*100);slider.style.setProperty(&#x27;--brightness&#x27;,brightnessTrack(getBrightness())+&#x27;%&#x27;);slider.ariaLabel=&#x27;Яркость&#x27;;slider.setAttribute(&#x27;aria-label&#x27;,&#x27;Яркость&#x27;);
+  slider.id=&#x27;brightness&#x27;;slider.type=&#x27;range&#x27;;slider.min=&#x27;40&#x27;;slider.max=&#x27;160&#x27;;slider.step=&#x27;5&#x27;;slider.value=Math.round(getBrightness()*100);slider.style.setProperty(&#x27;--brightness&#x27;,brightnessTrack(getBrightness())+&#x27;%&#x27;);slider.ariaLabel=&#x27;Яркость&#x27;;slider.setAttribute(&#x27;aria-label&#x27;,&#x27;Яркость&#x27;);
   slider.onpointerdown=()=&gt;{brightnessPointerActive=true};
   slider.onpointerup=()=&gt;{brightnessPointerActive=false};
   slider.onpointercancel=()=&gt;{brightnessPointerActive=false};
@@ -2958,7 +2961,6 @@ function list(){
     m.append(section)
   });
   if(B.some(k=&gt;k.s))m.append(el(&#x27;h3&#x27;,&#x27;* неканонические книги&#x27;));
-  m.append(el(&#x27;button&#x27;,&#x27;Закладки&#x27;,menu,&#x27;row&#x27;),el(&#x27;button&#x27;,&#x27;Фон и шрифт&#x27;,opts,&#x27;row&#x27;))
 }
 function menu(){page(&#x27;Закладки&#x27;);if(!S.marks.length)m.append(el(&#x27;h3&#x27;,&#x27;Закладок пока нет&#x27;));
 S.marks.forEach((x,i)=&gt;{const r=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;mk&#x27;);r.append(el(&#x27;button&#x27;,x[3],()=&gt;show(x[0],x[1],x[2]),&#x27;row&#x27;),el(&#x27;button&#x27;,&#x27;✕&#x27;,()=&gt;{S.marks.splice(i,1);save();menu()}));r.lastChild.ariaLabel=&#x27;Удалить закладку &#x27;+x[3];m.append(r)})}
@@ -2996,6 +2998,7 @@ function homeMenu(){
   add(&#x27;Апостол&#x27;,&#x27;Деяния · Послания&#x27;,()=&gt;groupList(&#x27;Апостол&#x27;,k=&gt;k.n===&#x27;Деяния святых апостолов&#x27;||k.g===&#x27;Соборные послания апостолов&#x27;||k.g===&#x27;Послания апостола Павла&#x27;||k.n.indexOf(&#x27;Послание к Евреям&#x27;)===0));
   const psalter=B.findIndex(k=&gt;k.n===&#x27;Псалтирь&#x27;);
   add(&#x27;Псалтирь&#x27;,&#x27;Псалмы 1–151&#x27;,()=&gt;{if(psalter&gt;=0)chapters(psalter)});
+  add(&#x27;Закладки&#x27;,&#x27;Сохранённые стихи&#x27;,menu);
   m.append(box)
 }
 function groupList(title,predicate){
