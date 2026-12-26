@@ -168,7 +168,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     </div>
   </div>
   <div class="widget wide" id="todayWidget">
-    <div class="tile-label" data-icon="calendar">Сегодня</div>
+    <div class="tile-label" data-icon="calendar" id="todayTileLabel">Сегодня</div>
     <div class="big-num" id="todayNum"></div>
     <div class="tile-sub" id="todayDate"></div>
     <p class="fallback" id="dayFallback" hidden>Не удалось загрузить данные. <a href="https://azbyka.ru/days/" target="_blank" rel="noopener">Открыть календарь на «Азбуке веры» ›</a></p>
@@ -1447,6 +1447,8 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     ];
 
     const FEED_CACHE_KEY = &#x27;vk_feed_cache_v16&#x27;;
+    const FEED_CONCURRENCY = 2;
+    const FEED_REQUEST_DELAY = 800;
     const FAV_KEY = &#x27;vk_favorites_v10&#x27;;
     const SOURCE_META_KEY = &#x27;vk_source_meta_v3&#x27;;
     const LAST_VISIT_KEY = &#x27;vk_last_visit_ts_v1&#x27;;
@@ -2946,6 +2948,46 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         }
     }
 
+    function feedDelay(ms) {
+        return new Promise(resolve =&gt; setTimeout(resolve, ms));
+    }
+
+    function shouldRetryFeedError(error) {
+        if (!error) return false;
+        const code = String(error.error_code);
+        return code === &#x27;6&#x27; || code === &#x27;29&#x27; || code === &#x27;NET&#x27;;
+    }
+
+    async function loadWallWithRetry(source) {
+        let res = await loadWallForSource(source);
+        for (let attempt = 0; attempt &lt; 2 &amp;&amp; shouldRetryFeedError(res.error); attempt++) {
+            await feedDelay(1000 * (attempt + 1));
+            res = await loadWallForSource(source);
+        }
+        return res;
+    }
+
+    async function loadFeedInQueue() {
+        const results = new Array(SOURCES.length);
+        let nextIndex = 0;
+        async function worker() {
+            while (nextIndex &lt; SOURCES.length) {
+                const index = nextIndex++;
+                const source = SOURCES[index];
+                try {
+                    results[index] = await loadWallWithRetry(source);
+                } catch (e) {
+                    results[index] = { source, posts: [], error: { error_code: &#x27;NET&#x27;, error_msg: e.message || &#x27;Network error&#x27; } };
+                }
+                await feedDelay(FEED_REQUEST_DELAY);
+            }
+        }
+        const workers = [];
+        for (let i = 0; i &lt; Math.min(FEED_CONCURRENCY, SOURCES.length); i++) workers.push(worker());
+        await Promise.all(workers);
+        return results;
+    }
+
     async function loadFeed(isManualRefresh) {
         const loader = document.getElementById(&#x27;loader&#x27;);
         const refreshBtn = document.getElementById(&#x27;refreshBtn&#x27;);
@@ -2974,16 +3016,21 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             statusEl.textContent = isManualRefresh ? &#x27;Обновление...&#x27; : &#x27;Загрузка...&#x27;;
         }
 
-        allLoadedPosts = [];
-        sourceErrors = {};
+        const previousPosts = allLoadedPosts;
+        const nextPosts = [];
+        const nextErrors = {};
 
         try {
-            const results = await Promise.all(SOURCES.map(src =&gt; loadWallForSource(src)));
+            const results = await loadFeedInQueue();
+            const hasSuccessfulResponse = results.some(res =&gt; !res.error);
             let metaUpdated = false;
 
             for (const res of results) {
                 if (res.error) {
-                    sourceErrors[res.source] = res.error;
+                    nextErrors[res.source] = res.error;
+                    for (const post of previousPosts) {
+                        if (post._source === res.source) nextPosts.push(post);
+                    }
                     continue;
                 }
                 const sourcePosts = [];
@@ -2991,11 +3038,14 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
                     const norm = normalizePost(post, res.source);
                     if (norm) {
                         sourcePosts.push(norm);
-                        allLoadedPosts.push(norm);
+                        nextPosts.push(norm);
                     }
                 }
                 if (updateSourceMetaFromPosts(res, sourcePosts)) metaUpdated = true;
             }
+
+            allLoadedPosts = nextPosts;
+            sourceErrors = nextErrors;
 
             for (const res of results) {
                 if (res.error) continue;
@@ -3028,7 +3078,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             if (favChanged) saveFavorites();
 
             const nowMs = Date.now();
-            if (allLoadedPosts.length &gt; 0) {
+            if (allLoadedPosts.length &gt; 0 &amp;&amp; hasSuccessfulResponse) {
                 try {
                     localStorage.setItem(FEED_CACHE_KEY, JSON.stringify({
                         ts: nowMs,
@@ -3111,7 +3161,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     });
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
+&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
@@ -3254,12 +3304,14 @@ audio.volume = state.muted ? 0 : state.volume;
 var playState = 'idle';
 var playToken = 0;
 var retries = 0, retryTimer = null, watchdog = null;
+var reconnectAfterOnline = false;
 var DELAYS = [2, 5, 10, 20, 30];
 
 function busy() { return playState === 'playing' || playState === 'loading'; }
 function setPlayState(s) { playState = s; updateUI(); }
 function clearTimers() { clearTimeout(retryTimer); clearTimeout(watchdog); retryTimer = watchdog = null; }
 function stopAudio() {
+  reconnectAfterOnline = false;
   playToken++;
   clearTimers();
   retries = 0;
@@ -3307,7 +3359,7 @@ function play(id) {
   connect();
 }
 
-audio.addEventListener('playing', function () { clearTimers(); retries = 0; setPlayState('playing'); });
+audio.addEventListener('playing', function () { reconnectAfterOnline = false; clearTimers(); retries = 0; setPlayState('playing'); });
 audio.addEventListener('waiting', function () {
   if (playState !== 'playing') return;
   setPlayState('loading');
@@ -3319,8 +3371,17 @@ audio.addEventListener('pause', function () {
 });
 audio.addEventListener('error', function () { if (audio.getAttribute('src') && busy()) reconnect(); });
 audio.addEventListener('ended', function () { if (busy()) { setPlayState('loading'); reconnect(); } });
-window.addEventListener('online', function () { if (retryTimer) connect(); });
-window.addEventListener('offline', function () { clearTimers(); if (busy()) setPlayState('error'); });
+window.addEventListener('online', function () {
+  if (!reconnectAfterOnline) return;
+  reconnectAfterOnline = false;
+  retries = 0;
+  connect();
+});
+window.addEventListener('offline', function () {
+  reconnectAfterOnline = busy();
+  clearTimers();
+  if (busy()) setPlayState('error');
+});
 
 function updateMedia(st) {
   if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
@@ -3340,28 +3401,6 @@ if ('mediaSession' in navigator) {
     try { navigator.mediaSession.setActionHandler(a[0], a[1]); } catch (e) {}
   });
 }
-var wakeLock = null;
-function updateWakeLock() {
-  if (!('wakeLock' in navigator)) return;
-  if (playState === 'playing' && !document.hidden) {
-    if (!wakeLock) navigator.wakeLock.request('screen').then(function (lock) {
-      if (playState !== 'playing' || document.hidden) {
-        lock.release().catch(function () {});
-        return;
-      }
-      wakeLock = lock;
-      lock.addEventListener('release', function () { wakeLock = null; });
-    }).catch(function () {});
-  } else if (wakeLock) {
-    wakeLock.release().catch(function () {});
-    wakeLock = null;
-  }
-}
-document.addEventListener('visibilitychange', function () {
-  if (document.hidden) {
-    if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
-  } else updateWakeLock();
-});
 
 function makeLru(max, ttl) {
   var map = new Map();
@@ -3497,6 +3536,12 @@ function applyDayData(day, calc) {
 }
 function loadDayData(token) {
   var now = calDate();
+  var dayLabel = calOffset === -1 ? 'Вчера' : calOffset === 1 ? 'Завтра' : 'Сегодня';
+  var todayLabel = el('todayTileLabel');
+  if (todayLabel) {
+    var labelSpan = todayLabel.querySelector('span');
+    if (labelSpan) labelSpan.textContent = dayLabel;
+  }
   el('calHeadDate').textContent = now.toLocaleDateString('ru-RU', { weekday: 'long' }) + ', ' + now.toLocaleDateString('ru-RU');
   el('todayNum').textContent = now.getDate();
   el('todayDate').textContent = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' });
@@ -3521,6 +3566,17 @@ function loadDayData(token) {
       applyDayData({ fast: '', feasts: [], saints: [] }, calc);
     });
 }
+function relativeDayLabel(date) {
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+  var target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  var diff = Math.round((target - today) / 864e5);
+  if (diff === -1) return 'вчера';
+  if (diff === 0) return 'сегодня';
+  if (diff === 1) return 'завтра';
+  if (diff > 1) return 'через ' + diff + ' ' + pluralDays(diff);
+  return Math.abs(diff) + ' ' + pluralDays(Math.abs(diff)) + ' назад';
+}
 function loadUpcoming(token) {
   if (calCache.has('upcoming')) {
     var cached = calCache.get('upcoming');
@@ -3535,16 +3591,16 @@ function loadUpcoming(token) {
     .then(function (days) {
       if (token !== calRequestToken) return;
       var idx = days.findIndex(function (day) { return day && day.feasts.length; });
+      var hasErrors = days.some(function (d) { return !d; });
       var text;
-      if (idx === -1) text = days.every(function (d) { return !d; }) ? 'Нет данных о следующих днях.' : 'Ближайших праздников не найдено.';
-      else text = days[idx].feasts[0] + ' · ' + (idx === 0 ? 'завтра' : 'через ' + (idx + 1) + ' ' + pluralDays(idx + 1));
-      calCache.set('upcoming', text);
+      if (idx === -1) text = hasErrors ? 'Нет данных о следующих днях.' : 'Ближайших праздников не найдено.';
+      else text = days[idx].feasts[0] + ' · ' + relativeDayLabel(dates[idx]);
+      if (!hasErrors || idx !== -1) calCache.set('upcoming', text);
       el('upcomingText').textContent = text;
       el('upcomingWidget').hidden = false;
     })
     .catch(function () {
       if (token !== calRequestToken) return;
-      calCache.set('upcoming', 'Нет данных о следующих днях.');
       el('upcomingText').textContent = 'Нет данных о следующих днях.';
       el('upcomingWidget').hidden = false;
     });
@@ -3556,27 +3612,52 @@ function parseRef(href) {
   var m = q.match(/^([A-Za-z0-9]+)\.(.+)$/);
   if (!m) return null;
   var segments = [], currentChapter = null;
+  function addCross(startChapter, startVerse, endChapter, endVerse) {
+    if (startChapter === endChapter) {
+      segments.push({ chapter: startChapter, spec: startVerse + '-' + endVerse });
+      return;
+    }
+    segments.push({ chapter: startChapter, spec: startVerse + '-' });
+    for (var c = startChapter + 1; c < endChapter; c++) segments.push({ chapter: c, spec: '*' });
+    segments.push({ chapter: endChapter, spec: '1-' + endVerse });
+  }
   m[2].split(';').forEach(function (part) {
-    var cm = part.match(/^(\d+):(.+)$/);
-    if (cm) { currentChapter = +cm[1]; part = cm[2]; }
+    var cross = part.match(/^(\d+)[:.](\d+)-(\d+)[:.](\d+)$/);
+    if (cross) {
+      addCross(+cross[1], +cross[2], +cross[3], +cross[4]);
+      currentChapter = +cross[3];
+      return;
+    }
+    var crossCurrent = part.match(/^(\d+)-(\d+)[:.](\d+)$/);
+    if (crossCurrent && currentChapter !== null) {
+      addCross(currentChapter, +crossCurrent[1], +crossCurrent[2], +crossCurrent[3]);
+      currentChapter = +crossCurrent[2];
+      return;
+    }
+    var cm = part.match(/^(\d+)[:.](.+)$/);
+    if (cm) {
+      currentChapter = +cm[1];
+      part = cm[2];
+    }
     if (currentChapter === null) return;
     segments.push({ chapter: currentChapter, spec: part });
   });
   if (!segments.length) return null;
   return { book: m[1], segments: segments };
 }
-function verseList(spec) {
-  var out = [];
-  spec.split(',').forEach(function (part) {
+function verseMatches(spec, verse) {
+  if (spec === '*') return true;
+  return spec.split(',').some(function (part) {
     var rg = part.split('-');
     if (rg.length === 2) {
-      for (var i = parseInt(rg[0], 10); i <= parseInt(rg[1], 10); i++) out.push(i);
-    } else {
-      var n = parseInt(part, 10);
-      if (n) out.push(n);
+      var start = parseInt(rg[0], 10) || 1;
+      var end = parseInt(rg[1], 10);
+      if (rg[0] === '') return verse >= 1 && verse <= end;
+      if (rg[1] === '') return verse >= start;
+      return verse >= start && verse <= end;
     }
+    return parseInt(part, 10) === verse;
   });
-  return out;
 }
 function loadReadingText(ref) {
   var nr = BOOK_NR[ref.book];
@@ -3588,8 +3669,7 @@ function loadReadingText(ref) {
     return fetchJson('https://api.getbible.net/v2/synodal/' + nr + '/' + seg.chapter + '.json')
       .then(function (json) {
         if (!json.verses) return '';
-        var wanted = verseList(seg.spec);
-        var text = json.verses.filter(function (v) { return wanted.indexOf(v.verse) !== -1; })
+        var text = json.verses.filter(function (v) { return verseMatches(seg.spec, v.verse); })
           .map(function (v) { return v.text; }).join(' ');
         readingTextCache.set(key, text);
         return text;
@@ -3749,7 +3829,7 @@ function showTab(tab) {
   var feedFrame = el('feedFrame');
   feedFrame.hidden = tab !== 'feed';
   if (tab === 'feed' && !feedFrame.getAttribute('srcdoc')) feedFrame.setAttribute('srcdoc', feedFrame.getAttribute('data-srcdoc'));
-  el('miniPlayer').hidden = tab !== 'calendar';
+  el('miniPlayer').hidden = tab === 'radio';
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     var on = b.dataset.tab === tab;
     b.classList.toggle('on', on);
@@ -3812,7 +3892,6 @@ function updateUI() {
   el('miniPlay').innerHTML = icon(playIcon);
   el('miniPlay').setAttribute('aria-label', playLabel);
   updateStationCards();
-  updateWakeLock();
 }
 
 function sleepSettingsHtml() {
@@ -3825,6 +3904,7 @@ function sleepSettingsHtml() {
 }
 
 function setFeedVideoMode(active) {
+  if (active && (playState === 'playing' || playState === 'loading')) pauseRadio();
   document.body.classList.toggle('video-open', !!active);
 }
 function syncFeedTheme() {
