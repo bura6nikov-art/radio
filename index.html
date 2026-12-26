@@ -16,8 +16,13 @@
 :root[data-theme=parchment]{--bg:#F8F5EE;--card:#EFEAE0;--ink:#231F1D;--muted:#8A8175;--line:#DCD4C6;--accent:#B58938;--accent2:#7D2224;--on-accent:#231F1D;--on-accent2:#F8F5EE;--active:#F1E7D2;--from:#7D2224;--mid:#5A1F22;--to:#231F1D;--hero-ink:#F8F5EE;--kicker:#D4A857;--shade:#231F1D80;--toast-bg:#231F1D;--toast-ink:#F8F5EE;--ui:1}
 :root[data-theme=night]{color-scheme:dark;--bg:#121418;--card:#1B1E26;--ink:#E6E1D6;--muted:#6E7380;--line:#2A2E39;--accent:#D4A857;--accent2:#A8383B;--on-accent:#121418;--on-accent2:#E6E1D6;--active:#2A2E39;--from:#3B2526;--mid:#241D22;--to:#121418;--hero-ink:#E6E1D6;--kicker:#D4A857;--shade:#00000080;--toast-bg:#E6E1D6;--toast-ink:#121418;--ui:1}
 :root{--marian:#3B6E8C;--trinity:#3D6B4C;--great-fast:#5B3A6B}
+:root{--tab-accent:#8F3F1F;--tab-on-accent:#FFF;--tab-inactive:var(--ink)}
+:root[data-theme=pastel]{--tab-accent:#7D2948;--tab-on-accent:#FFF}
+:root[data-theme=sea]{--tab-accent:#245F66;--tab-on-accent:#FFF}
+:root[data-theme=parchment]{--tab-accent:#7D2224;--tab-on-accent:#F8F5EE}
+:root[data-theme=dark],:root[data-theme=night],:root[data-theme=graphite]{--tab-accent:var(--accent);--tab-on-accent:var(--on-accent)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
 body.sheet-open{overflow:hidden}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation}
@@ -96,11 +101,21 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 @keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.bar{position:fixed;left:0;right:0;bottom:0;opacity:1;transition:opacity .2s ease;z-index:9;display:flex;gap:4px;width:100%;padding:6px 12px calc(6px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--card);background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:0;border-top:1px solid var(--line);box-shadow:0 -8px 30px #0002}
-.bar.feed-scroll-hidden{opacity:0;pointer-events:none}
-.bar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;border-radius:14px;color:var(--muted);font-size:12px;font-weight:700}
-.bar button svg{width:28px;height:28px;flex:none}
-.bar button.on{color:var(--accent);background:var(--active);box-shadow:inset 0 1px 0 #fff6}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;gap:4px;width:100%;padding:6px 12px calc(6px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--card);border:0;border-top:1px solid var(--line);box-shadow:0 -8px 30px #0002;transition:padding .25s ease}
+.bar.feed-compact{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+.bar button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border-radius:14px;color:var(--tab-inactive);font-size:.75rem;font-weight:700;background:transparent;transition:color .25s ease,background-color .25s ease,box-shadow .25s ease,padding .25s ease}
+.bar button:active{transform:none}
+.bar button:focus-visible{outline:2px solid var(--tab-accent);outline-offset:2px}
+.bar button .tab-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:transparent;color:inherit;transition:width .25s ease,height .25s ease,background-color .25s ease,color .25s ease}
+.bar button .tab-icon svg{width:28px;height:28px;flex:none;transition:width .25s ease,height .25s ease}
+.bar button .tab-label{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}
+.bar button.on{color:var(--tab-accent);background:var(--active);box-shadow:inset 0 -2px 0 var(--tab-accent)}
+.bar button.on .tab-icon{background:var(--tab-accent);color:var(--tab-on-accent)}
+.bar button.on .tab-label{font-weight:800}
+.bar.feed-compact button{padding:2px 4px;gap:0}
+.bar.feed-compact .tab-icon{width:28px;height:28px;border-radius:8px}
+.bar.feed-compact .tab-icon svg{width:22px;height:22px}
+.bar.feed-compact .tab-label{line-height:1.1}
 .mini-player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;width:min(640px,calc(100% - 32px));padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #0003}
 .mini-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
 .mini-btn{width:40px;height:40px;border-radius:12px}
@@ -1128,7 +1143,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         .lb-nav.left { left: 10px; }
         .lb-nav.right { right: 10px; }
 
-        body{background:var(--bg);color:var(--text);font:calc(16px*var(--ui))/1.5 system-ui,Roboto,sans-serif;padding-bottom:80px}
+        body{background:var(--bg);color:var(--text);font:calc(16px*var(--ui))/1.5 system-ui,Roboto,sans-serif;padding-bottom:calc(6rem + env(safe-area-inset-bottom))}
         .top-bar{background:var(--header-bg);color:var(--hero-ink);border-radius:0 0 28px 28px;box-shadow:0 10px 28px var(--shadow)}
         .header{padding:10px 14px 6px}
         .header h1{margin:0;color:var(--hero-ink);font-size:calc(22px*var(--ui));line-height:1.15}
@@ -2232,9 +2247,9 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         return info.mp4 || &#x27;&#x27;;
     }
 
-    function setParentFeedScroll() {
+    function setParentFeedScroll(y) {
         try {
-            if (typeof window.parent.setFeedScrollActivity === &#x27;function&#x27;) window.parent.setFeedScrollActivity();
+            if (typeof window.parent.setFeedScrollActivity === &#x27;function&#x27;) window.parent.setFeedScrollActivity(y);
         } catch (e) {}
     }
 
@@ -2421,7 +2436,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         if (currentFilter) {
             scrollPositions[currentFilter] = y;
         }
-        setParentFeedScroll();
+        setParentFeedScroll(y);
     }, { passive: true });
 
     function restoreScrollForCurrentFilter() {
@@ -3343,7 +3358,7 @@ function showTab(tab) {
 el('feedFrame').addEventListener('load', syncFeedTheme);
 document.querySelectorAll('[data-tab]').forEach(function (b) {
   var label = b.textContent;
-  b.innerHTML = icon(tabIcons[b.dataset.tab]) + label;
+  b.innerHTML = '<span class="tab-icon">' + icon(tabIcons[b.dataset.tab]) + '</span><span class="tab-label">' + esc(label) + '</span>';
   b.onclick = function () {
     if (document.body.classList.contains('sheet-open')) return;
     showTab(b.dataset.tab);
@@ -3405,23 +3420,24 @@ function sleepSettingsHtml() {
     '</div><div class="tile-sub" id="sleepSettingsStatus" role="status" hidden></div></div>';
 }
 
-var feedTabbarTimer = null;
+var feedLastScrollY = null;
 function resetFeedScrollActivity() {
-  clearTimeout(feedTabbarTimer);
-  feedTabbarTimer = null;
+  feedLastScrollY = null;
   var bar = document.querySelector('.bar');
-  if (bar) bar.classList.remove('feed-scroll-hidden');
+  if (bar) bar.classList.remove('feed-compact');
 }
-function setFeedScrollActivity() {
+function setFeedScrollActivity(y) {
   var frame = el('feedFrame');
   var bar = document.querySelector('.bar');
-  if (!frame || frame.hidden || !bar) return;
-  bar.classList.add('feed-scroll-hidden');
-  clearTimeout(feedTabbarTimer);
-  feedTabbarTimer = setTimeout(function () {
-    bar.classList.remove('feed-scroll-hidden');
-    feedTabbarTimer = null;
-  }, 220);
+  if (!frame || frame.hidden || !bar || typeof y !== 'number') return;
+  if (feedLastScrollY === null) {
+    feedLastScrollY = y;
+    return;
+  }
+  var delta = y - feedLastScrollY;
+  if (Math.abs(delta) < 8) return;
+  bar.classList.toggle('feed-compact', delta > 0 && y > 120);
+  feedLastScrollY = y;
 }
 
 function setFeedVideoMode(active) {
