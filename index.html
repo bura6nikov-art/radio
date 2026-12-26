@@ -1282,21 +1282,23 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         .tab-avatar-placeholder{background:var(--accent2);color:var(--on-accent2)}
         .tab.active .tab-avatar-placeholder{background:var(--on-accent2);color:var(--accent2)}
         .token-panel{background:var(--bg);border-top:1px solid var(--line)}
-        .feed{display:grid;gap:12px;max-width:640px;margin:auto;padding:16px}
-        .post,.skeleton-card{margin-bottom:0;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--card-bg);box-shadow:none}
+        .feed{display:block;max-width:640px;margin:auto;padding:16px}
+        .post,.skeleton-card{min-width:0;margin-bottom:12px;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--card-bg);box-shadow:none}
         .post.is-new{background:var(--active);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+        #content,.carousel-slide{min-width:0}
         .post-header{margin-bottom:10px}
         .group-avatar,.group-avatar-placeholder{width:64px;height:64px;border-radius:16px;margin-right:13px}
         .group-avatar-placeholder{background:var(--active);color:var(--accent);font-size:28px}
         .group-name{font-size:calc(17px*var(--ui));font-weight:800}
         .post-date{font-size:calc(13.5px*var(--ui))}
-        .post-text{font-size:calc(15px*var(--ui));line-height:1.5}
+        .post-text{font-size:calc(15px*var(--ui));line-height:1.5;overflow-wrap:anywhere}
         .new-badge{border-radius:99px;padding:2px 8px}
         .post-footer{justify-content:flex-end;padding-top:8px}
         .fav-btn{width:40px;height:40px;border-radius:12px;background:var(--active)}
         .fav-btn.liked{background:var(--accent);border-color:var(--accent)}
         .fav-btn.liked .fav-icon{fill:var(--on-accent);stroke:var(--on-accent)}
-        .post-image,.img-failed,.card-thumb{border-radius:16px}
+        .post-images,.carousel-wrap,.video-wrapper{max-width:100%}
+        .post-image,.img-failed,.card-thumb{max-width:100%;border-radius:16px}
         .link-card,.doc-card,.simple-card{border-radius:16px}
         .error-box,.warn-box{border-radius:16px}
         .back-to-top{bottom:100px;border-radius:99px}
@@ -2829,7 +2831,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
     });
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" hidden></iframe></iframe>
+&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
