@@ -1152,6 +1152,9 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         .link-card,.doc-card,.simple-card{border-radius:16px}
         .error-box,.warn-box{border-radius:16px}
 
+        .post &gt; .post-images,.post &gt; .carousel-wrap{width:calc(100% + 28px);margin-left:-14px;margin-right:-14px;max-width:none;border-radius:0}
+        .post &gt; .post-images .post-image,.post &gt; .carousel-wrap .post-image{border-radius:0;max-height:none}
+        .post &gt; .carousel-wrap .carousel-slide{max-height:none}
         .source-controls{display:flex;align-items:center;gap:8px;padding:0 10px 10px}
         .source-select{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff1a;color:var(--hero-ink);font:calc(13px*var(--ui)) system-ui,Roboto,sans-serif}
         .source-select option{background:var(--card-bg);color:var(--text)}
@@ -1910,7 +1913,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         let repostHtml = &#x27;&#x27;;
         if (p.hasOrig) {
             const origMeta = p.origMeta || { name: &#x27;VK&#x27;, avatar: &#x27;&#x27; };
-            repostHtml = `&lt;div class=&quot;repost-block&quot;&gt;&lt;div class=&quot;repost-header&quot;&gt;${renderAvatar(origMeta, true)}&lt;div class=&quot;repost-author&quot;&gt;${escapeHtml(origMeta.name)}&lt;/div&gt;&lt;/div&gt;${renderTextBlock(p.origText, postKey(p) + &#x27;_orig&#x27;)}${renderMedia(p.origMedia)}&lt;/div&gt;`;
+            repostHtml = `&lt;div class=&quot;repost-block&quot;&gt;&lt;div class=&quot;repost-header&quot;&gt;${renderAvatar(origMeta, true)}&lt;div class=&quot;repost-author&quot;&gt;${escapeHtml(origMeta.name)}&lt;/div&gt;&lt;/div&gt;${renderMedia(p.origMedia)}${renderTextBlock(p.origText, postKey(p) + &#x27;_orig&#x27;)}&lt;/div&gt;`;
         }
 
         const key = postKey(p);
@@ -1929,8 +1932,8 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
                     &lt;div class=&quot;post-date&quot;&gt;${dateStr}&lt;/div&gt;
                 &lt;/div&gt;
             &lt;/div&gt;
-            ${mainTextHtml}
             ${mainMediaHtml}
+            ${mainTextHtml}
             ${repostHtml}
         &lt;/div&gt;`;
     }
