@@ -93,7 +93,8 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 @keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.bar{position:fixed;left:0;right:0;bottom:0;transform:none;z-index:9;display:flex;gap:4px;width:100%;padding:6px 12px calc(6px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--card);background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:0;border-top:1px solid var(--line);box-shadow:0 -8px 30px #0002}
+.bar{position:fixed;left:0;right:0;bottom:0;transform:translateY(0);transition:transform .2s ease;z-index:9;display:flex;gap:4px;width:100%;padding:6px 12px calc(6px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--card);background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:0;border-top:1px solid var(--line);box-shadow:0 -8px 30px #0002}
+.bar.feed-scroll-hidden{transform:translateY(110%);pointer-events:none}
 .bar button{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:8px 6px;border-radius:14px;color:var(--muted);font-size:12px;font-weight:700}
 .bar button svg{width:20px;height:20px;flex:none}
 @media (max-width:340px){.bar button{flex-direction:column;gap:2px;padding:6px}.bar button svg{width:18px;height:18px}}
@@ -2218,6 +2219,12 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         return info.mp4 || &#x27;&#x27;;
     }
 
+    function setParentFeedScroll() {
+        try {
+            if (typeof window.parent.setFeedScrollActivity === &#x27;function&#x27;) window.parent.setFeedScrollActivity();
+        } catch (e) {}
+    }
+
     function setParentVideoMode(active) {
         try {
             if (typeof window.parent.setFeedVideoMode === &#x27;function&#x27;) window.parent.setFeedVideoMode(active);
@@ -2401,6 +2408,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         if (currentFilter) {
             scrollPositions[currentFilter] = y;
         }
+        setParentFeedScroll();
     }, { passive: true });
 
     function restoreScrollForCurrentFilter() {
@@ -3292,6 +3300,7 @@ document.addEventListener('visibilitychange', function () {
 
 var tabIcons = { radio: 'wave', calendar: 'calendar', feed: 'feed' };
 function showTab(tab) {
+  resetFeedScrollActivity();
   el('list').hidden = tab !== 'radio';
   el('hero').hidden = tab !== 'radio';
   el('calendar').hidden = tab !== 'calendar';
@@ -3372,7 +3381,27 @@ function sleepSettingsHtml() {
     '</div><div class="tile-sub" id="sleepSettingsStatus" role="status" hidden></div></div>';
 }
 
+var feedTabbarTimer = null;
+function resetFeedScrollActivity() {
+  clearTimeout(feedTabbarTimer);
+  feedTabbarTimer = null;
+  var bar = document.querySelector('.bar');
+  if (bar) bar.classList.remove('feed-scroll-hidden');
+}
+function setFeedScrollActivity() {
+  var frame = el('feedFrame');
+  var bar = document.querySelector('.bar');
+  if (!frame || frame.hidden || !bar) return;
+  bar.classList.add('feed-scroll-hidden');
+  clearTimeout(feedTabbarTimer);
+  feedTabbarTimer = setTimeout(function () {
+    bar.classList.remove('feed-scroll-hidden');
+    feedTabbarTimer = null;
+  }, 220);
+}
+
 function setFeedVideoMode(active) {
+  resetFeedScrollActivity();
   if (active && (playState === 'playing' || playState === 'loading')) pauseRadio();
   document.body.classList.toggle('video-open', !!active);
 }
