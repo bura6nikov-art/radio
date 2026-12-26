@@ -2676,7 +2676,7 @@ button{cursor:pointer}button:disabled{opacity:.35}:focus-visible{outline:2px sol
 header button{border:0;font-size:30px;line-height:1;width:48px;height:48px;padding:0;color:var(--mut)}
 header #title{flex:1;width:auto;font-size:15px;letter-spacing:.25em;text-transform:uppercase}
 main{max-width:34em;margin:auto;padding:12px 24px 32px}
-body.reading:not(.immersive) main{padding-bottom:340px}
+body.reading:not(.immersive) main{padding-bottom:120px}
 h1{font:400 34px/1.2 C,&#x27;Cormorant Garamond&#x27;,L,serif;text-align:center;margin:8px 0}
 .kick{text-align:center;color:var(--gold);font:13px I,system-ui,sans-serif;letter-spacing:.35em;text-transform:uppercase}
 .sub{text-align:center;color:var(--mut);font:15px I,system-ui,sans-serif}
@@ -2690,29 +2690,10 @@ body.immersive main{user-select:none;-webkit-user-select:none;-webkit-touch-call
 img{display:block;max-width:100%;margin:1em auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}.grid button{padding:10px 0}
 .row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px}
-.reader-bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;width:100%;max-width:34em;max-height:82vh;overflow-y:auto;overscroll-behavior:contain;margin:auto;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #0001}
-.reader-panel-header{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);font:600 19px/1.2 L,Georgia,serif;color:var(--fg)}
-.reader-panel-label{margin:0 0 8px;font:600 12px I,system-ui,sans-serif;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.reader-bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;width:100%;max-width:34em;margin:auto;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0001}
 .reader-bottom button{-webkit-tap-highlight-color:transparent}
-.reader-bottom nav{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
-.theme-options{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;border-bottom:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.theme-options::-webkit-scrollbar{display:none}
-.theme-pill{flex:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font:15px I,system-ui,sans-serif;white-space:nowrap}
-.theme-pill.on{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
-.reader-options{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 0 0;border-bottom:0}
-.font-block{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
-.font-choice{padding:0;border:0;border-radius:0;text-align:left;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transform-origin:center}
-.font-choice *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.font-choice:focus:not(:focus-visible){outline:none}
-.font-name{font:26px/1.1 L,Georgia,serif;color:var(--fg)}
-.font-hint{font:12px I,system-ui,sans-serif;color:var(--mut)}
-.size-stepper{position:relative;display:grid;grid-template-columns:1fr 1px 1fr;width:140px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.size-stepper button{height:44px;padding:0;border:0;border-radius:0;font:26px I,system-ui,sans-serif;color:var(--fg)}
-.size-divider{width:1px;background:var(--line)}
-.size-value{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:360px){.reader-options{grid-template-columns:1fr;gap:12px}.size-stepper{width:100%;max-width:180px}.reader-bottom{padding-left:16px;padding-right:16px}}
-.reader-bottom nav button{min-height:44px;padding:10px 2px;border-radius:10px;font-size:14px}
-.reader-bottom nav span{font-size:13px}
+.reader-bottom nav{margin:0;padding:0;border:0}
+.reader-bottom nav button{min-height:48px;padding:10px 8px;border-radius:10px;font-size:15px}
 nav{display:flex;align-items:center;gap:6px;margin:28px 0 22px}nav button{flex:1;padding:18px 2px;white-space:nowrap;font-size:15px}nav span{font:14px I,system-ui,sans-serif;color:var(--mut);text-align:center;max-width:5.5em}
 mark{background:var(--hi);color:inherit}
 .home header #title{font:600 24px L,serif;letter-spacing:0;text-transform:none;text-align:left;color:var(--fg)}.home #menu{display:none}
@@ -2753,7 +2734,6 @@ const look=()=&gt;{
   document.body.style.setProperty(&#x27;--fs&#x27;,S.fs+&#x27;px&#x27;);
   const font=FONTS.find(f=&gt;f.id==(S.font||&#x27;charter&#x27;))||FONTS[0];
   document.body.style.fontFamily=font.family;
-  if(typeof syncPanel===&#x27;function&#x27;)syncPanel()
 };
 const el=(t,h,f,k)=&gt;{const e=document.createElement(t);e.innerHTML=h;if(f)e.onclick=f;if(k)e.className=k;return e};
 const strip=h=&gt;{const d=document.createElement(&#x27;div&#x27;);d.innerHTML=h;return d.textContent};
@@ -2768,26 +2748,6 @@ const chapterLabel=(h,j)=&gt;{
 const chRef=()=&gt;B[b].n+&#x27;, &#x27;+B[b].c[c].h;
 const star=on=&gt;{const s=$(&#x27;#find&#x27;);s.style.visibility=on?&#x27;visible&#x27;:&#x27;hidden&#x27;;s.textContent=S.marks.some(x=&gt;x[3]===chRef())?&#x27;★&#x27;:&#x27;☆&#x27;};
 const norm=s=&gt;s.toLowerCase().replace(/ё/g,&#x27;е&#x27;).replace(/\u0301/g,&#x27;&#x27;);
-function changeFont(direction){
-  const current=FONTS.findIndex(f=&gt;f.id==(S.font||&#x27;charter&#x27;));
-  const next=current&lt;0?0:(current+direction+FONTS.length)%FONTS.length;
-  S.font=FONTS[next].id;look();save()
-}
-function fontFeedback(choice,direction,swipe){
-  if(typeof navigator!==&#x27;undefined&#x27;&amp;&amp;navigator.vibrate)navigator.vibrate(swipe?[12,30,12]:12);
-  const reduced=typeof window!==&#x27;undefined&#x27;&amp;&amp;window.matchMedia&amp;&amp;window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches;
-  if(!choice||!choice.animate||reduced)return;
-  const offset=swipe?-direction*18:0;
-  const frames=swipe?[
-    {transform:&#x27;translateX(0) scale(1)&#x27;,opacity:1},
-    {transform:&#x27;translateX(&#x27;+offset+&#x27;px) scale(.96)&#x27;,opacity:.35,offset:.45},
-    {transform:&#x27;translateX(0) scale(1)&#x27;,opacity:1}
-  ]:[
-    {transform:&#x27;scale(.96)&#x27;,opacity:.65},
-    {transform:&#x27;scale(1)&#x27;,opacity:1}
-  ];
-  choice.animate(frames,{duration:swipe?280:180,easing:&#x27;ease-out&#x27;})
-}
 function readerTabbar(visible){try{window.parent.postMessage({type:&#x27;reader-tabbar&#x27;,visible:!!visible},&#x27;*&#x27;)}catch(e){}}
 function readerHomeDone(){try{window.parent.postMessage({type:&#x27;reader-home-done&#x27;},&#x27;*&#x27;)}catch(e){}}
 function openReaderHome(){
@@ -2798,73 +2758,12 @@ function openReaderHome(){
 }
 window.addEventListener(&#x27;message&#x27;,function(e){if(e.data&amp;&amp;e.data.type===&#x27;reader-home&#x27;)openReaderHome()});
 function clearReaderBottom(){document.querySelectorAll(&#x27;.reader-bottom&#x27;).forEach(e=&gt;e.remove())}
-function syncPanel(){
-  const size=$(&#x27;#font-size&#x27;);
-  if(size)size.textContent=S.fs+&#x27; пт&#x27;;
-  const stepper=$(&#x27;#size-stepper&#x27;);
-  if(stepper)stepper.setAttribute(&#x27;aria-label&#x27;,&#x27;Размер текста: &#x27;+S.fs+&#x27; пунктов&#x27;);
-  const font=FONTS.find(f=&gt;f.id==(S.font||&#x27;charter&#x27;))||FONTS[0];
-  const name=$(&#x27;#font-name&#x27;);
-  if(name){name.textContent=font.name;name.style.fontFamily=font.family}
-  const choice=$(&#x27;#font-choice&#x27;);
-  if(choice){
-    choice.style.fontFamily=font.family;
-    choice.setAttribute(&#x27;aria-label&#x27;,&#x27;Шрифт: &#x27;+font.name+&#x27;. Тап — следующий шрифт, свайп влево или вправо — выбрать&#x27;)
-  }
-  document.querySelectorAll(&#x27;.theme-pill&#x27;).forEach(button=&gt;{
-    const on=(button.dataset.theme||&#x27;auto&#x27;)===(S.th||&#x27;auto&#x27;);
-    button.classList.toggle(&#x27;on&#x27;,on);
-    button.setAttribute(&#x27;aria-pressed&#x27;,on)
-  });
-}
 function makeBottom(nav){
-  const header=el(&#x27;div&#x27;,&#x27;Настройки чтения&#x27;,null,&#x27;reader-panel-header&#x27;);
-  const themeLabel=el(&#x27;div&#x27;,&#x27;Фон&#x27;,null,&#x27;reader-panel-label&#x27;);
-  const themes=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;theme-options&#x27;);
-  [[&#x27;light&#x27;,&#x27;Белый&#x27;,&#x27;#fdfbf9&#x27;,&#x27;#2a2623&#x27;],[&#x27;sepia&#x27;,&#x27;Сепия&#x27;,&#x27;#f0e6d0&#x27;,&#x27;#3b2f20&#x27;],[&#x27;gray&#x27;,&#x27;Серый&#x27;,&#x27;#555&#x27;,&#x27;#fff&#x27;],[&#x27;dark&#x27;,&#x27;Чёрный&#x27;,&#x27;#111&#x27;,&#x27;#fff&#x27;],[&#x27;auto&#x27;,&#x27;Как в системе&#x27;,&#x27;#f5f5f5&#x27;,&#x27;#555&#x27;]].forEach(([value,label,color,ink])=&gt;{
-    const button=el(&#x27;button&#x27;,label,()=&gt;{S.th=value===&#x27;auto&#x27;?&#x27;&#x27;:value;look();save()},&#x27;theme-pill&#x27;);
-    button.dataset.theme=value;button.style.background=color;button.style.color=ink;button.ariaLabel=label;button.title=label;button.setAttribute(&#x27;aria-label&#x27;,label);themes.append(button)
-  });
-  const options=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;reader-options&#x27;);
-  options.setAttribute(&#x27;aria-label&#x27;,&#x27;Шрифт и размер текста&#x27;);
-  const fontBlock=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;font-block&#x27;);
-  let fontPressX=0,fontPressY=0,fontSwiped=false;
-  const fontChoice=el(&#x27;button&#x27;,&#x27;&#x27;,e=&gt;{
-    if(fontSwiped){
-      fontSwiped=false;
-      if(e){e.preventDefault();e.stopPropagation()}
-      return
-    }
-    changeFont(1);fontFeedback(fontChoice,1,false)
-  },&#x27;font-choice&#x27;);
-  fontChoice.id=&#x27;font-choice&#x27;;
-  fontChoice.onselectstart=e=&gt;e.preventDefault();
-  fontChoice.onpointerdown=e=&gt;{
-    fontPressX=e.clientX;fontPressY=e.clientY;fontSwiped=false;
-    if(fontChoice.setPointerCapture)try{fontChoice.setPointerCapture(e.pointerId)}catch(error){}
-  };
-  fontChoice.onpointerup=e=&gt;{
-    const dx=e.clientX-fontPressX,dy=e.clientY-fontPressY;
-    if(Math.abs(dx)&gt;10||Math.abs(dy)&gt;10)fontSwiped=true;
-    if(Math.abs(dx)&gt;=30&amp;&amp;Math.abs(dx)&gt;Math.abs(dy)){const direction=dx&lt;0?1:-1;changeFont(direction);fontFeedback(fontChoice,direction,true)}
-  };
-  fontChoice.onpointercancel=()=&gt;{fontSwiped=false};
-  fontChoice.onkeydown=e=&gt;{if(e.key===&#x27;Enter&#x27;||e.key===&#x27; &#x27;)fontSwiped=false};
-  const fontName=el(&#x27;span&#x27;,FONTS[0].name,null,&#x27;font-name&#x27;);fontName.id=&#x27;font-name&#x27;;fontChoice.append(fontName);
-  const fontHint=el(&#x27;span&#x27;,&#x27;Тап или свайп&#x27;,null,&#x27;font-hint&#x27;);
-  fontBlock.append(fontChoice,fontHint);
-  const sizeStepper=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;size-stepper&#x27;);sizeStepper.id=&#x27;size-stepper&#x27;;
-  const pt=el(&#x27;span&#x27;,S.fs+&#x27; пт&#x27;,null,&#x27;size-value&#x27;);pt.id=&#x27;font-size&#x27;;pt.setAttribute(&#x27;aria-live&#x27;,&#x27;polite&#x27;);
-  const step=d=&gt;{S.fs=Math.min(32,Math.max(14,S.fs+d));look();save()};
-  const less=el(&#x27;button&#x27;,&#x27;−&#x27;,()=&gt;step(-2)),more=el(&#x27;button&#x27;,&#x27;+&#x27;,()=&gt;step(2));
-  less.ariaLabel=&#x27;Шрифт меньше&#x27;;more.ariaLabel=&#x27;Шрифт больше&#x27;;less.setAttribute(&#x27;aria-label&#x27;,&#x27;Шрифт меньше&#x27;);more.setAttribute(&#x27;aria-label&#x27;,&#x27;Шрифт больше&#x27;);
-  sizeStepper.append(less,el(&#x27;span&#x27;,&#x27;&#x27;,null,&#x27;size-divider&#x27;),more,pt);
-  options.append(fontBlock,sizeStepper);
-  nav.setAttribute(&#x27;aria-label&#x27;,&#x27;Навигация по главам&#x27;);
+  nav.setAttribute(&#x27;aria-label&#x27;,&#x27;Навигация по страницам&#x27;);
   const bottom=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;reader-bottom&#x27;);
   bottom.setAttribute(&#x27;role&#x27;,&#x27;region&#x27;);
-  bottom.setAttribute(&#x27;aria-label&#x27;,&#x27;Настройки чтения&#x27;);
-  bottom.append(header,themeLabel,themes,options,nav);
+  bottom.setAttribute(&#x27;aria-label&#x27;,&#x27;Навигация по страницам&#x27;);
+  bottom.append(nav);
   return bottom
 }
 function show(i,j,v){readerTabbar(false);document.body.classList.remove(&#x27;home&#x27;);document.body.classList.add(&#x27;reading&#x27;);setImmersive(false);$(&#x27;#up&#x27;).hidden=true;b=i;c=j;S.pos=[i,j];save();const k=B[i],h=k.c[j];$(&#x27;#title&#x27;).textContent=k.n;star(true);$(&#x27;#title&#x27;).dataset.v=&#x27;read&#x27;;
@@ -2879,8 +2778,8 @@ if(n){
 m.append(p)}
 const nav=el(&#x27;nav&#x27;,&#x27;&#x27;);const go=(d,l)=&gt;{let x=i,y=j+d;if(y&lt;0){x--;if(x&gt;=0)y=B[x].c.length-1}else if(y&gt;=k.c.length){x++;y=0}
 const n=el(&#x27;button&#x27;,l,()=&gt;show(x,y));n.disabled=!B[x];return n};
-nav.append(go(-1,&#x27;← Предыдущая&#x27;),el(&#x27;span&#x27;,i?(i&amp;&amp;B[i].n===&#x27;Псалтирь&#x27;?&#x27;Псалом &#x27;:&#x27;Глава &#x27;)+num(h,j)+&#x27; из &#x27;+k.c.filter(x=&gt;/\d/.test(x.h)).length:&#x27;&#x27;),go(1,&#x27;Следующая →&#x27;));
-const bottom=makeBottom(nav);document.body.append(bottom);syncPanel();
+nav.append(go(-1,&#x27;← Предыдущая&#x27;),go(1,&#x27;Следующая →&#x27;));
+const bottom=makeBottom(nav);document.body.append(bottom);
 scrollTo(0,0);if(v){const p=$(&#x27;#v&#x27;+v);if(p){p.classList.add(&#x27;sel&#x27;);p.scrollIntoView({block:&#x27;center&#x27;})}}}
 function setImmersive(on){
   document.body.classList.toggle(&#x27;immersive&#x27;,on);
@@ -2949,8 +2848,6 @@ function run(){const s=norm(q.value.trim());o.innerHTML=&#x27;&#x27;;if(s.length
 B.forEach((k,i)=&gt;k.c.forEach((h,j)=&gt;h.v.forEach(([v,t])=&gt;{if(v===0)return;const x=strip(t),p=norm(x).indexOf(s);if(p&lt;0)return;if(++n&gt;200)return;
 const clean=x.replace(/\u0301/g,&#x27;&#x27;);const r=el(&#x27;button&#x27;,&#x27;&#x27;,()=&gt;show(i,j,v),&#x27;row&#x27;),mk=document.createElement(&#x27;mark&#x27;);mk.textContent=clean.slice(p,p+s.length);r.append(k.n+&#x27; &#x27;+num(h,j)+(v?&#x27;:&#x27;+v:&#x27;&#x27;)+&#x27; — &#x27;+clean.slice(Math.max(0,p-60),p),mk,clean.slice(p+s.length,p+s.length+80));o.append(r)})));
 o.prepend(el(&#x27;p&#x27;,n?&#x27;Найдено стихов: &#x27;+n+(n&gt;200?&#x27;, показаны первые 200&#x27;:&#x27;&#x27;):&#x27;Ничего не найдено. Попробуйте часть слова.&#x27;))}}
-function opts(){page(&#x27;Настройки&#x27;);const add=(l,f)=&gt;m.append(el(&#x27;button&#x27;,l,()=&gt;{f();look();save()}),&#x27; &#x27;);add(&#x27;Шрифт меньше&#x27;,()=&gt;S.fs=Math.max(14,S.fs-2));add(&#x27;Шрифт больше&#x27;,()=&gt;S.fs=Math.min(32,S.fs+2));m.append(el(&#x27;h3&#x27;,&#x27;Фон&#x27;));add(&#x27;Светлый&#x27;,()=&gt;S.th=&#x27;light&#x27;);add(&#x27;Сепия&#x27;,()=&gt;S.th=&#x27;sepia&#x27;);add(&#x27;Тёмный&#x27;,()=&gt;S.th=&#x27;dark&#x27;);m.append(el(&#x27;p&#x27;,&#x27;&#x27;),el(&#x27;button&#x27;,&#x27;Вернуться к чтению&#x27;,()=&gt;show(b,c)))}
-
 function homeMenu(){
   readerListPage=homeMenu;
   top_(&#x27;Книги&#x27;);
