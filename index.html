@@ -1290,6 +1290,17 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         .refresh-btn{width:44px;height:44px;padding:0;border-radius:12px;background:#ffffff1a;color:var(--hero-ink);font-size:24px;display:grid;place-items:center}
 
         .video-modal{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
+        .vm-controls{display:flex;flex-direction:column;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#111;color:#fff;flex-shrink:0;z-index:3}
+        .vm-controls[hidden]{display:none!important}
+        .vm-controls-row{display:flex;align-items:center;gap:6px}
+        .vm-control-btn{width:40px;height:40px;border:0;border-radius:12px;background:#ffffff1a;color:#fff;font-size:18px;display:grid;place-items:center;flex:none;cursor:pointer}
+        .vm-time{min-width:70px;text-align:center;font-size:12px;white-space:nowrap}
+        .vm-progress{width:100%;accent-color:var(--accent2)}
+        .vm-volume{width:64px;accent-color:var(--accent2)}
+        .vm-spacer{flex:1}
+        .vm-close{width:44px;height:44px}
+        @media (max-width:340px){.vm-volume{display:none}}
     &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -1347,6 +1358,17 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         &lt;button class=&quot;vm-close&quot; id=&quot;vmClose&quot; aria-label=&quot;Закрыть&quot;&gt;✕&lt;/button&gt;
     &lt;/div&gt;
     &lt;div class=&quot;vm-stage&quot; id=&quot;vmStage&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;vm-controls&quot; id=&quot;vmControls&quot; hidden&gt;
+        &lt;input class=&quot;vm-progress&quot; id=&quot;vmProgress&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; value=&quot;0&quot; aria-label=&quot;Прогресс видео&quot;&gt;
+        &lt;div class=&quot;vm-controls-row&quot;&gt;
+            &lt;button type=&quot;button&quot; class=&quot;vm-control-btn&quot; id=&quot;vmPlayPause&quot; aria-label=&quot;Пауза&quot;&gt;⏸&lt;/button&gt;
+            &lt;span class=&quot;vm-time&quot; id=&quot;vmTime&quot;&gt;0:00 / 0:00&lt;/span&gt;
+            &lt;button type=&quot;button&quot; class=&quot;vm-control-btn&quot; id=&quot;vmMute&quot; aria-label=&quot;Без звука&quot;&gt;🔊&lt;/button&gt;
+            &lt;input class=&quot;vm-volume&quot; id=&quot;vmVolume&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.05&quot; value=&quot;1&quot; aria-label=&quot;Громкость&quot;&gt;
+            &lt;span class=&quot;vm-spacer&quot;&gt;&lt;/span&gt;
+            &lt;button type=&quot;button&quot; class=&quot;vm-control-btn&quot; id=&quot;vmFullscreen&quot; aria-label=&quot;Полный экран&quot;&gt;⛶&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
 &lt;/div&gt;
 
 &lt;div class=&quot;lightbox-simple hidden&quot; id=&quot;singleLightbox&quot; onclick=&quot;closeSinglePhoto()&quot;&gt;
@@ -1895,6 +1917,8 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             duration: v.duration || 0,
             width: v.width || 0,
             height: v.height || 0,
+            ownerId: v.owner_id || 0,
+            videoId: v.id || 0,
             mp4: v.mp4 || &#x27;&#x27;
         }));
 
@@ -2281,6 +2305,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
 
     // ==================== ВИДЕО / МОДАЛЬНЫЙ ПЛЕЕР ====================
     let activeVideoInfo = null;
+    let activeNativeVideo = null;
 
     function computeFitBox(w, h) {
         const vw = Math.max(200, window.innerWidth - 16);
@@ -2394,7 +2419,28 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         } catch (e) {}
     }
 
+    async function resolveNativeVideo(info) {
+        if (info.mp4) return info.mp4;
+        if (!info.ownerId || !info.videoId) return &#x27;&#x27;;
+        try {
+            const res = await vkApi(&#x27;video.get&#x27;, {
+                videos: `${info.ownerId}_${info.videoId}`,
+                fields: &#x27;files&#x27;
+            });
+            if (!res.error &amp;&amp; res.response &amp;&amp; Array.isArray(res.response.items) &amp;&amp; res.response.items[0]) {
+                const mp4 = pickBestMp4(res.response.items[0].files || {});
+                if (mp4) info.mp4 = mp4;
+            }
+        } catch (e) {}
+        return info.mp4 || &#x27;&#x27;;
+    }
+
     function openVideoModal(info) {
+        if (activeNativeVideo) {
+            try { activeNativeVideo.pause(); } catch (e) {}
+            activeNativeVideo = null;
+        }
+        document.getElementById(&#x27;vmControls&#x27;).hidden = true;
         activeVideoInfo = info;
         const modal = document.getElementById(&#x27;videoModal&#x27;);
         const titleEl = document.getElementById(&#x27;vmTitle&#x27;);
@@ -2407,6 +2453,12 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
 
         if (info.mp4) {
             mountNativeVideo(info.mp4, info, () =&gt; fallbackToOembed(info));
+        } else if (info.ownerId &amp;&amp; info.videoId) {
+            resolveNativeVideo(info).then(function (mp4) {
+                if (activeVideoInfo !== info) return;
+                if (mp4) mountNativeVideo(mp4, info, () =&gt; fallbackToOembed(info));
+                else fallbackToOembed(info);
+            });
         } else {
             fallbackToOembed(info);
         }
@@ -2415,6 +2467,15 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     function closeVideoModal() {
         const modal = document.getElementById(&#x27;videoModal&#x27;);
         const stage = document.getElementById(&#x27;vmStage&#x27;);
+        if (activeNativeVideo) {
+            try { activeNativeVideo.pause(); } catch (e) {}
+            activeNativeVideo = null;
+        }
+        document.getElementById(&#x27;vmControls&#x27;).hidden = true;
+        if (document.fullscreenElement) {
+            const p = document.exitFullscreen();
+            if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(() =&gt; {});
+        }
         stage.innerHTML = &#x27;&#x27;;
         modal.classList.add(&#x27;hidden&#x27;);
         setParentVideoMode(false);
@@ -2451,13 +2512,85 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         }
     }
 
+    function updateNativeVideoControls() {
+        const video = activeNativeVideo;
+        const controls = document.getElementById(&#x27;vmControls&#x27;);
+        if (!video || !controls) return;
+        const duration = isFinite(video.duration) ? video.duration : 0;
+        const current = video.currentTime || 0;
+        const progress = document.getElementById(&#x27;vmProgress&#x27;);
+        const time = document.getElementById(&#x27;vmTime&#x27;);
+        const playBtn = document.getElementById(&#x27;vmPlayPause&#x27;);
+        const muteBtn = document.getElementById(&#x27;vmMute&#x27;);
+        const volume = document.getElementById(&#x27;vmVolume&#x27;);
+        progress.value = duration ? Math.min(100, (current / duration) * 100) : 0;
+        time.textContent = `${formatDuration(current)} / ${formatDuration(duration)}`;
+        playBtn.textContent = video.paused ? &#x27;▶&#x27; : &#x27;⏸&#x27;;
+        playBtn.setAttribute(&#x27;aria-label&#x27;, video.paused ? &#x27;Воспроизвести&#x27; : &#x27;Пауза&#x27;);
+        const muted = video.muted || video.volume === 0;
+        muteBtn.textContent = muted ? &#x27;🔇&#x27; : &#x27;🔊&#x27;;
+        muteBtn.setAttribute(&#x27;aria-label&#x27;, muted ? &#x27;Включить звук&#x27; : &#x27;Без звука&#x27;);
+        volume.value = muted ? 0 : video.volume;
+    }
+
+    function bindNativeVideoControls(video) {
+        const controls = document.getElementById(&#x27;vmControls&#x27;);
+        controls.hidden = false;
+        const playBtn = document.getElementById(&#x27;vmPlayPause&#x27;);
+        const progress = document.getElementById(&#x27;vmProgress&#x27;);
+        const muteBtn = document.getElementById(&#x27;vmMute&#x27;);
+        const volume = document.getElementById(&#x27;vmVolume&#x27;);
+        const fullscreenBtn = document.getElementById(&#x27;vmFullscreen&#x27;);
+
+        playBtn.onclick = function () {
+            if (video.paused) {
+                const p = video.play();
+                if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(() =&gt; {});
+            } else video.pause();
+        };
+        progress.oninput = function () {
+            if (!isFinite(video.duration)) return;
+            video.currentTime = (Number(this.value) / 100) * video.duration;
+            updateNativeVideoControls();
+        };
+        muteBtn.onclick = function () {
+            video.muted = !video.muted;
+            if (!video.muted &amp;&amp; video.volume === 0) video.volume = 1;
+            updateNativeVideoControls();
+        };
+        volume.oninput = function () {
+            const value = Number(this.value);
+            video.volume = value;
+            video.muted = value === 0;
+            updateNativeVideoControls();
+        };
+        fullscreenBtn.onclick = function () {
+            const modal = document.getElementById(&#x27;videoModal&#x27;);
+            if (document.fullscreenElement) {
+                const p = document.exitFullscreen();
+                if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(() =&gt; {});
+            } else if (modal.requestFullscreen) {
+                const p = modal.requestFullscreen();
+                if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(() =&gt; {});
+            } else if (video.webkitEnterFullscreen) {
+                video.webkitEnterFullscreen();
+            }
+        };
+
+        [&#x27;timeupdate&#x27;, &#x27;durationchange&#x27;, &#x27;play&#x27;, &#x27;pause&#x27;, &#x27;volumechange&#x27;, &#x27;ended&#x27;, &#x27;loadedmetadata&#x27;].forEach(function (eventName) {
+            video.addEventListener(eventName, updateNativeVideoControls);
+        });
+        updateNativeVideoControls();
+    }
+
     function mountNativeVideo(src, info, onFail) {
         const stage = document.getElementById(&#x27;vmStage&#x27;);
         stage.innerHTML = &#x27;&#x27;;
 
         const video = document.createElement(&#x27;video&#x27;);
+        activeNativeVideo = video;
         video.className = &#x27;vm-player-native&#x27;;
-        video.controls = true;
+        video.controls = false;
         video.autoplay = true;
         video.playsInline = true;
         video.setAttribute(&#x27;playsinline&#x27;, &#x27;&#x27;);
@@ -2482,6 +2615,10 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             failed = true;
             clearTimeout(timer);
             try { video.pause(); } catch (e) {}
+            if (activeNativeVideo === video) {
+                activeNativeVideo = null;
+                document.getElementById(&#x27;vmControls&#x27;).hidden = true;
+            }
             if (video.parentNode) video.parentNode.removeChild(video);
             onFail();
         }
@@ -2507,10 +2644,14 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         }
 
         video.onerror = handleFail;
-        video.onloadedmetadata = () =&gt; clearTimeout(timer);
+        video.onloadedmetadata = () =&gt; {
+            clearTimeout(timer);
+            updateNativeVideoControls();
+        };
         video.oncanplay = () =&gt; clearTimeout(timer);
 
         stage.appendChild(video);
+        bindNativeVideoControls(video);
 
         const p = video.play();
         if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) {
@@ -2525,6 +2666,8 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
 
     function mountVkIframe(iframeSrc, info, dims) {
         const stage = document.getElementById(&#x27;vmStage&#x27;);
+        document.getElementById(&#x27;vmControls&#x27;).hidden = true;
+        activeNativeVideo = null;
         stage.innerHTML = &#x27;&#x27;;
 
         const w = (info.width &amp;&amp; info.height) ? info.width : (dims ? dims.w : 16);
@@ -2774,7 +2917,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     });
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
+&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
