@@ -2681,7 +2681,7 @@ h1{font:400 34px/1.2 C,&#x27;Cormorant Garamond&#x27;,L,serif;text-align:center;
 .orn{display:flex;align-items:center;gap:20px;margin:22px 0 26px;color:var(--acc);font-size:24px}.orn:before,.orn:after{content:&#x27;&#x27;;flex:1;border-top:2px solid var(--line)}
 h3{font-size:1em;margin:1.4em 0 .4em;color:var(--mut);font-weight:400}
 p{margin:0 0 .75em}sup{font:.65em I,system-ui,sans-serif;vertical-align:baseline;color:var(--gold);margin-right:.7em}
-.v{cursor:text}.verse-number{display:inline-block;min-width:1.8em;padding:6px 2px;margin:-6px -2px .4em;text-align:center;cursor:pointer}.sel{background:var(--hi)}
+.v{cursor:text}.verse-number{display:inline-block;min-width:1.8em;padding:6px 2px;margin:-6px -2px .4em;text-align:center;cursor:pointer}.sel{background:var(--hi)}.v.tap-feedback{background:var(--hi)}
 .v,.verse-number{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 main{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 img{display:block;max-width:100%;margin:1em auto}
@@ -2883,7 +2883,7 @@ for(const[n,t]of h.v){if(n===0){m.append(el(&#x27;p&#x27;,&#x27;&lt;img alt=&quo
 const p=el(&#x27;p&#x27;,(n?&#x27;&lt;sup class=&quot;verse-number&quot; role=&quot;button&quot; tabindex=&quot;0&quot; aria-label=&quot;Стих &#x27;+n+&#x27;&quot; title=&quot;Копировать или добавить в закладки&quot;&gt;&#x27;+n+&#x27;&lt;/sup&gt;&#x27;:&#x27;&#x27;)+t);
 if(n){
  p.className=&#x27;v&#x27;;p.id=&#x27;v&#x27;+n;
- const number=p.querySelector(&#x27;sup&#x27;),open=e=&gt;{e.preventDefault();e.stopPropagation();verse(p,n)};
+ const number=p.querySelector(&#x27;sup&#x27;),open=e=&gt;{e.preventDefault();e.stopPropagation();verseFeedback(p,n)};
  number.onclick=open;
  number.onkeydown=e=&gt;{if(e.key===&#x27;Enter&#x27;||e.key===&#x27; &#x27;)open(e)}
 }
@@ -2908,6 +2908,12 @@ async function copyText(text){
   try{copied=document.execCommand(&#x27;copy&#x27;)}catch(e){}
   area.remove();
   if(!copied)throw new Error(&#x27;Copy failed&#x27;)
+}
+function verseFeedback(p,n){
+  verse(p,n);
+  if(navigator.vibrate)navigator.vibrate(12);
+  p.classList.add(&#x27;tap-feedback&#x27;);
+  setTimeout(()=&gt;p.classList.remove(&#x27;tap-feedback&#x27;),180)
 }
 function verse(p,n){const on=!p.classList.contains(&#x27;action-source&#x27;);m.querySelectorAll(&#x27;.action-source,.act&#x27;).forEach(e=&gt;e.matches(&#x27;.act&#x27;)?e.remove():e.classList.remove(&#x27;action-source&#x27;));if(!on)return;p.classList.add(&#x27;action-source&#x27;);
 const ref=B[b].n+&#x27; &#x27;+num(B[b].c[c],c)+&#x27;:&#x27;+n,displayRef=shortName(ref),a=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;act&#x27;);
@@ -3077,6 +3083,12 @@ look();
 (async()=&gt;{try{const u=Uint8Array.from(atob(document.getElementById(&#x27;d&#x27;).textContent),x=&gt;x.charCodeAt(0));
 B=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream(&#x27;gzip&#x27;))).text());
 m.addEventListener(&#x27;contextmenu&#x27;,e=&gt;{if(e.target.closest(&#x27;p&#x27;))e.preventDefault()});
+m.addEventListener(&#x27;click&#x27;,e=&gt;{
+  const p=e.target.closest(&#x27;p.v&#x27;);
+  if(!p||!p.id||e.target.closest(&#x27;.verse-number,.act,button,input,nav,.reader-bottom&#x27;))return;
+  e.preventDefault();
+  verseFeedback(p,Number(p.id.slice(1)))
+});
 
 $(&#x27;#menu&#x27;).onclick=()=&gt;{const t=$(&#x27;#title&#x27;).dataset.v;if(t===&#x27;read&#x27;)return chapters(b);if(t===&#x27;ch&#x27;)return(readerChapterReturn||list)();homeMenu()};
 $(&#x27;#up&#x27;).onclick=()=&gt;scrollTo({top:0,behavior:&#x27;smooth&#x27;});
