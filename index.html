@@ -1280,6 +1280,13 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         .post-image,.img-failed,.card-thumb{max-width:100%;border-radius:16px}
         .link-card,.doc-card,.simple-card{border-radius:16px}
         .error-box,.warn-box{border-radius:16px}
+
+        .source-controls{display:flex;align-items:center;gap:8px;padding:0 10px 10px}
+        .source-select{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff1a;color:var(--hero-ink);font:calc(13px*var(--ui)) system-ui,Roboto,sans-serif}
+        .source-select option{background:var(--card-bg);color:var(--text)}
+        .favorites-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 12px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff1a;color:var(--hero-ink);font:700 calc(13px*var(--ui)) system-ui,Roboto,sans-serif;cursor:pointer;white-space:nowrap}
+        .favorites-btn.active{background:var(--accent2);border-color:var(--accent2);color:var(--on-accent2)}
+        .refresh-btn{width:44px;height:44px;padding:0;border-radius:12px;background:#ffffff1a;color:var(--hero-ink);font-size:24px;display:grid;place-items:center}
     &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -1290,20 +1297,13 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
             &lt;h1&gt;Лента&lt;/h1&gt;
             &lt;div class=&quot;update-status&quot; id=&quot;updateStatus&quot;&gt;Загрузка...&lt;/div&gt;
         &lt;/div&gt;
-        &lt;button class=&quot;refresh-btn&quot; id=&quot;tokenBtn&quot; aria-label=&quot;Настроить токен VK&quot;&gt;🔑&lt;/button&gt;
         &lt;button class=&quot;refresh-btn&quot; id=&quot;refreshBtn&quot; aria-label=&quot;Обновить&quot;&gt;⟳&lt;/button&gt;
     &lt;/div&gt;
 
-    &lt;div class=&quot;token-panel hidden&quot; id=&quot;tokenPanel&quot;&gt;
-        &lt;label for=&quot;tokenInput&quot;&gt;Токен VK API&lt;/label&gt;
-        &lt;div class=&quot;token-row&quot;&gt;
-            &lt;input id=&quot;tokenInput&quot; type=&quot;password&quot; autocomplete=&quot;off&quot; placeholder=&quot;Вставьте токен&quot;&gt;
-            &lt;button type=&quot;button&quot; id=&quot;saveTokenBtn&quot;&gt;Сохранить&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;div class=&quot;token-hint&quot;&gt;Хранится только в localStorage этого браузера.&lt;/div&gt;
+    &lt;div class=&quot;source-controls&quot; id=&quot;tabs&quot;&gt;
+        &lt;select id=&quot;sourceSelect&quot; class=&quot;source-select&quot; aria-label=&quot;Источник&quot;&gt;&lt;/select&gt;
+        &lt;button type=&quot;button&quot; class=&quot;favorites-btn&quot; id=&quot;favoritesBtn&quot; aria-pressed=&quot;false&quot;&gt;♥ Избранное&lt;/button&gt;
     &lt;/div&gt;
-
-    &lt;div class=&quot;tabs&quot; id=&quot;tabs&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;
 
 &lt;div class=&quot;feed&quot;&gt;
@@ -1820,35 +1820,31 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
     }
 
     function renderTabs() {
-        const tabsEl = document.getElementById(&#x27;tabs&#x27;);
-        if (!tabsEl) return;
+        const select = document.getElementById(&#x27;sourceSelect&#x27;);
+        const favBtn = document.getElementById(&#x27;favoritesBtn&#x27;);
+        if (!select || !favBtn) return;
 
-        const favCount = Object.keys(favPosts).length;
-        let html = &#x27;&#x27;;
-
-        html += `&lt;button class=&quot;tab no-avatar ${currentFilter === &#x27;all&#x27; ? &#x27;active&#x27; : &#x27;&#x27;}&quot; data-source=&quot;all&quot;&gt;&lt;span class=&quot;tab-name&quot;&gt;Все&lt;/span&gt;&lt;/button&gt;`;
+        select.innerHTML = &#x27;&#x27;;
+        const allOption = document.createElement(&#x27;option&#x27;);
+        allOption.value = &#x27;all&#x27;;
+        allOption.textContent = &#x27;Все источники&#x27;;
+        select.appendChild(allOption);
 
         for (const src of SOURCES) {
             const meta = sourceMeta[src] || { name: src, avatar: &#x27;&#x27; };
-            const active = currentFilter === src ? &#x27;active&#x27; : &#x27;&#x27;;
-            const letter = (meta.name || &#x27;?&#x27;).trim().charAt(0).toUpperCase() || &#x27;?&#x27;;
-            const avatarHtml = meta.avatar
-                ? `&lt;img class=&quot;tab-avatar&quot; src=&quot;${escapeHtml(meta.avatar)}&quot; alt=&quot;&quot; referrerpolicy=&quot;no-referrer&quot; onerror=&quot;this.style.display=&#x27;none&#x27;&quot;&gt;`
-                : `&lt;span class=&quot;tab-avatar-placeholder&quot;&gt;${escapeHtml(letter)}&lt;/span&gt;`;
-
-            html += `&lt;button class=&quot;tab ${active}&quot; data-source=&quot;${escapeHtml(src)}&quot;&gt;
-                ${avatarHtml}
-                &lt;span class=&quot;tab-name&quot;&gt;${escapeHtml(meta.name || src)}&lt;/span&gt;
-            &lt;/button&gt;`;
+            const option = document.createElement(&#x27;option&#x27;);
+            option.value = src;
+            option.textContent = meta.name || src;
+            select.appendChild(option);
         }
 
-        const favLabel = favCount &gt; 0 ? `Избранное (${favCount})` : &#x27;Избранное&#x27;;
-        html += `&lt;button class=&quot;tab no-avatar ${currentFilter === &#x27;favorites&#x27; ? &#x27;active&#x27; : &#x27;&#x27;}&quot; data-source=&quot;favorites&quot; id=&quot;favTab&quot;&gt;
-            &lt;span class=&quot;tab-heart&quot;&gt;❤&lt;/span&gt;
-            &lt;span class=&quot;tab-name&quot;&gt;${favLabel}&lt;/span&gt;
-        &lt;/button&gt;`;
-
-        tabsEl.innerHTML = html;
+        select.value = currentFilter === &#x27;favorites&#x27; ? &#x27;all&#x27; : currentFilter;
+        const favCount = Object.keys(favPosts).length;
+        const active = currentFilter === &#x27;favorites&#x27;;
+        favBtn.classList.toggle(&#x27;active&#x27;, active);
+        favBtn.setAttribute(&#x27;aria-pressed&#x27;, active ? &#x27;true&#x27; : &#x27;false&#x27;);
+        favBtn.setAttribute(&#x27;aria-label&#x27;, favCount ? `Избранное, постов: ${favCount}` : &#x27;Избранное&#x27;);
+        favBtn.textContent = favCount ? `♥ Избранное (${favCount})` : &#x27;♥ Избранное&#x27;;
     }
 
     function updateSourceMetaFromPosts(res, postsNorm) {
@@ -2088,9 +2084,15 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         const content = document.getElementById(&#x27;content&#x27;);
         const notices = document.getElementById(&#x27;notices&#x27;);
         notices.innerHTML = &#x27;&#x27;;
+        if (!vkToken) {
+            notices.innerHTML = `&lt;div class=&quot;warn-box&quot;&gt;Добавьте токен VK API в настройках приложения. &lt;button type=&quot;button&quot; id=&quot;openVkSettings&quot; class=&quot;show-more-btn&quot;&gt;Открыть настройки&lt;/button&gt;&lt;/div&gt;`;
+            document.getElementById(&#x27;openVkSettings&#x27;).onclick = function () {
+                try { window.parent.showSheet(true); } catch (e) {}
+            };
+        }
 
         const errorSources = Object.keys(sourceErrors);
-        if (errorSources.length &gt; 0 &amp;&amp; allLoadedPosts.length &gt; 0 &amp;&amp; currentFilter !== &#x27;favorites&#x27;) {
+        if (vkToken &amp;&amp; errorSources.length &gt; 0 &amp;&amp; allLoadedPosts.length &gt; 0 &amp;&amp; currentFilter !== &#x27;favorites&#x27;) {
             const readable = errorSources.map(k =&gt; (sourceMeta[k] &amp;&amp; sourceMeta[k].name) || k).join(&#x27;, &#x27;);
             notices.innerHTML = `&lt;div class=&quot;warn-box&quot;&gt;Не удалось загрузить: ${escapeHtml(readable)}&lt;/div&gt;`;
         }
@@ -2604,11 +2606,12 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         if (!vkToken) {
             loader.classList.add(&#x27;hidden&#x27;);
             refreshBtn.disabled = true;
-            if (statusEl) statusEl.textContent = &#x27;Введите токен VK API&#x27;;
-            showTokenPanel(true);
+            if (statusEl) statusEl.textContent = &#x27;Токен VK не задан&#x27;;
+            renderFeed();
             return;
         }
         refreshBtn.disabled = false;
+        document.getElementById(&#x27;notices&#x27;).innerHTML = &#x27;&#x27;;
 
         const hasContent = allLoadedPosts.length &gt; 0;
         if (!hasContent) {
@@ -2702,32 +2705,10 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         }
     }
 
-    function showTokenPanel(show) {
-        const panel = document.getElementById(&#x27;tokenPanel&#x27;);
-        if (!panel) return;
-        panel.classList.toggle(&#x27;hidden&#x27;, !show);
-        if (show) {
-            const input = document.getElementById(&#x27;tokenInput&#x27;);
-            input.value = vkToken;
-            input.focus();
-        }
-    }
-
-    function saveVkToken() {
-        const input = document.getElementById(&#x27;tokenInput&#x27;);
-        vkToken = input.value.trim();
-        try {
-            if (vkToken) localStorage.setItem(VK_TOKEN_KEY, vkToken);
-            else localStorage.removeItem(VK_TOKEN_KEY);
-        } catch (e) {}
-        if (!vkToken) {
-            showTokenPanel(true);
-            document.getElementById(&#x27;updateStatus&#x27;).textContent = &#x27;Введите токен VK API&#x27;;
-            return;
-        }
-        showTokenPanel(false);
+    window.setVkToken = function(token) {
+        vkToken = token || &#x27;&#x27;;
         loadFeed(true);
-    }
+    };
 
     // ==================== СТАРТ ====================
     document.addEventListener(&#x27;DOMContentLoaded&#x27;, () =&gt; {
@@ -2763,34 +2744,26 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
             document.getElementById(&#x27;loader&#x27;).classList.remove(&#x27;hidden&#x27;);
         }
 
-        document.getElementById(&#x27;tabs&#x27;).addEventListener(&#x27;click&#x27;, (e) =&gt; {
-            const btn = e.target.closest(&#x27;.tab&#x27;);
-            if (!btn) return;
-            const newFilter = btn.dataset.source;
+        function changeFilter(newFilter) {
             if (!newFilter || newFilter === currentFilter) return;
-
             scrollPositions[currentFilter] = window.scrollY;
-
             currentFilter = newFilter;
             renderTabs();
             renderFeed();
             restoreScrollForCurrentFilter();
-        });
+        }
 
+        document.getElementById(&#x27;sourceSelect&#x27;).addEventListener(&#x27;change&#x27;, (e) =&gt; changeFilter(e.target.value));
+        document.getElementById(&#x27;favoritesBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+            changeFilter(currentFilter === &#x27;favorites&#x27; ? &#x27;all&#x27; : &#x27;favorites&#x27;);
+        });
         document.getElementById(&#x27;refreshBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; loadFeed(true));
-        document.getElementById(&#x27;tokenBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
-            showTokenPanel(document.getElementById(&#x27;tokenPanel&#x27;).classList.contains(&#x27;hidden&#x27;));
-        });
-        document.getElementById(&#x27;saveTokenBtn&#x27;).addEventListener(&#x27;click&#x27;, saveVkToken);
-        document.getElementById(&#x27;tokenInput&#x27;).addEventListener(&#x27;keydown&#x27;, (e) =&gt; {
-            if (e.key === &#x27;Enter&#x27;) saveVkToken();
-        });
 
         loadFeed(false);
     });
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe>
+&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
@@ -2807,6 +2780,12 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Настройки">
   <div class="top"><h2>Настройки</h2><button id="xBtn" aria-label="Закрыть"></button></div>
   <div id="settings"></div>
+  <div class="group">
+    <div class="label">Токен VK для ленты</div>
+    <input class="field" id="vkTokenInput" type="password" placeholder="Токен VK API" autocomplete="off">
+    <div class="tile-sub">Хранится только в localStorage этого браузера</div>
+    <button class="btn primary" id="saveVkTokenBtn">Сохранить токен</button>
+  </div>
   <div class="label">Мои волны</div>
   <div id="customPanel">
     <div id="customList"></div>
@@ -3803,6 +3782,21 @@ el('addBtn').onclick = function () {
   renderSettings();
   updateUI();
   toast(/^http:\/\//i.test(url) ? 'Волна добавлена. Предупреждение: незащищённый HTTP-поток' : 'Волна добавлена');
+};
+
+try { el('vkTokenInput').value = localStorage.getItem('svetly_vk_token_v1') || ''; } catch (e) {}
+el('saveVkTokenBtn').onclick = function () {
+  var token = el('vkTokenInput').value.trim();
+  try {
+    if (token) localStorage.setItem('svetly_vk_token_v1', token);
+    else localStorage.removeItem('svetly_vk_token_v1');
+  } catch (e) {}
+  var frame = el('feedFrame');
+  if (frame && frame.contentWindow && typeof frame.contentWindow.setVkToken === 'function') {
+    frame.contentWindow.setVkToken(token);
+  }
+  showSheet(false);
+  toast(token ? 'Токен VK сохранён' : 'Токен VK удалён', 'success');
 };
 
 window.addEventListener('resize', function () { startFx(true); });
