@@ -2882,11 +2882,21 @@ nav.append(go(-1,&#x27;← Предыдущая&#x27;),el(&#x27;span&#x27;,i?(i&
 const bottom=makeBottom(nav);document.body.append(bottom);
 scrollTo(0,0);if(v){const p=$(&#x27;#v&#x27;+v);if(p){p.classList.add(&#x27;sel&#x27;);p.scrollIntoView({block:&#x27;center&#x27;})}}}
 function verse(p,n){const on=!p.classList.contains(&#x27;action-source&#x27;);m.querySelectorAll(&#x27;.action-source,.act&#x27;).forEach(e=&gt;e.matches(&#x27;.act&#x27;)?e.remove():e.classList.remove(&#x27;action-source&#x27;));if(!on)return;p.classList.add(&#x27;action-source&#x27;);
-const ref=B[b].n+&#x27; &#x27;+num(B[b].c[c],c)+&#x27;:&#x27;+n,displayRef=ref.replace(&#x27; святое благовествование&#x27;,&#x27;&#x27;),a=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;act&#x27;);
+const ref=B[b].n+&#x27; &#x27;+num(B[b].c[c],c)+&#x27;:&#x27;+n,displayRef=shortName(ref),a=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;act&#x27;);
 const cp=el(&#x27;button&#x27;,&#x27;Копировать&#x27;,e=&gt;{e.stopPropagation();navigator.clipboard.writeText(strip(B[b].c[c].v.find(x=&gt;x[0]==n)[1])+&#x27; (&#x27;+displayRef+&#x27;)&#x27;).then(()=&gt;cp.textContent=&#x27;Скопировано&#x27;,()=&gt;cp.textContent=&#x27;Не удалось&#x27;)});
 const bm=el(&#x27;button&#x27;,&#x27;В закладки&#x27;,()=&gt;{if(!S.marks.some(x=&gt;x[3]==ref))S.marks.push([b,c,n,ref]);save();bm.textContent=&#x27;Сохранено&#x27;});a.append(cp,&#x27; &#x27;,bm);p.after(a)}
 function page(t){readerTabbar(false);document.body.classList.remove(&#x27;home&#x27;);document.body.classList.remove(&#x27;reading&#x27;);document.body.classList.remove(&#x27;toc&#x27;);$(&#x27;#up&#x27;).hidden=true;$(&#x27;#menu&#x27;).hidden=false;$(&#x27;#readerDone&#x27;).hidden=true;$(&#x27;#title&#x27;).textContent=t;star(false);$(&#x27;#title&#x27;).dataset.v=&#x27;&#x27;;m.innerHTML=&#x27;&#x27;;clearReaderBottom();scrollTo(0,0);m.append(el(&#x27;h1&#x27;,t))}
-const bookName=k=&gt;(k.n||&#x27;&#x27;).replace(&#x27; святое благовествование&#x27;,&#x27;&#x27;);
+const APOSTLE_SHORT_NAMES={
+  &#x27;Соборное послание святого апостола Иакова&#x27;:&#x27;Послание Иакова&#x27;,
+  &#x27;Первое соборное послание святого апостола Петра&#x27;:&#x27;Первое послание Петра&#x27;,
+  &#x27;Второе соборное послание святого апостола Петра&#x27;:&#x27;Второе послание Петра&#x27;,
+  &#x27;Первое соборное послание святого апостола Иоанна Богослова&#x27;:&#x27;Первое послание Иоанна&#x27;,
+  &#x27;Второе соборное послание святого апостола Иоанна Богослова&#x27;:&#x27;Второе послание Иоанна&#x27;,
+  &#x27;Третье соборное послание святого апостола Иоанна Богослова&#x27;:&#x27;Третье послание Иоанна&#x27;,
+  &#x27;Соборное послание святого апостола Иуды&#x27;:&#x27;Послание Иуды&#x27;
+};
+const shortName=text=&gt;Object.entries(APOSTLE_SHORT_NAMES).reduce((result,[full,short])=&gt;result.replace(full,short),text).replace(/ святое благовествование/i,&#x27;&#x27;).replace(/ святого апостола Павла/i,&#x27;&#x27;);
+const bookName=k=&gt;shortName(k.n||&#x27;&#x27;);
 function top_(t,back){
   readerChapterReturn=null;
   document.body.classList.remove(&#x27;reading&#x27;);
@@ -2982,7 +2992,7 @@ function list(){
   tocPage(&#x27;Библия&#x27;,sections,true)
 }
 function menu(){page(&#x27;Закладки&#x27;);if(!S.marks.length)m.append(el(&#x27;h3&#x27;,&#x27;Закладок пока нет&#x27;));
-S.marks.forEach((x,i)=&gt;{const r=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;mk&#x27;);r.append(el(&#x27;button&#x27;,x[3].replace(&#x27; святое благовествование&#x27;,&#x27;&#x27;),()=&gt;show(x[0],x[1],x[2]),&#x27;row&#x27;),el(&#x27;button&#x27;,&#x27;✕&#x27;,()=&gt;{S.marks.splice(i,1);save();menu()}));r.lastChild.ariaLabel=&#x27;Удалить закладку &#x27;+x[3].replace(&#x27; святое благовествование&#x27;,&#x27;&#x27;);m.append(r)})}
+S.marks.forEach((x,i)=&gt;{const r=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;mk&#x27;);r.append(el(&#x27;button&#x27;,shortName(x[3]),()=&gt;show(x[0],x[1],x[2]),&#x27;row&#x27;),el(&#x27;button&#x27;,&#x27;✕&#x27;,()=&gt;{S.marks.splice(i,1);save();menu()}));r.lastChild.ariaLabel=&#x27;Удалить закладку &#x27;+shortName(x[3]);m.append(r)})}
 function chapters(i){
   const k=B[i],returnPage=readerListPage||homeMenu;
   readerChapterReturn=returnPage;
