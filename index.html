@@ -14,7 +14,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#15181d;--card:#20252c;--ink:#f2f0ea;--muted:#a8b0ba;--line:#343b45;--accent:#d08a5a;--accent2:#e3b341;--on-accent:#15181d;--on-accent2:#15181d;--active:#2a3038;--from:#4a352c;--mid:#2a211d;--to:#101216;--hero-ink:#f2f0ea;--kicker:#e3b341;--shade:#00000080;--toast-bg:#f2f0ea;--toast-ink:#15181d}
 :root[data-theme=graphite]{color-scheme:dark;--bg:#101113;--card:#1b1d20;--ink:#eeeeee;--muted:#a2a6ad;--line:#303338;--accent:#8fb8ff;--accent2:#8fb8ff;--on-accent:#101113;--on-accent2:#17130c;--active:#232a36;--from:#2c3442;--mid:#1b1f27;--to:#0b0c0e;--hero-ink:#fff;--kicker:#8fb8ff;--shade:#00000080;--toast-bg:#eeeeee;--toast-ink:#101113}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 body.sheet-open{overflow:hidden}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation}
@@ -93,10 +93,12 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 @keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:4px;width:min(360px,calc(100% - 32px));padding:6px;border-radius:99px;background:var(--card);background:color-mix(in srgb,var(--card) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:1px solid #ffffff55;box-shadow:0 8px 30px #0003}
-.bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:99px;color:var(--muted);font-size:12px;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;transform:none;z-index:9;display:flex;gap:4px;width:100%;padding:6px 12px calc(6px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--card);background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:0;border-top:1px solid var(--line);box-shadow:0 -8px 30px #0002}
+.bar button{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:8px 6px;border-radius:14px;color:var(--muted);font-size:12px;font-weight:700}
+.bar button svg{width:20px;height:20px;flex:none}
+@media (max-width:340px){.bar button{flex-direction:column;gap:2px;padding:6px}.bar button svg{width:18px;height:18px}}
 .bar button.on{color:var(--accent);background:var(--active);box-shadow:inset 0 1px 0 #fff6}
-.mini-player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;width:min(640px,calc(100% - 32px));padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #0003}
+.mini-player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;width:min(640px,calc(100% - 32px));padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #0003}
 .mini-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
 .mini-btn{width:40px;height:40px;border-radius:12px}
 .mini-player input[type=range]{width:90px;accent-color:var(--accent2)}
@@ -1140,29 +1142,6 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
             font-size: 11px;
         }
 
-        /* Кнопка «Наверх» */
-        .back-to-top {
-            position: fixed;
-            right: 14px;
-            bottom: 20px;
-            z-index: 500;
-            background: var(--accent);
-            color: var(--accent-text);
-            border: none;
-            border-radius: 22px;
-            padding: 9px 14px;
-            font-size: 13px;
-            font-weight: 600;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.28);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            opacity: 0.94;
-        }
-
-        .back-to-top:active { transform: scale(0.95); }
-
         /* Просмотр одного фото */
         .lightbox-simple {
             position: fixed;
@@ -1268,21 +1247,21 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         .lb-nav.left { left: 10px; }
         .lb-nav.right { right: 10px; }
 
-        .kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--kicker);font-weight:800}
-        body{background:var(--bg);color:var(--text);font:calc(16px*var(--ui))/1.5 system-ui,Roboto,sans-serif;padding-bottom:120px}
+        body{background:var(--bg);color:var(--text);font:calc(16px*var(--ui))/1.5 system-ui,Roboto,sans-serif;padding-bottom:80px}
         .top-bar{background:var(--header-bg);color:var(--hero-ink);border-radius:0 0 28px 28px;box-shadow:0 10px 28px var(--shadow)}
-        .header{padding:20px 20px 14px}
-        .header h1{margin:4px 0 10px;color:var(--hero-ink);font-size:calc(28px*var(--ui));line-height:1.15}
-        .update-status{color:var(--kicker);font-size:calc(13.5px*var(--ui))}
-        .refresh-btn{color:var(--hero-ink)}
-        .tabs{padding:0 16px 16px;border-top:0;gap:8px}
-        .tab{background:#ffffff1a;border:1px solid #ffffff30;border-radius:99px;color:var(--hero-ink);font-size:calc(13px*var(--ui));padding:8px 12px}
-        .tab.no-avatar{padding:8px 12px}
+        .header{padding:10px 14px 6px}
+        .header h1{margin:0;color:var(--hero-ink);font-size:calc(22px*var(--ui));line-height:1.15}
+        .update-status{color:var(--kicker);font-size:calc(12px*var(--ui));margin-top:2px}
+        .refresh-btn{color:var(--hero-ink);font-size:20px;padding:4px}
+        .tabs{padding:0 10px 10px;border-top:0;gap:6px}
+        .tab{background:#ffffff1a;border:1px solid #ffffff30;border-radius:99px;color:var(--hero-ink);font-size:calc(12px*var(--ui));padding:6px 10px}
+        .tab.no-avatar{padding:6px 10px}
         .tab.active{background:var(--accent2);border-color:var(--accent2);color:var(--on-accent2)}
+        .tab-avatar,.tab-avatar-placeholder{width:20px;height:20px}
         .tab-avatar-placeholder{background:var(--accent2);color:var(--on-accent2)}
         .tab.active .tab-avatar-placeholder{background:var(--on-accent2);color:var(--accent2)}
-        .token-panel{background:var(--bg);border-top:1px solid var(--line)}
-        .feed{display:block;max-width:640px;margin:auto;padding:16px}
+        .token-panel{background:var(--bg);border-top:1px solid var(--line);padding:8px 12px}
+        .feed{display:block;max-width:640px;margin:auto;padding:12px}
         .post,.skeleton-card{min-width:0;margin-bottom:12px;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--card-bg);box-shadow:none}
         .post.is-new{background:var(--active);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
         #content,.carousel-slide{min-width:0}
@@ -1301,7 +1280,6 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         .post-image,.img-failed,.card-thumb{max-width:100%;border-radius:16px}
         .link-card,.doc-card,.simple-card{border-radius:16px}
         .error-box,.warn-box{border-radius:16px}
-        .back-to-top{bottom:100px;border-radius:99px}
     &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -1309,7 +1287,6 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 &lt;div class=&quot;top-bar&quot;&gt;
     &lt;div class=&quot;header&quot;&gt;
         &lt;div class=&quot;header-left&quot;&gt;
-            &lt;div class=&quot;kicker&quot;&gt;Светлый эфир&lt;/div&gt;
             &lt;h1&gt;Лента&lt;/h1&gt;
             &lt;div class=&quot;update-status&quot; id=&quot;updateStatus&quot;&gt;Загрузка...&lt;/div&gt;
         &lt;/div&gt;
@@ -1360,8 +1337,6 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
     &lt;div id=&quot;notices&quot;&gt;&lt;/div&gt;
     &lt;div id=&quot;content&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;
-
-&lt;button class=&quot;back-to-top hidden&quot; id=&quot;backToTop&quot; onclick=&quot;scrollToTop()&quot;&gt;↑ Наверх&lt;/button&gt;
 
 &lt;div class=&quot;video-modal hidden&quot; id=&quot;videoModal&quot;&gt;
     &lt;div class=&quot;vm-header&quot;&gt;
@@ -2600,21 +2575,8 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         if (img.parentNode) img.parentNode.replaceChild(div, img);
     };
 
-    // ==================== ПРОКРУТКА И «НАВЕРХ» ====================
-    function scrollToTop() {
-        window.scrollTo({ top: 0, behavior: &#x27;smooth&#x27; });
-    }
-    window.scrollToTop = scrollToTop;
-
-    function updateBackToTopVisibility() {
-        const btn = document.getElementById(&#x27;backToTop&#x27;);
-        if (!btn) return;
-        if (window.scrollY &gt; 420) btn.classList.remove(&#x27;hidden&#x27;);
-        else btn.classList.add(&#x27;hidden&#x27;);
-    }
-
+    // ==================== ПРОКРУТКА ====================
     window.addEventListener(&#x27;scroll&#x27;, () =&gt; {
-        updateBackToTopVisibility();
         if (currentFilter) {
             scrollPositions[currentFilter] = window.scrollY;
         }
@@ -2623,7 +2585,6 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
     function restoreScrollForCurrentFilter() {
         const pos = scrollPositions[currentFilter] || 0;
         window.scrollTo(0, pos);
-        updateBackToTopVisibility();
     }
 
     // ==================== ЗАГРУЗКА ЛЕНТЫ ====================
@@ -2829,7 +2790,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
     });
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe>
+&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
