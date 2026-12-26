@@ -134,6 +134,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 #name-day input[type=checkbox]{accent-color:var(--accent)}
 #nameday-button{width:100%;padding:12px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;cursor:pointer}
 #namedayWidgetResult{margin-top:10px;color:var(--ink)}
+body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:none!important}
 </style>
 </head>
 <body>
@@ -229,7 +230,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 &lt;html lang=&quot;ru&quot;&gt;
 &lt;head&gt;
     &lt;meta charset=&quot;UTF-8&quot;&gt;
-    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover&quot;&gt;
     &lt;title&gt;Лента — Светлый эфир&lt;/title&gt;
     &lt;style&gt;
         :root{--bg:#f7f1ea;--card:#fffaf4;--ink:#2b1d16;--muted:#7d695a;--line:#e7d9c9;--accent:#b85b2c;--accent2:#e3a03d;--on-accent:#fff;--on-accent2:#2b1d16;--active:#fff6ec;--from:#6b3520;--mid:#3b251a;--to:#2b1d16;--hero-ink:#fff7ee;--kicker:#f2c68e;--shade:#1a0f0a80;--toast-bg:#2b1d16;--toast-ink:#fff;--ui:1}
@@ -1287,6 +1288,8 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         .favorites-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 12px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff1a;color:var(--hero-ink);font:700 calc(13px*var(--ui)) system-ui,Roboto,sans-serif;cursor:pointer;white-space:nowrap}
         .favorites-btn.active{background:var(--accent2);border-color:var(--accent2);color:var(--on-accent2)}
         .refresh-btn{width:44px;height:44px;padding:0;border-radius:12px;background:#ffffff1a;color:var(--hero-ink);font-size:24px;display:grid;place-items:center}
+
+        .video-modal{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
     &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -2385,6 +2388,12 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         openVideoModal(info);
     };
 
+    function setParentVideoMode(active) {
+        try {
+            if (typeof window.parent.setFeedVideoMode === &#x27;function&#x27;) window.parent.setFeedVideoMode(active);
+        } catch (e) {}
+    }
+
     function openVideoModal(info) {
         activeVideoInfo = info;
         const modal = document.getElementById(&#x27;videoModal&#x27;);
@@ -2394,6 +2403,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         titleEl.textContent = info.title || &#x27;Видео&#x27;;
         stage.innerHTML = `&lt;div class=&quot;vm-spinner-box&quot;&gt;&lt;div class=&quot;spinner&quot; style=&quot;margin:0&quot;&gt;&lt;/div&gt;&lt;div&gt;Загрузка видео...&lt;/div&gt;&lt;/div&gt;`;
         modal.classList.remove(&#x27;hidden&#x27;);
+        setParentVideoMode(true);
 
         if (info.mp4) {
             mountNativeVideo(info.mp4, info, () =&gt; fallbackToOembed(info));
@@ -2407,6 +2417,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
         const stage = document.getElementById(&#x27;vmStage&#x27;);
         stage.innerHTML = &#x27;&#x27;;
         modal.classList.add(&#x27;hidden&#x27;);
+        setParentVideoMode(false);
         activeVideoInfo = null;
     }
 
@@ -2763,7 +2774,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
     });
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
+&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
@@ -3476,6 +3487,9 @@ function sleepSettingsHtml() {
     '</div><div class="tile-sub" id="sleepSettingsStatus" role="status" hidden></div></div>';
 }
 
+function setFeedVideoMode(active) {
+  document.body.classList.toggle('video-open', !!active);
+}
 function syncFeedTheme() {
   var frame = el('feedFrame');
   if (!frame || !frame.contentWindow) return;
