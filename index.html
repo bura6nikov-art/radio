@@ -2762,6 +2762,13 @@ const look=()=&gt;{
 const el=(t,h,f,k)=&gt;{const e=document.createElement(t);e.innerHTML=h;if(f)e.onclick=f;if(k)e.className=k;return e};
 const strip=h=&gt;{const d=document.createElement(&#x27;div&#x27;);d.innerHTML=h;return d.textContent};
 const num=(h,j)=&gt;(h.h.match(/\d+/)||[j+1])[0];
+const chapterLabel=(h,j)=&gt;{
+  const title=String(h.h||&#x27;&#x27;).trim();
+  if(/^предислов/i.test(title))return &#x27;Пред.&#x27;;
+  const match=title.match(/^(?:глава|псалом)\s+(\d+)$/i)||title.match(/\d+/);
+  return match?(match[1]||match[0]):String(j+1)
+};
+
 const short=n=&gt;n.replace(/ святого.*| святое.*| \(.*/,&#x27;&#x27;).replace(/^Книга (пророка )?/,&#x27;&#x27;);
 const chRef=()=&gt;B[b].n+&#x27;, &#x27;+B[b].c[c].h;
 const star=on=&gt;{const s=$(&#x27;#find&#x27;);s.style.visibility=on?&#x27;visible&#x27;:&#x27;hidden&#x27;;s.textContent=S.marks.some(x=&gt;x[3]===chRef())?&#x27;★&#x27;:&#x27;☆&#x27;};
@@ -2896,7 +2903,86 @@ const ref=B[b].n+&#x27; &#x27;+num(B[b].c[c],c)+&#x27;:&#x27;+n,a=el(&#x27;div&#
 const cp=el(&#x27;button&#x27;,&#x27;Копировать&#x27;,e=&gt;{e.stopPropagation();navigator.clipboard.writeText(strip(B[b].c[c].v.find(x=&gt;x[0]==n)[1])+&#x27; (&#x27;+ref+&#x27;)&#x27;).then(()=&gt;cp.textContent=&#x27;Скопировано&#x27;,()=&gt;cp.textContent=&#x27;Не удалось&#x27;)});
 const bm=el(&#x27;button&#x27;,&#x27;В закладки&#x27;,()=&gt;{if(!S.marks.some(x=&gt;x[3]==ref))S.marks.push([b,c,n,ref]);save();bm.textContent=&#x27;Сохранено&#x27;});a.append(cp,&#x27; &#x27;,bm);p.after(a)}
 function page(t){readerTabbar(false);document.body.classList.remove(&#x27;home&#x27;);document.body.classList.remove(&#x27;reading&#x27;);setImmersive(false);$(&#x27;#up&#x27;).hidden=true;$(&#x27;#title&#x27;).textContent=short(t);star(false);$(&#x27;#title&#x27;).dataset.v=&#x27;&#x27;;m.innerHTML=&#x27;&#x27;;clearReaderBottom();scrollTo(0,0);m.append(el(&#x27;h1&#x27;,t))}
-const NAMES=&#x27;Бытие|Исход|Левит|Числа|Второзаконие|Иисус Навин|Судьи|Руфь|1 Царств|2 Царств|3 Царств|4 Царств|1 Паралипоменон|2 Паралипоменон|Ездра|Неемия|2 Ездры|Товит|Иудифь|Есфирь|Иов|Псалтирь|Притчи|Екклесиаст|Песнь песней|Премудрости Соломона|Сирах|Исаия|Иеремия|Плач Иеремии|Послание Иеремии|Варух|Иезекииль|Даниил|Осия|Иоиль|Амос|Авдий|Иона|Михей|Наум|Аввакум|Софония|Аггей|Захария|Малахия|1 Маккавейская|2 Маккавейская|3 Маккавейская|3 Ездры|От Матфея|От Марка|От Луки|От Иоанна|Деяния|Иакова|1 Петра|2 Петра|1 Иоанна|2 Иоанна|3 Иоанна|Иуды|Римлянам|1 Коринфянам|2 Коринфянам|Галатам|Ефесянам|Филиппийцам|Колоссянам|1 Фессалон.|2 Фессалон.|1 Тимофею|2 Тимофею|Титу|Филимону|Евреям|Откровение&#x27;.split(&#x27;|&#x27;);
+const SHORT_NAMES={
+  &quot;Бытие&quot;: &quot;Бытие&quot;,
+  &quot;Исход&quot;: &quot;Исход&quot;,
+  &quot;Левит&quot;: &quot;Левит&quot;,
+  &quot;Числа&quot;: &quot;Числа&quot;,
+  &quot;Второзаконие&quot;: &quot;Второзаконие&quot;,
+  &quot;Книга Иисуса Навина&quot;: &quot;Иисус Навин&quot;,
+  &quot;Книга Судей израилевых&quot;: &quot;Судьи&quot;,
+  &quot;Книга Руфи&quot;: &quot;Руфь&quot;,
+  &quot;Первая книга Царств&quot;: &quot;1 Царств&quot;,
+  &quot;Вторая книга Царств&quot;: &quot;2 Царств&quot;,
+  &quot;Третья книга Царств&quot;: &quot;3 Царств&quot;,
+  &quot;Четвёртая книга Царств&quot;: &quot;4 Царств&quot;,
+  &quot;Первая книга Паралипоменон&quot;: &quot;1 Паралипоменон&quot;,
+  &quot;Вторая книга Паралипоменон&quot;: &quot;2 Паралипоменон&quot;,
+  &quot;Первая книга Ездры&quot;: &quot;Ездра&quot;,
+  &quot;Книга Неемии&quot;: &quot;Неемия&quot;,
+  &quot;Вторая книга Ездры&quot;: &quot;2 Ездры&quot;,
+  &quot;Книга Товита&quot;: &quot;Товит&quot;,
+  &quot;Книга Иудифи&quot;: &quot;Иудифь&quot;,
+  &quot;Книга Есфири&quot;: &quot;Есфирь&quot;,
+  &quot;Книга Иова&quot;: &quot;Иов&quot;,
+  &quot;Псалтирь&quot;: &quot;Псалтирь&quot;,
+  &quot;Притчи Соломона&quot;: &quot;Притчи&quot;,
+  &quot;Книга Екклезиаста, или Проповедника&quot;: &quot;Екклесиаст&quot;,
+  &quot;Песнь песней Соломона&quot;: &quot;Песнь песней&quot;,
+  &quot;Книга премудрости Соломона&quot;: &quot;Премудрости Соломона&quot;,
+  &quot;Книга премудрости Иисуса, сына Сирахова&quot;: &quot;Сирах&quot;,
+  &quot;Книга пророка Исаии&quot;: &quot;Исаия&quot;,
+  &quot;Книга пророка Иеремии&quot;: &quot;Иеремия&quot;,
+  &quot;Плач Иеремии&quot;: &quot;Плач Иеремии&quot;,
+  &quot;Послание Иеремии&quot;: &quot;Послание Иеремии&quot;,
+  &quot;Книга пророка Варуха&quot;: &quot;Варух&quot;,
+  &quot;Книга пророка Иезекииля&quot;: &quot;Иезекииль&quot;,
+  &quot;Книга пророка Даниила&quot;: &quot;Даниил&quot;,
+  &quot;Книга пророка Осии&quot;: &quot;Осия&quot;,
+  &quot;Книга пророка Иоиля&quot;: &quot;Иоиль&quot;,
+  &quot;Книга пророка Амоса&quot;: &quot;Амос&quot;,
+  &quot;Книга пророка Авдия&quot;: &quot;Авдий&quot;,
+  &quot;Книга пророка Ионы&quot;: &quot;Иона&quot;,
+  &quot;Книга пророка Михея&quot;: &quot;Михей&quot;,
+  &quot;Книга пророка Наума&quot;: &quot;Наум&quot;,
+  &quot;Книга пророка Аввакума&quot;: &quot;Аввакум&quot;,
+  &quot;Книга пророка Софонии&quot;: &quot;Софония&quot;,
+  &quot;Книга пророка Аггея&quot;: &quot;Аггей&quot;,
+  &quot;Книга пророка Захарии&quot;: &quot;Захария&quot;,
+  &quot;Книга пророка Малахии&quot;: &quot;Малахия&quot;,
+  &quot;Первая книга Маккавейская&quot;: &quot;1 Маккавейская&quot;,
+  &quot;Вторая книга Маккавейская&quot;: &quot;2 Маккавейская&quot;,
+  &quot;Третья книга Маккавейская&quot;: &quot;3 Маккавейская&quot;,
+  &quot;Третья книга Ездры&quot;: &quot;3 Ездры&quot;,
+  &quot;От Матфея святое благовествование&quot;: &quot;От Матфея&quot;,
+  &quot;От Марка святое благовествование&quot;: &quot;От Марка&quot;,
+  &quot;От Луки святое благовествование&quot;: &quot;От Луки&quot;,
+  &quot;От Иоанна святое благовествование&quot;: &quot;От Иоанна&quot;,
+  &quot;Деяния святых апостолов&quot;: &quot;Деяния&quot;,
+  &quot;Соборное послание святого апостола Иакова&quot;: &quot;Иакова&quot;,
+  &quot;Первое соборное послание святого апостола Петра&quot;: &quot;1 Петра&quot;,
+  &quot;Второе соборное послание святого апостола Петра&quot;: &quot;2 Петра&quot;,
+  &quot;Первое соборное послание святого апостола Иоанна Богослова&quot;: &quot;1 Иоанна&quot;,
+  &quot;Второе соборное послание святого апостола Иоанна Богослова&quot;: &quot;2 Иоанна&quot;,
+  &quot;Третье соборное послание святого апостола Иоанна Богослова&quot;: &quot;3 Иоанна&quot;,
+  &quot;Соборное послание святого апостола Иуды&quot;: &quot;Иуды&quot;,
+  &quot;Послание к Римлянам святого апостола Павла&quot;: &quot;Римлянам&quot;,
+  &quot;Первое послание к Коринфянам святого апостола Павла&quot;: &quot;1 Коринфянам&quot;,
+  &quot;Второе послание к Коринфянам святого апостола Павла&quot;: &quot;2 Коринфянам&quot;,
+  &quot;Послание к Галатам святого апостола Павла&quot;: &quot;Галатам&quot;,
+  &quot;Послание к Ефесянам святого апостола Павла&quot;: &quot;Ефесянам&quot;,
+  &quot;Послание к Филиппийцам святого апостола Павла&quot;: &quot;Филиппийцам&quot;,
+  &quot;Послание к Колоссянам святого апостола Павла&quot;: &quot;Колоссянам&quot;,
+  &quot;Первое послание к Фессалоникийцам святого Апостола Павла&quot;: &quot;1 Фессалон.&quot;,
+  &quot;Второе послание к Фессалоникийцам святого апостола Павла&quot;: &quot;2 Фессалон.&quot;,
+  &quot;Первое послание к Тимофею святого апостола Павла&quot;: &quot;1 Тимофею&quot;,
+  &quot;Второе послание к Тимофею святого апостола Павла&quot;: &quot;2 Тимофею&quot;,
+  &quot;Послание к Титу святого апостола Павла&quot;: &quot;Титу&quot;,
+  &quot;Послание к Филимону святого апостола Павла&quot;: &quot;Филимону&quot;,
+  &quot;Послание к Евреям святого апостола Павла&quot;: &quot;Евреям&quot;,
+  &quot;Откровение святого Иоанна Богослова (Апокалипсис)&quot;: &quot;Откровение&quot;
+};
+const bookName=k=&gt;SHORT_NAMES[k.n]||k.n||&#x27;&#x27;;
 function top_(t,back){
   readerChapterReturn=null;
   document.body.classList.remove(&#x27;reading&#x27;);
@@ -2924,12 +3010,12 @@ function list(){
     section.append(el(&#x27;h3&#x27;,title,null,&#x27;book-section-title&#x27;));
     const books=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;cols&#x27;);
     B.forEach((k,i)=&gt;{
-      if(i&amp;&amp;k.t===testament)books.append(el(&#x27;button&#x27;,NAMES[i-1]+(k.s?&#x27; *&#x27;:&#x27;&#x27;),()=&gt;chapters(i)));
+      if(i&amp;&amp;k.t===testament)books.append(el(&#x27;button&#x27;,bookName(k)+(k.s?&#x27; *&#x27;:&#x27;&#x27;),()=&gt;chapters(i)));
     });
     section.append(books);
     m.append(section)
   });
-  m.append(el(&#x27;h3&#x27;,&#x27;* неканонические книги&#x27;));
+  if(B.some(k=&gt;k.s))m.append(el(&#x27;h3&#x27;,&#x27;* неканонические книги&#x27;));
   m.append(el(&#x27;button&#x27;,&#x27;Закладки&#x27;,menu,&#x27;row&#x27;),el(&#x27;button&#x27;,&#x27;Фон и шрифт&#x27;,opts,&#x27;row&#x27;))
 }
 function menu(){page(&#x27;Закладки&#x27;);if(!S.marks.length)m.append(el(&#x27;h3&#x27;,&#x27;Закладок пока нет&#x27;));
@@ -2941,7 +3027,7 @@ function chapters(i){
   page(k.n);
   $(&#x27;#title&#x27;).dataset.v=&#x27;ch&#x27;;
   const d=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;grid&#x27;);
-  k.c.forEach((h,j)=&gt;d.append(el(&#x27;button&#x27;,(h.h.match(/\d+/)||[&#x27;Пред.&#x27;])[0],()=&gt;show(i,j))));
+  k.c.forEach((h,j)=&gt;d.append(el(&#x27;button&#x27;,chapterLabel(h,j),()=&gt;show(i,j))));
   m.append(d)
 }
 function search(){page(&#x27;Поиск&#x27;);const q=el(&#x27;input&#x27;,&#x27;&#x27;),o=el(&#x27;div&#x27;,&#x27;&#x27;);q.placeholder=&#x27;Слово или фраза&#x27;;q.style.width=&#x27;100%&#x27;;const go=el(&#x27;button&#x27;,&#x27;Найти&#x27;,run);m.append(q,go,o);q.focus();q.onkeydown=e=&gt;{if(e.key==&#x27;Enter&#x27;)run()};
@@ -2977,7 +3063,7 @@ function groupList(title,predicate){
   $(&#x27;#find&#x27;).style.visibility=&#x27;hidden&#x27;;
   $(&#x27;#up&#x27;).hidden=true;
   const g=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;cols&#x27;);
-  B.forEach((k,i)=&gt;{if(i&amp;&amp;predicate(k))g.append(el(&#x27;button&#x27;,NAMES[i-1]||k.n,()=&gt;chapters(i)))});
+  B.forEach((k,i)=&gt;{if(i&amp;&amp;predicate(k))g.append(el(&#x27;button&#x27;,bookName(k),()=&gt;chapters(i)))});
   m.append(g)
 }
 
