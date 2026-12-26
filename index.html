@@ -13,6 +13,9 @@
 :root[data-theme=sea]{--bg:#eef7f7;--card:#f8fdfd;--ink:#203b3f;--muted:#5f7d82;--line:#d2e5e7;--accent:#3f8f96;--accent2:#7fc8c9;--on-accent2:#203b3f;--active:#e6f4f4;--from:#3f8f96;--mid:#2f6f78;--to:#17363c;--hero-ink:#f2ffff;--kicker:#bfe8e8}
 :root[data-theme=dark]{color-scheme:dark;--bg:#15181d;--card:#20252c;--ink:#f2f0ea;--muted:#a8b0ba;--line:#343b45;--accent:#d08a5a;--accent2:#e3b341;--on-accent:#15181d;--on-accent2:#15181d;--active:#2a3038;--from:#4a352c;--mid:#2a211d;--to:#101216;--hero-ink:#f2f0ea;--kicker:#e3b341;--shade:#00000080;--toast-bg:#f2f0ea;--toast-ink:#15181d}
 :root[data-theme=graphite]{color-scheme:dark;--bg:#101113;--card:#1b1d20;--ink:#eeeeee;--muted:#a2a6ad;--line:#303338;--accent:#8fb8ff;--accent2:#8fb8ff;--on-accent:#101113;--on-accent2:#17130c;--active:#232a36;--from:#2c3442;--mid:#1b1f27;--to:#0b0c0e;--hero-ink:#fff;--kicker:#8fb8ff;--shade:#00000080;--toast-bg:#eeeeee;--toast-ink:#101113}
+:root[data-theme=parchment]{--bg:#F8F5EE;--card:#EFEAE0;--ink:#231F1D;--muted:#8A8175;--line:#DCD4C6;--accent:#B58938;--accent2:#7D2224;--on-accent:#231F1D;--on-accent2:#F8F5EE;--active:#F1E7D2;--from:#7D2224;--mid:#5A1F22;--to:#231F1D;--hero-ink:#F8F5EE;--kicker:#D4A857;--shade:#231F1D80;--toast-bg:#231F1D;--toast-ink:#F8F5EE;--ui:1}
+:root[data-theme=night]{color-scheme:dark;--bg:#121418;--card:#1B1E26;--ink:#E6E1D6;--muted:#6E7380;--line:#2A2E39;--accent:#D4A857;--accent2:#A8383B;--on-accent:#121418;--on-accent2:#E6E1D6;--active:#2A2E39;--from:#3B2526;--mid:#241D22;--to:#121418;--hero-ink:#E6E1D6;--kicker:#D4A857;--shade:#00000080;--toast-bg:#E6E1D6;--toast-ink:#121418;--ui:1}
+:root{--marian:#3B6E8C;--trinity:#3D6B4C;--great-fast:#5B3A6B}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 body.sheet-open{overflow:hidden}
@@ -95,9 +98,8 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 
 .bar{position:fixed;left:0;right:0;bottom:0;opacity:1;transition:opacity .2s ease;z-index:9;display:flex;gap:4px;width:100%;padding:6px 12px calc(6px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--card);background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:0;border-top:1px solid var(--line);box-shadow:0 -8px 30px #0002}
 .bar.feed-scroll-hidden{opacity:0;pointer-events:none}
-.bar button{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:8px 6px;border-radius:14px;color:var(--muted);font-size:12px;font-weight:700}
+.bar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;border-radius:14px;color:var(--muted);font-size:12px;font-weight:700}
 .bar button svg{width:28px;height:28px;flex:none}
-@media (max-width:340px){.bar button{flex-direction:column;gap:2px;padding:6px}}
 .bar button.on{color:var(--accent);background:var(--active);box-shadow:inset 0 1px 0 #fff6}
 .mini-player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;width:min(640px,calc(100% - 32px));padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #0003}
 .mini-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
@@ -116,6 +118,12 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 .widget a:hover{border-color:var(--accent)}
 .tile-label{display:flex;align-items:center;gap:8px;font-size:calc(20px*var(--ui));color:var(--ink);font-weight:800;margin-bottom:8px}
 .tile-label svg{width:22px;height:22px;flex:none;color:var(--accent)}
+#feastWidget.liturgy-marian{border-left:4px solid var(--marian)}
+#feastWidget.liturgy-marian .tile-label{color:var(--marian)}
+#feastWidget.liturgy-trinity{border-left:4px solid var(--trinity)}
+#feastWidget.liturgy-trinity .tile-label{color:var(--trinity)}
+#fastWidget.liturgy-great-fast{border-left:4px solid var(--great-fast)}
+#fastWidget.liturgy-great-fast .tile-label{color:var(--great-fast)}
 .tile-toggle{margin-top:10px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--accent);font:inherit;font-size:calc(15px*var(--ui));font-weight:700;cursor:pointer}
 .collapsible{max-height:140px;overflow:hidden;position:relative}
 .collapsible::after{content:'';position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--card))}
@@ -239,6 +247,8 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
 :root[data-theme=sea]{--bg:#eef7f7;--card:#f8fdfd;--ink:#203b3f;--muted:#5f7d82;--line:#d2e5e7;--accent:#3f8f96;--accent2:#7fc8c9;--on-accent2:#203b3f;--active:#e6f4f4;--from:#3f8f96;--mid:#2f6f78;--to:#17363c;--hero-ink:#f2ffff;--kicker:#bfe8e8}
 :root[data-theme=dark]{color-scheme:dark;--bg:#15181d;--card:#20252c;--ink:#f2f0ea;--muted:#a8b0ba;--line:#343b45;--accent:#d08a5a;--accent2:#e3b341;--on-accent:#15181d;--on-accent2:#15181d;--active:#2a3038;--from:#4a352c;--mid:#2a211d;--to:#101216;--hero-ink:#f2f0ea;--kicker:#e3b341;--shade:#00000080;--toast-bg:#f2f0ea;--toast-ink:#15181d}
 :root[data-theme=graphite]{color-scheme:dark;--bg:#101113;--card:#1b1d20;--ink:#eeeeee;--muted:#a2a6ad;--line:#303338;--accent:#8fb8ff;--accent2:#8fb8ff;--on-accent:#101113;--on-accent2:#17130c;--active:#232a36;--from:#2c3442;--mid:#1b1f27;--to:#0b0c0e;--hero-ink:#fff;--kicker:#8fb8ff;--shade:#00000080;--toast-bg:#eeeeee;--toast-ink:#101113}
+:root[data-theme=parchment]{--bg:#F8F5EE;--card:#EFEAE0;--ink:#231F1D;--muted:#8A8175;--line:#DCD4C6;--accent:#B58938;--accent2:#7D2224;--on-accent:#231F1D;--on-accent2:#F8F5EE;--active:#F1E7D2;--from:#7D2224;--mid:#5A1F22;--to:#231F1D;--hero-ink:#F8F5EE;--kicker:#D4A857;--shade:#231F1D80;--toast-bg:#231F1D;--toast-ink:#F8F5EE;--ui:1}
+:root[data-theme=night]{color-scheme:dark;--bg:#121418;--card:#1B1E26;--ink:#E6E1D6;--muted:#6E7380;--line:#2A2E39;--accent:#D4A857;--accent2:#A8383B;--on-accent:#121418;--on-accent2:#E6E1D6;--active:#2A2E39;--from:#3B2526;--mid:#241D22;--to:#121418;--hero-ink:#E6E1D6;--kicker:#D4A857;--shade:#00000080;--toast-bg:#E6E1D6;--toast-ink:#121418;--ui:1}
 
         :root{
           --card-bg:var(--card);
@@ -269,7 +279,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
           --header-bg:radial-gradient(120% 95% at 88% 0,var(--from),var(--mid) 58%,var(--to));
           --shadow:rgba(0,0,0,.12);
         }
-        :root[data-theme=dark],:root[data-theme=graphite]{--shadow:rgba(0,0,0,.35)}
+        :root[data-theme=dark],:root[data-theme=night],:root[data-theme=graphite]{--shadow:rgba(0,0,0,.35)}
         * {
             box-sizing: border-box;
             margin: 0;
@@ -2649,9 +2659,9 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
   <input type="range" id="miniVol" min="0" max="1" step="0.02" aria-label="Громкость">
 </div>
 <nav class="bar" aria-label="Разделы">
-  <button data-tab="radio" class="on" aria-current="page" aria-label="Радио"></button>
-  <button data-tab="calendar" aria-label="Календарь"></button>
-  <button data-tab="feed" aria-label="Лента"></button>
+  <button data-tab="radio" class="on" aria-current="page" aria-label="Радио">Радио</button>
+  <button data-tab="calendar" aria-label="Календарь">Календарь</button>
+  <button data-tab="feed" aria-label="Лента">Лента</button>
 </nav>
 
 <div class="shade" id="shade" hidden></div>
@@ -2718,7 +2728,7 @@ function icon(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="
 
 var OPTIONS = [
   ['uiSize', 'Размер интерфейса', { normal: 'Обычный', large: 'Крупный', xlarge: 'Очень крупный' }],
-  ['theme', 'Цветовая тема', { classic: 'Классическая', pastel: 'Пастельно-розовая', sea: 'Морской бриз', dark: 'Тёмная ночь', graphite: 'Графит' }],
+  ['theme', 'Цветовая тема', { classic: 'Классическая', parchment: 'Пергамент и Охра', pastel: 'Пастельно-розовая', sea: 'Морской бриз', dark: 'Тёмная ночь', night: 'Ночное бдение', graphite: 'Графит' }],
   ['effect', 'Визуальные эффекты', { none: 'Выкл', snow: 'Снежинки', stars: 'Звёзды', petals: 'Лепестки', rain: 'Дождь' }]
 ];
 
@@ -3002,7 +3012,18 @@ function fillList(id, items) {
     ul.appendChild(li);
   });
 }
+function updateLiturgyAccent(calc) {
+  calc = calc || {};
+  var feast = calc.feast || '', fast = calc.fast || '';
+  var feastWidget = el('feastWidget'), fastWidget = el('fastWidget');
+  feastWidget.classList.remove('liturgy-marian', 'liturgy-trinity');
+  fastWidget.classList.remove('liturgy-great-fast');
+  if (/Богородиц|Благовещение|Сретение|Покров|Введение во храм/.test(feast)) feastWidget.classList.add('liturgy-marian');
+  if (/Троиц|Вход Господень в Иерусалим/.test(feast)) feastWidget.classList.add('liturgy-trinity');
+  if (fast === 'Великий пост' || fast === 'Страстная седмица') fastWidget.classList.add('liturgy-great-fast');
+}
 function applyDayData(day, calc) {
+  updateLiturgyAccent(calc);
   el('fastText').textContent = day.fast || calc.fast || '—';
   var feasts = day.feasts.length ? day.feasts : (calc.feast ? [calc.feast] : []);
   if (feasts.length) {
@@ -3321,9 +3342,8 @@ function showTab(tab) {
 }
 el('feedFrame').addEventListener('load', syncFeedTheme);
 document.querySelectorAll('[data-tab]').forEach(function (b) {
-  var label = b.getAttribute('aria-label') || b.textContent;
-  b.innerHTML = icon(tabIcons[b.dataset.tab]);
-  b.setAttribute('aria-label', label);
+  var label = b.textContent;
+  b.innerHTML = icon(tabIcons[b.dataset.tab]) + label;
   b.onclick = function () {
     if (document.body.classList.contains('sheet-open')) return;
     showTab(b.dataset.tab);
@@ -3442,7 +3462,7 @@ function renderSettings() {
 
 var canvas = el('fx'), ctx = canvas.getContext('2d');
 var fxColor = '#d99a2b';
-var SWATCH = { classic:'#b85b2c', pastel:'#d98ba5', sea:'#3f8f96', dark:'#20252c', graphite:'#101113' };
+var SWATCH = { classic:'#b85b2c', parchment:'#B58938', pastel:'#d98ba5', sea:'#3f8f96', dark:'#20252c', night:'#D4A857', graphite:'#101113' };
 var frame = null, fxType = 'none', parts = [];
 var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 function startFx(force) {
