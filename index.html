@@ -2957,7 +2957,7 @@ function list(){
   readerListPage=list;
   if(readerExpandedBook===null)readerExpandedBook=B[S.pos[0]]&amp;&amp;S.pos[0]&gt;0?S.pos[0]:1;
   const sections=[[&#x27;ВЕТХИЙ ЗАВЕТ&#x27;,&#x27;Ветхий Завет&#x27;],[&#x27;НОВЫЙ ЗАВЕТ&#x27;,&#x27;Новый Завет&#x27;]].map(([testament])=&gt;[testament,B.map((k,i)=&gt;i).filter(i=&gt;B[i].t===testament)]);
-  tocPage(&#x27;Оглавление&#x27;,sections,true)
+  tocPage(&#x27;Библия&#x27;,sections,true)
 }
 function menu(){page(&#x27;Закладки&#x27;);if(!S.marks.length)m.append(el(&#x27;h3&#x27;,&#x27;Закладок пока нет&#x27;));
 S.marks.forEach((x,i)=&gt;{const r=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;mk&#x27;);r.append(el(&#x27;button&#x27;,x[3].replace(&#x27; святое благовествование&#x27;,&#x27;&#x27;),()=&gt;show(x[0],x[1],x[2]),&#x27;row&#x27;),el(&#x27;button&#x27;,&#x27;✕&#x27;,()=&gt;{S.marks.splice(i,1);save();menu()}));r.lastChild.ariaLabel=&#x27;Удалить закладку &#x27;+x[3].replace(&#x27; святое благовествование&#x27;,&#x27;&#x27;);m.append(r)})}
