@@ -712,151 +712,18 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             pointer-events: none;
         }
 
-        .video-title-overlay {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            padding: 24px 10px 7px;
-            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
-            color: #fff;
-            font-size: 12.5px;
-            font-weight: 500;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            pointer-events: none;
-        }
-
         /* Полноэкранный видеоплеер */
-        .video-modal {
-            position: fixed;
-            inset: 0;
-            background: #000;
-            z-index: 1100;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .vm-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 16px;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
-            color: #fff;
-            flex-shrink: 0;
-            z-index: 2;
-        }
-
-        .vm-title {
-            font-size: 15px;
-            font-weight: 600;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            margin-right: 12px;
-            flex: 1;
-        }
-
-        .vm-close {
-            background: rgba(255,255,255,0.16);
-            border: none;
-            color: #fff;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            font-size: 18px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .vm-stage {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            padding: 8px;
-            min-height: 0;
-            position: relative;
-        }
-
-        .vm-player-fit {
-            position: relative;
-            background: #000;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 4px 24px rgba(0,0,0,0.7);
-            flex-shrink: 0;
-        }
-
-        .vm-player-fit iframe {
-            position: absolute;
-            inset: 0;
-            width: 100% !important;
-            height: 100% !important;
-            border: 0;
-            background: #000;
-            display: block;
-        }
-
-        .vm-player-native {
-            max-width: 100%;
-            max-height: 100%;
-            width: auto;
-            height: auto;
-            border-radius: 10px;
-            background: #000;
-            display: block;
-            outline: none;
-        }
-
-        .vm-spinner-box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            color: #aaa;
-            font-size: 14px;
-            gap: 12px;
-        }
-
-        .vm-error {
-            color: #eee;
-            text-align: center;
-            padding: 20px;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .vm-error a {
-            color: #6ab0ff;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .vm-play-overlay {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
-            background: rgba(0,0,0,0.68);
-            color: #fff;
-            border: 2px solid rgba(255,255,255,0.85);
-            font-size: 26px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding-left: 4px;
-            cursor: pointer;
-            z-index: 5;
-        }
+        .video-modal{position:fixed;inset:0;background:#000;z-index:1100;display:flex;flex-direction:column}
+        .vm-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(to bottom,rgba(0,0,0,.85),transparent);color:#fff;flex-shrink:0;z-index:2}
+        .vm-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:12px;flex:1}
+        .vm-close{background:rgba(255,255,255,.16);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .vm-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px;min-height:0;position:relative}
+        .vm-player-fit{position:relative;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.7);flex-shrink:0}
+        .vm-player-fit iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0;background:#000;display:block}
+        .vm-player-native{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;background:#000;display:block;outline:none}
+        .vm-spinner-box{display:flex;flex-direction:column;align-items:center;color:#aaa;font-size:14px;gap:12px}
+        .vm-error{color:#eee;text-align:center;padding:20px;font-size:14px;line-height:1.6}
+        .vm-error a{color:var(--accent2);text-decoration:none;font-weight:600}
 
         /* Карточки ссылок, документов и т.д. */
         .link-card, .doc-card, .simple-card {
@@ -1291,52 +1158,17 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
 
         .video-modal{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 
-        .vm-controls{display:flex;flex-direction:column;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#111;color:#fff;flex-shrink:0;z-index:3}
-        .vm-controls[hidden]{display:none!important}
-        .vm-controls-row{display:flex;align-items:center;gap:6px}
-        .vm-control-btn{width:40px;height:40px;border:0;border-radius:12px;background:#ffffff1a;color:#fff;font-size:18px;display:grid;place-items:center;flex:none;cursor:pointer}
-        .vm-time{min-width:70px;text-align:center;font-size:12px;white-space:nowrap}
-        .vm-progress{width:100%;accent-color:var(--accent2)}
-        .vm-volume{width:64px;accent-color:var(--accent2)}
-        .vm-spacer{flex:1}
-        .vm-close{width:44px;height:44px}
-        @media (max-width:340px){.vm-volume{display:none}}
 
-        .vm-native-cover{position:absolute;left:0;right:0;bottom:0;height:64px;background:#111;z-index:2}
-        .vm-ended{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#000;color:#fff}
-        .vm-replay{padding:12px 20px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font:800 15px system-ui,Roboto,sans-serif;cursor:pointer}
-
-        .vm-header{padding:16px 18px;background:linear-gradient(to bottom,rgba(0,0,0,.92),rgba(0,0,0,.35))}
-        .vm-title{font-size:16px;font-weight:700;letter-spacing:-.01em}
-        .vm-close{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);transition:background .2s,transform .2s}
-        .vm-close:active{transform:scale(.94)}
-        .vm-control-btn svg,.vm-close svg,.vm-play-overlay svg{width:22px;height:22px;display:block}
-        .vm-controls{gap:12px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(20,20,20,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.12)}
-        .vm-controls-row{gap:10px}
-        .vm-control-btn{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.1);transition:background .2s,transform .2s}
-        .vm-control-btn:active{transform:scale(.94)}
-        #vmPlayPause{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--on-accent)}
-        .vm-time{min-width:78px;font-size:13px;font-variant-numeric:tabular-nums;color:#f5f5f5}
-        .vm-progress{height:4px;accent-color:var(--accent2);cursor:pointer}
-        .vm-volume{width:80px;accent-color:var(--accent2)}
-        .vm-player-native,.vm-player-fit{border-radius:18px}
-        .vm-play-overlay{width:68px;height:68px;border:0;background:var(--accent);color:var(--on-accent);box-shadow:0 10px 34px #0008}
-        .vm-play-overlay svg{width:28px;height:28px}
-        .vm-ended{gap:20px;background:radial-gradient(120% 100% at 50% 0,#2b1d16,#000 72%)}
-        .vm-ended&gt;div:first-child{font-size:20px;font-weight:800;letter-spacing:-.02em}
-        .vm-replay{padding:14px 24px;border-radius:16px;box-shadow:0 10px 28px #0006;transition:transform .2s}
-        .vm-replay:active{transform:scale(.96)}
-        .vm-native-cover{height:72px;background:linear-gradient(to top,#111,rgba(17,17,17,.88))}
-        .vm-error a{color:var(--accent2)}
-        @media (max-width:340px){.vm-volume{display:none}}
-
-        .vm-paused-overlay{justify-content:flex-end;padding:0 16px 24px;background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.08) 28%,rgba(0,0,0,.9) 55%,#000 100%)}
-        .vm-paused-overlay&gt;div:first-child{font-size:18px}
+        .top-bar.header-hidden{display:none}
+        .group-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+        .group-name-row .fav-btn{width:32px;height:32px;margin-left:auto;flex:none}
+        .group-name-row .fav-btn .fav-icon{width:17px;height:17px}
+        .video-caption{margin:-4px 0 10px;color:var(--text-muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
     &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
 
-&lt;div class=&quot;top-bar&quot;&gt;
+&lt;div class=&quot;top-bar&quot; id=&quot;feedTopBar&quot;&gt;
     &lt;div class=&quot;header&quot;&gt;
         &lt;div class=&quot;header-left&quot;&gt;
             &lt;h1&gt;Лента&lt;/h1&gt;
@@ -1389,17 +1221,6 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         &lt;button class=&quot;vm-close&quot; id=&quot;vmClose&quot; aria-label=&quot;Закрыть&quot;&gt;✕&lt;/button&gt;
     &lt;/div&gt;
     &lt;div class=&quot;vm-stage&quot; id=&quot;vmStage&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;vm-controls&quot; id=&quot;vmControls&quot; hidden&gt;
-        &lt;input class=&quot;vm-progress&quot; id=&quot;vmProgress&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; value=&quot;0&quot; aria-label=&quot;Прогресс видео&quot;&gt;
-        &lt;div class=&quot;vm-controls-row&quot;&gt;
-            &lt;button type=&quot;button&quot; class=&quot;vm-control-btn&quot; id=&quot;vmPlayPause&quot; aria-label=&quot;Пауза&quot;&gt;⏸&lt;/button&gt;
-            &lt;span class=&quot;vm-time&quot; id=&quot;vmTime&quot;&gt;0:00 / 0:00&lt;/span&gt;
-            &lt;button type=&quot;button&quot; class=&quot;vm-control-btn&quot; id=&quot;vmMute&quot; aria-label=&quot;Без звука&quot;&gt;🔊&lt;/button&gt;
-            &lt;input class=&quot;vm-volume&quot; id=&quot;vmVolume&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.05&quot; value=&quot;1&quot; aria-label=&quot;Громкость&quot;&gt;
-            &lt;span class=&quot;vm-spacer&quot;&gt;&lt;/span&gt;
-            &lt;button type=&quot;button&quot; class=&quot;vm-control-btn&quot; id=&quot;vmFullscreen&quot; aria-label=&quot;Полный экран&quot;&gt;⛶&lt;/button&gt;
-        &lt;/div&gt;
-    &lt;/div&gt;
 &lt;/div&gt;
 
 &lt;div class=&quot;lightbox-simple hidden&quot; id=&quot;singleLightbox&quot; onclick=&quot;closeSinglePhoto()&quot;&gt;
@@ -1964,9 +1785,9 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
                     }
                     &lt;div class=&quot;video-play-btn&quot;&gt;▶&lt;/div&gt;
                     ${durStr ? `&lt;div class=&quot;video-duration&quot;&gt;${durStr}&lt;/div&gt;` : &#x27;&#x27;}
-                    &lt;div class=&quot;video-title-overlay&quot;&gt;${escapeHtml(v.title || &#x27;Видео&#x27;)}&lt;/div&gt;
                 &lt;/div&gt;
             &lt;/div&gt;
+            &lt;div class=&quot;video-caption&quot;&gt;${escapeHtml(v.title || &#x27;Видео&#x27;)}&lt;/div&gt;
         `;
     }
 
@@ -2100,6 +1921,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
                     &lt;div class=&quot;group-name-row&quot;&gt;
                         &lt;div class=&quot;group-name&quot;&gt;${escapeHtml(p.mainMeta.name)}&lt;/div&gt;
                         ${isNew ? &#x27;&lt;span class=&quot;new-badge&quot;&gt;Новое&lt;/span&gt;&#x27; : &#x27;&#x27;}
+                        ${renderFavButton(key, isLiked)}
                     &lt;/div&gt;
                     &lt;div class=&quot;post-date&quot;&gt;${dateStr}&lt;/div&gt;
                 &lt;/div&gt;
@@ -2107,9 +1929,6 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             ${mainTextHtml}
             ${mainMediaHtml}
             ${repostHtml}
-            &lt;div class=&quot;post-footer&quot;&gt;
-                ${renderFavButton(key, isLiked)}
-            &lt;/div&gt;
         &lt;/div&gt;`;
     }
 
@@ -2339,8 +2158,6 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     // ==================== ВИДЕО / МОДАЛЬНЫЙ ПЛЕЕР ====================
     let activeVideoInfo = null;
     let activeNativeVideo = null;
-    let activeVkPlayer = null;
-    let vkPlayerApiPromise = null;
 
     function computeFitBox(w, h) {
         const vw = Math.max(200, window.innerWidth - 16);
@@ -2350,7 +2167,6 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         let ratio = width / height;
         if (!isFinite(ratio) || ratio &lt;= 0) ratio = 16 / 9;
         ratio = Math.min(Math.max(ratio, 0.42), 2.4);
-
         let boxW, boxH;
         if (ratio &lt; 1) {
             boxH = vh;
@@ -2377,81 +2193,11 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         try {
             const u = new URL(baseUrl);
             u.searchParams.delete(&#x27;autoplay&#x27;);
-            u.searchParams.set(&#x27;js_api&#x27;, &#x27;1&#x27;);
-            u.searchParams.set(&#x27;mobile&#x27;, &#x27;1&#x27;);
             if (!u.searchParams.has(&#x27;hd&#x27;)) u.searchParams.set(&#x27;hd&#x27;, &#x27;2&#x27;);
             return u.toString();
         } catch (e) {
             return baseUrl;
         }
-    }
-
-    async function tryExtractDirectMp4(iframeSrc) {
-        if (!iframeSrc) return &#x27;&#x27;;
-        const proxies = [
-            &#x27;https://api.allorigins.win/raw?url=&#x27; + encodeURIComponent(iframeSrc),
-            &#x27;https://corsproxy.io/?&#x27; + encodeURIComponent(iframeSrc)
-        ];
-        const fetchWithTimeout = (url, ms) =&gt; Promise.race([
-            fetch(url).then(r =&gt; r.ok ? r.text() : Promise.reject(new Error(&#x27;http &#x27; + r.status))),
-            new Promise((_, rej) =&gt; setTimeout(() =&gt; rej(new Error(&#x27;timeout&#x27;)), ms))
-        ]);
-
-        let html = &#x27;&#x27;;
-        try {
-            html = await Promise.any(proxies.map(p =&gt; fetchWithTimeout(p, 2000)));
-        } catch (e) {
-            return &#x27;&#x27;;
-        }
-        if (!html) return &#x27;&#x27;;
-
-        const normalized = html.replace(/\\\//g, &#x27;/&#x27;).replace(/\\u0026/g, &#x27;&amp;&#x27;).replace(/&amp;amp;/g, &#x27;&amp;&#x27;);
-        const candidates = [];
-        const regexList = [
-            /&quot;(?:md_url_mp4_|url_mp4_|mp4_)(\d{3,4})&quot;\s*:\s*&quot;([^&quot;]+)&quot;/g,
-            /&quot;(?:url|md_url)(\d{3,4})&quot;\s*:\s*&quot;([^&quot;]+\.mp4[^&quot;]*)&quot;/g,
-            /(https?:\/\/[^&quot;&#x27;\s&lt;&gt;]+\.mp4[^&quot;&#x27;\s&lt;&gt;]*)/g
-        ];
-
-        for (const rx of regexList) {
-            let m;
-            while ((m = rx.exec(normalized)) !== null) {
-                let quality = 0, url = &#x27;&#x27;;
-                if (m.length &gt;= 3 &amp;&amp; /^\d+$/.test(m[1])) {
-                    quality = parseInt(m[1], 10);
-                    url = m[2];
-                } else {
-                    url = m[1];
-                    const qm = /(?:mp4_|url)(\d{3,4})/i.exec(url) || /(\d{3,4})p?\.mp4/i.exec(url);
-                    quality = qm ? parseInt(qm[1], 10) : 480;
-                }
-                if (url &amp;&amp; url.startsWith(&#x27;http&#x27;) &amp;&amp; !candidates.some(c =&gt; c.url === url)) {
-                    candidates.push({ quality, url });
-                }
-            }
-        }
-        if (!candidates.length) return &#x27;&#x27;;
-        const pref = [720, 480, 360, 240, 1080];
-        candidates.sort((a, b) =&gt; {
-            const ia = pref.indexOf(a.quality);
-            const ib = pref.indexOf(b.quality);
-            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-        });
-        return candidates[0].url;
-    }
-
-    window.playVideo = function(previewEl) {
-        const wrapper = previewEl.closest(&#x27;.video-wrapper&#x27;);
-        if (!wrapper) return;
-        let info = {};
-        try { info = JSON.parse(wrapper.dataset.video || &#x27;{}&#x27;); } catch (e) {}
-        openVideoModal(info);
-    };
-
-    function setParentVideoMode(active) {
-        try {
-            if (typeof window.parent.setFeedVideoMode === &#x27;function&#x27;) window.parent.setFeedVideoMode(active);
-        } catch (e) {}
     }
 
     async function resolveNativeVideo(info) {
@@ -2470,36 +2216,32 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         return info.mp4 || &#x27;&#x27;;
     }
 
+    function setParentVideoMode(active) {
+        try {
+            if (typeof window.parent.setFeedVideoMode === &#x27;function&#x27;) window.parent.setFeedVideoMode(active);
+        } catch (e) {}
+    }
+
     function openVideoModal(info) {
         if (activeNativeVideo) {
             try { activeNativeVideo.pause(); } catch (e) {}
             activeNativeVideo = null;
         }
-        if (activeVkPlayer) {
-            activeVkPlayer.destroy();
-            activeVkPlayer = null;
-        }
-        document.getElementById(&#x27;vmControls&#x27;).hidden = true;
-        document.getElementById(&#x27;vmClose&#x27;).innerHTML = videoIcon(&#x27;close&#x27;);
-        document.getElementById(&#x27;vmPlayPause&#x27;).innerHTML = videoIcon(&#x27;pause&#x27;);
-        document.getElementById(&#x27;vmMute&#x27;).innerHTML = videoIcon(&#x27;volume&#x27;);
-        document.getElementById(&#x27;vmFullscreen&#x27;).innerHTML = videoIcon(&#x27;fullscreen&#x27;);
         activeVideoInfo = info;
         const modal = document.getElementById(&#x27;videoModal&#x27;);
         const titleEl = document.getElementById(&#x27;vmTitle&#x27;);
         const stage = document.getElementById(&#x27;vmStage&#x27;);
-
         titleEl.textContent = info.title || &#x27;Видео&#x27;;
         stage.innerHTML = `&lt;div class=&quot;vm-spinner-box&quot;&gt;&lt;div class=&quot;spinner&quot; style=&quot;margin:0&quot;&gt;&lt;/div&gt;&lt;div&gt;Загрузка видео...&lt;/div&gt;&lt;/div&gt;`;
         modal.classList.remove(&#x27;hidden&#x27;);
         setParentVideoMode(true);
 
         if (info.mp4) {
-            mountNativeVideo(info.mp4, info, () =&gt; fallbackToOembed(info));
+            mountNativeVideo(info.mp4, info);
         } else if (info.ownerId &amp;&amp; info.videoId) {
             resolveNativeVideo(info).then(function (mp4) {
                 if (activeVideoInfo !== info) return;
-                if (mp4) mountNativeVideo(mp4, info, () =&gt; fallbackToOembed(info));
+                if (mp4) mountNativeVideo(mp4, info);
                 else fallbackToOembed(info);
             });
         } else {
@@ -2514,15 +2256,6 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             try { activeNativeVideo.pause(); } catch (e) {}
             activeNativeVideo = null;
         }
-        if (activeVkPlayer) {
-            activeVkPlayer.destroy();
-            activeVkPlayer = null;
-        }
-        document.getElementById(&#x27;vmControls&#x27;).hidden = true;
-        if (document.fullscreenElement) {
-            const p = document.exitFullscreen();
-            if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(() =&gt; {});
-        }
         stage.innerHTML = &#x27;&#x27;;
         modal.classList.add(&#x27;hidden&#x27;);
         setParentVideoMode(false);
@@ -2535,134 +2268,28 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             stage.innerHTML = `&lt;div class=&quot;vm-error&quot;&gt;Ссылка на видео недоступна.&lt;/div&gt;`;
             return;
         }
-
         try {
             const res = await vkApi(&#x27;video.getOembed&#x27;, { url: info.url, maxwidth: 1280 });
             if (res.error || !res.response || !res.response.html) {
                 throw new Error((res.error &amp;&amp; res.error.error_msg) || &#x27;Не удалось получить плеер&#x27;);
             }
-
             const iframeSrc = extractIframeSrc(res.response.html);
             if (!iframeSrc) throw new Error(&#x27;Нет ссылки на плеер&#x27;);
-
             const dims = { w: res.response.width || info.width || 16, h: res.response.height || info.height || 9 };
-
-            const directMp4 = await tryExtractDirectMp4(iframeSrc);
-            if (directMp4 &amp;&amp; activeVideoInfo === info) {
-                mountNativeVideo(directMp4, info, () =&gt; mountVkIframe(iframeSrc, info, dims));
-            } else if (activeVideoInfo === info) {
-                mountVkIframe(iframeSrc, info, dims);
-            }
+            if (activeVideoInfo === info) mountVkIframe(iframeSrc, info, dims);
         } catch (err) {
             if (activeVideoInfo !== info) return;
             stage.innerHTML = `&lt;div class=&quot;vm-error&quot;&gt;Не удалось воспроизвести видео.&lt;br&gt;&lt;a href=&quot;${escapeHtml(info.url)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Открыть видео во ВКонтакте →&lt;/a&gt;&lt;/div&gt;`;
         }
     }
 
-    function videoIcon(name) {
-        const icons = {
-            play: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M8 5l11 7-11 7z&quot; fill=&quot;currentColor&quot;/&gt;&lt;/svg&gt;&#x27;,
-            pause: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M8 5v14M16 5v14&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;,
-            volume: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;,
-            mute: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;,
-            fullscreen: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;,
-            close: &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 6l12 12M18 6L6 18&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;/svg&gt;&#x27;
-        };
-        return icons[name] || &#x27;&#x27;;
-    }
-
-    function updateNativeVideoControls() {
-        const video = activeNativeVideo;
-        const controls = document.getElementById(&#x27;vmControls&#x27;);
-        if (!video || !controls) return;
-        const duration = isFinite(video.duration) ? video.duration : 0;
-        const current = video.currentTime || 0;
-        const progress = document.getElementById(&#x27;vmProgress&#x27;);
-        const time = document.getElementById(&#x27;vmTime&#x27;);
-        const playBtn = document.getElementById(&#x27;vmPlayPause&#x27;);
-        const muteBtn = document.getElementById(&#x27;vmMute&#x27;);
-        const volume = document.getElementById(&#x27;vmVolume&#x27;);
-        progress.value = duration ? Math.min(100, (current / duration) * 100) : 0;
-        time.textContent = `${formatDuration(current)} / ${formatDuration(duration)}`;
-        playBtn.innerHTML = videoIcon(video.paused ? &#x27;play&#x27; : &#x27;pause&#x27;);
-        playBtn.setAttribute(&#x27;aria-label&#x27;, video.paused ? &#x27;Воспроизвести&#x27; : &#x27;Пауза&#x27;);
-        const muted = video.muted || video.volume === 0;
-        muteBtn.innerHTML = videoIcon(muted ? &#x27;mute&#x27; : &#x27;volume&#x27;);
-        muteBtn.setAttribute(&#x27;aria-label&#x27;, muted ? &#x27;Включить звук&#x27; : &#x27;Без звука&#x27;);
-        volume.value = muted ? 0 : video.volume;
-    }
-
-    function bindNativeVideoControls(video) {
-        const controls = document.getElementById(&#x27;vmControls&#x27;);
-        controls.hidden = false;
-        const playBtn = document.getElementById(&#x27;vmPlayPause&#x27;);
-        const progress = document.getElementById(&#x27;vmProgress&#x27;);
-        const muteBtn = document.getElementById(&#x27;vmMute&#x27;);
-        const volume = document.getElementById(&#x27;vmVolume&#x27;);
-        const fullscreenBtn = document.getElementById(&#x27;vmFullscreen&#x27;);
-
-        playBtn.onclick = function () {
-            if (video.paused) {
-                const p = video.play();
-                if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(() =&gt; {});
-            } else video.pause();
-        };
-        progress.oninput = function () {
-            if (!isFinite(video.duration)) return;
-            video.currentTime = (Number(this.value) / 100) * video.duration;
-            updateNativeVideoControls();
-        };
-        muteBtn.onclick = function () {
-            video.muted = !video.muted;
-            if (!video.muted &amp;&amp; video.volume === 0) video.volume = 1;
-            updateNativeVideoControls();
-        };
-        volume.oninput = function () {
-            const value = Number(this.value);
-            if (typeof video.setVolume === &#x27;function&#x27;) video.setVolume(value);
-            else video.volume = value;
-            if (value === 0) video.muted = true;
-            else if (video.muted) video.muted = false;
-            updateNativeVideoControls();
-        };
-        const modal = document.getElementById(&#x27;videoModal&#x27;);
-        const fallbackFullscreen = function () {
-            if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-            else fullscreenBtn.hidden = true;
-        };
-        fullscreenBtn.hidden = !(document.fullscreenEnabled || modal.requestFullscreen || video.webkitEnterFullscreen);
-        fullscreenBtn.onclick = function () {
-            if (document.fullscreenElement) {
-                const p = document.exitFullscreen();
-                if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(() =&gt; {});
-                return;
-            }
-            if (!modal.requestFullscreen) {
-                fallbackFullscreen();
-                return;
-            }
-            try {
-                const p = modal.requestFullscreen();
-                if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(fallbackFullscreen);
-            } catch (e) {
-                fallbackFullscreen();
-            }
-        };
-
-        [&#x27;timeupdate&#x27;, &#x27;durationchange&#x27;, &#x27;play&#x27;, &#x27;pause&#x27;, &#x27;volumechange&#x27;, &#x27;ended&#x27;, &#x27;loadedmetadata&#x27;].forEach(function (eventName) {
-            video.addEventListener(eventName, updateNativeVideoControls);
-        });
-        updateNativeVideoControls();
-    }
-
-    function mountNativeVideo(src, info, onFail) {
+    function mountNativeVideo(src, info) {
         const stage = document.getElementById(&#x27;vmStage&#x27;);
         stage.innerHTML = &#x27;&#x27;;
-
         const video = document.createElement(&#x27;video&#x27;);
         activeNativeVideo = video;
         video.className = &#x27;vm-player-native&#x27;;
-        video.controls = false;
+        video.controls = true;
         video.autoplay = true;
         video.playsInline = true;
         video.setAttribute(&#x27;playsinline&#x27;, &#x27;&#x27;);
@@ -2673,173 +2300,28 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         video.defaultMuted = false;
         video.volume = 1;
         video.removeAttribute(&#x27;muted&#x27;);
-
         if (info.poster) video.poster = info.poster;
         video.src = src;
-
-        let failed = false;
-        const timer = setTimeout(() =&gt; {
-            if (!failed &amp;&amp; video.readyState &lt; 2) handleFail();
-        }, 4000);
-
-        function handleFail() {
-            if (failed) return;
-            failed = true;
-            clearTimeout(timer);
-            try { video.pause(); } catch (e) {}
-            if (activeNativeVideo === video) {
-                activeNativeVideo = null;
-                document.getElementById(&#x27;vmControls&#x27;).hidden = true;
-            }
-            if (video.parentNode) video.parentNode.removeChild(video);
-            onFail();
-        }
-
-        function showTapToPlay() {
-            if (!stage || stage.querySelector(&#x27;.vm-play-overlay&#x27;)) return;
-            const btn = document.createElement(&#x27;button&#x27;);
-            btn.className = &#x27;vm-play-overlay&#x27;;
-            btn.type = &#x27;button&#x27;;
-            btn.setAttribute(&#x27;aria-label&#x27;, &#x27;Воспроизвести&#x27;);
-            btn.innerHTML = videoIcon(&#x27;play&#x27;);
-            btn.addEventListener(&#x27;click&#x27;, (e) =&gt; {
-                e.stopPropagation();
-                btn.remove();
-                video.muted = false;
-                video.volume = 1;
-                const p2 = video.play();
-                if (p2 &amp;&amp; typeof p2.catch === &#x27;function&#x27;) {
-                    p2.catch(() =&gt; handleFail());
-                }
-            });
-            stage.appendChild(btn);
-        }
-
-        video.onerror = handleFail;
-        video.onloadedmetadata = () =&gt; {
-            clearTimeout(timer);
-            updateNativeVideoControls();
+        video.onerror = function () {
+            if (activeNativeVideo === video) activeNativeVideo = null;
+            if (activeVideoInfo === info) fallbackToOembed(info);
         };
-        video.oncanplay = () =&gt; clearTimeout(timer);
-
         stage.appendChild(video);
-        bindNativeVideoControls(video);
-
         const p = video.play();
-        if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) {
-            p.catch(err =&gt; {
-                if (err &amp;&amp; err.name === &#x27;NotAllowedError&#x27;) {
-                    clearTimeout(timer);
-                    showTapToPlay();
-                }
-            });
-        }
-    }
-
-    function loadVkPlayerApi() {
-        if (window.VK &amp;&amp; VK.VideoPlayer) return Promise.resolve();
-        if (vkPlayerApiPromise) return vkPlayerApiPromise;
-        vkPlayerApiPromise = new Promise(function (resolve, reject) {
-            const script = document.createElement(&#x27;script&#x27;);
-            script.src = &#x27;https://vk.com/js/api/videoplayer.js&#x27;;
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.appendChild(script);
-        });
-        return vkPlayerApiPromise;
-    }
-
-    function createVkVideoAdapter(player) {
-        const events = VK.VideoPlayer.Events;
-        const eventMap = {
-            timeupdate: [events.TIMEUPDATE],
-            durationchange: [events.TIMEUPDATE],
-            play: [events.STARTED, events.RESUMED],
-            pause: [events.PAUSED],
-            volumechange: [events.VOLUMECHANGE],
-            ended: [events.ENDED],
-            loadedmetadata: [events.INITED]
-        };
-        return {
-            get paused() { return player.getState() !== VK.VideoPlayer.States.PLAYING; },
-            get duration() { return player.getDuration() || 0; },
-            get currentTime() { return player.getCurrentTime() || 0; },
-            set currentTime(value) { player.seek(value); },
-            get muted() { return player.isMuted(); },
-            set muted(value) { if (value) player.mute(); else player.unmute(); },
-            get volume() { return player.getVolume(); },
-            set volume(value) { player.setVolume(value); },
-            setVolume(value) { player.setVolume(value); },
-            play() { player.play(); return Promise.resolve(); },
-            pause() { player.pause(); },
-            addEventListener(name, callback) {
-                (eventMap[name] || []).forEach(function (eventName) { player.on(eventName, callback); });
-            },
-            webkitEnterFullscreen() { player.setFullscreenState(true); }
-        };
-    }
-
-    function showVkEndedScreen(player, container, finished) {
-        const stage = document.getElementById(&#x27;vmStage&#x27;);
-        if (stage.querySelector(&#x27;.vm-ended&#x27;)) return;
-        container.style.visibility = finished ? &#x27;hidden&#x27; : &#x27;visible&#x27;;
-        const box = document.createElement(&#x27;div&#x27;);
-        box.className = finished ? &#x27;vm-ended&#x27; : &#x27;vm-ended vm-paused-overlay&#x27;;
-        const text = document.createElement(&#x27;div&#x27;);
-        text.textContent = finished ? &#x27;Видео завершено&#x27; : &#x27;Пауза&#x27;;
-        const replay = document.createElement(&#x27;button&#x27;);
-        replay.type = &#x27;button&#x27;;
-        replay.className = &#x27;vm-replay&#x27;;
-        replay.textContent = finished ? &#x27;Смотреть снова&#x27; : &#x27;Продолжить&#x27;;
-        replay.onclick = function () {
-            box.remove();
-            container.style.visibility = &#x27;visible&#x27;;
-            if (finished) player.seek(0);
-            player.play();
-        };
-        box.appendChild(text);
-        box.appendChild(replay);
-        stage.appendChild(box);
-        try { player.pause(); } catch (e) {}
-    }
-
-    function showVkSoundPrompt(player) {
-        const stage = document.getElementById(&#x27;vmStage&#x27;);
-        if (stage.querySelector(&#x27;.vm-ended&#x27;)) return;
-        const box = document.createElement(&#x27;div&#x27;);
-        box.className = &#x27;vm-ended vm-sound-prompt&#x27;;
-        const text = document.createElement(&#x27;div&#x27;);
-        text.textContent = &#x27;Включите звук&#x27;;
-        const button = document.createElement(&#x27;button&#x27;);
-        button.type = &#x27;button&#x27;;
-        button.className = &#x27;vm-replay&#x27;;
-        button.textContent = &#x27;Включить звук&#x27;;
-        button.onclick = function () {
-            box.remove();
-            player.setVolume(1);
-            player.unmute();
-            player.play();
-        };
-        box.appendChild(text);
-        box.appendChild(button);
-        stage.appendChild(box);
+        if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(() =&gt; {});
     }
 
     function mountVkIframe(iframeSrc, info, dims) {
         const stage = document.getElementById(&#x27;vmStage&#x27;);
-        document.getElementById(&#x27;vmControls&#x27;).hidden = true;
         activeNativeVideo = null;
         stage.innerHTML = &#x27;&#x27;;
-
         const w = (info.width &amp;&amp; info.height) ? info.width : (dims ? dims.w : 16);
         const h = (info.width &amp;&amp; info.height) ? info.height : (dims ? dims.h : 9);
         const box = computeFitBox(w, h);
-
         const container = document.createElement(&#x27;div&#x27;);
         container.className = &#x27;vm-player-fit&#x27;;
         container.style.width = box.width + &#x27;px&#x27;;
         container.style.height = box.height + &#x27;px&#x27;;
-
         const iframe = document.createElement(&#x27;iframe&#x27;);
         iframe.src = buildEmbedUrl(iframeSrc);
         iframe.setAttribute(&#x27;frameborder&#x27;, &#x27;0&#x27;);
@@ -2849,43 +2331,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         iframe.setAttribute(&#x27;allow&#x27;, &#x27;autoplay; encrypted-media; fullscreen; picture-in-picture&#x27;);
         iframe.setAttribute(&#x27;referrerpolicy&#x27;, &#x27;no-referrer&#x27;);
         container.appendChild(iframe);
-
-        const nativeCover = document.createElement(&#x27;div&#x27;);
-        nativeCover.className = &#x27;vm-native-cover&#x27;;
-        container.appendChild(nativeCover);
         stage.appendChild(container);
-
-        loadVkPlayerApi().then(function () {
-            if (activeVideoInfo !== info) return;
-            const player = VK.VideoPlayer(iframe);
-            activeVkPlayer = player;
-            const adapter = createVkVideoAdapter(player);
-            activeNativeVideo = adapter;
-            bindNativeVideoControls(adapter);
-            player.on(VK.VideoPlayer.Events.ENDED, function () {
-                showVkEndedScreen(player, container, true);
-            });
-            let vkHasStarted = false;
-            player.on(VK.VideoPlayer.Events.STARTED, function () { vkHasStarted = true; });
-            player.on(VK.VideoPlayer.Events.RESUMED, function () { vkHasStarted = true; });
-            player.on(VK.VideoPlayer.Events.RECOMMENDATIONS_LOADED, function () {
-                if (!vkHasStarted) return;
-                const finished = player.getState() === VK.VideoPlayer.States.ENDED;
-                showVkEndedScreen(player, container, finished);
-            });
-            player.on(VK.VideoPlayer.Events.PAUSED, function () {
-                if (vkHasStarted) showVkEndedScreen(player, container, false);
-            });
-            player.on(VK.VideoPlayer.Events.AUTOPLAY_SOUND_PROHIBITED, function () {
-                showVkSoundPrompt(player);
-            });
-            player.setVolume(1);
-            player.unmute();
-            player.play();
-        }).catch(function () {
-            if (activeVideoInfo !== info) return;
-            stage.innerHTML = `&lt;div class=&quot;vm-error&quot;&gt;Не удалось инициализировать плеер.&lt;br&gt;&lt;a href=&quot;${escapeHtml(info.url)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Открыть видео во ВКонтакте →&lt;/a&gt;&lt;/div&gt;`;
-        });
     }
 
     document.getElementById(&#x27;vmClose&#x27;).addEventListener(&#x27;click&#x27;, closeVideoModal);
@@ -2928,7 +2374,15 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     };
 
     // ==================== ПРОКРУТКА ====================
+    let lastFeedScrollY = window.scrollY;
     window.addEventListener(&#x27;scroll&#x27;, () =&gt; {
+        const topBar = document.getElementById(&#x27;feedTopBar&#x27;);
+        const y = window.scrollY;
+        if (topBar) {
+            if (y &lt; 80 || y &lt; lastFeedScrollY - 8) topBar.classList.remove(&#x27;header-hidden&#x27;);
+            else if (y &gt; lastFeedScrollY + 8 &amp;&amp; y &gt; 140) topBar.classList.add(&#x27;header-hidden&#x27;);
+        }
+        lastFeedScrollY = y;
         if (currentFilter) {
             scrollPositions[currentFilter] = window.scrollY;
         }
@@ -3161,7 +2615,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     });
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
+&lt;/html&gt;" hidden></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
