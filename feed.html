@@ -1,0 +1,2585 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Лента — Светлый эфир</title>
+    <style>
+        :root {
+            --bg: #edeef0;
+            --header-bg: #ffffff;
+            --card-bg: #ffffff;
+            --text: #000000;
+            --text-secondary: #4a5568;
+            --text-muted: #818c99;
+            --border: #e2e4e8;
+            --accent: #2787f5;
+            --accent-text: #ffffff;
+            --tab-bg: #f0f2f5;
+            --tab-text: #555555;
+            --media-bg: #f0f2f5;
+            --skeleton-base: #e3e6ea;
+            --warn-bg: #fff8e1;
+            --warn-text: #8d6e00;
+            --error-bg: #ffebee;
+            --error-text: #c62828;
+            --new-card-bg: #f3f9ff;
+            --new-card-border: #a8d1ff;
+            --new-badge-bg: #2787f5;
+            --new-badge-text: #ffffff;
+            --btn-bg: #f2f4f7;
+            --btn-icon: #7a869a;
+            --liked-bg-1: #fff0f4;
+            --liked-bg-2: #ffdbe5;
+            --liked-border: #ffb8c9;
+            --liked-icon: #ff2e55;
+            --link-card-bg: #fafbfc;
+            --shadow: rgba(0,0,0,0.08);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f1115;
+                --header-bg: #16181d;
+                --card-bg: #1c1e22;
+                --text: #f2f3f5;
+                --text-secondary: #b8bec7;
+                --text-muted: #8b929e;
+                --border: #2c3038;
+                --accent: #4da3ff;
+                --accent-text: #0b1220;
+                --tab-bg: #2a2e37;
+                --tab-text: #d0d5dd;
+                --media-bg: #252932;
+                --skeleton-base: #252932;
+                --warn-bg: #3a2f0b;
+                --warn-text: #ffd54f;
+                --error-bg: #3b1414;
+                --error-text: #ff8a80;
+                --new-card-bg: #172538;
+                --new-card-border: #2b4f7c;
+                --new-badge-bg: #4da3ff;
+                --new-badge-text: #0b1220;
+                --btn-bg: #2a2e37;
+                --btn-icon: #a5b0c2;
+                --liked-bg-1: #3a1a24;
+                --liked-bg-2: #4a1c2b;
+                --liked-border: #7c2d44;
+                --liked-icon: #ff5c7c;
+                --link-card-bg: #23262c;
+                --shadow: rgba(0,0,0,0.35);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.42;
+            padding-bottom: 70px;
+        }
+
+        /* Закреплённая верхняя зона */
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--header-bg);
+            box-shadow: 0 1px 4px var(--shadow);
+        }
+
+        .header {
+            padding: 10px 14px 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-left {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .header h1 {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1.2;
+        }
+
+        .update-status {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .refresh-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 23px;
+            cursor: pointer;
+            padding: 4px 8px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .refresh-btn.loading {
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Вкладки с аватарками */
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            padding: 4px 10px 8px;
+            gap: 6px;
+            scrollbar-width: none;
+            border-top: 1px solid var(--border);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tabs::-webkit-scrollbar { display: none; }
+
+        .tab {
+            background: var(--tab-bg);
+            border: none;
+            border-radius: 18px;
+            padding: 5px 11px 5px 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--tab-text);
+            white-space: nowrap;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            max-width: 175px;
+        }
+
+        .tab.no-avatar {
+            padding: 5px 12px;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .tab-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--border);
+        }
+
+        .tab-avatar-placeholder {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: var(--accent-text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .tab.active .tab-avatar-placeholder {
+            background: var(--accent-text);
+            color: var(--accent);
+        }
+
+        .tab-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tab-heart {
+            font-size: 13px;
+            line-height: 1;
+        }
+
+        .feed {
+            padding: 10px 10px 20px;
+        }
+
+        .post {
+            background: var(--card-bg);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            padding: 12px 14px;
+            box-shadow: 0 1px 2px var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .post.is-new {
+            background: var(--new-card-bg);
+            border-color: var(--new-card-border);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .group-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--media-bg);
+            margin-right: 9px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .group-avatar-placeholder {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            color: var(--accent-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            margin-right: 9px;
+            flex-shrink: 0;
+        }
+
+        .post-header-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .group-name-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .group-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .new-badge {
+            background: var(--new-badge-bg);
+            color: var(--new-badge-text);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .post-date {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .post-text {
+            font-size: 15px;
+            line-height: 1.45;
+            margin-bottom: 8px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            color: var(--text);
+        }
+
+        .post-text.clamped {
+            display: -webkit-box;
+            -webkit-line-clamp: 7;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .post-text a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .hashtag {
+            color: var(--accent);
+        }
+
+        .show-more-btn {
+            display: inline-block;
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 2px 0 6px;
+            margin-bottom: 4px;
+        }
+
+        /* Фото: сохраняем пропорции, не обрезаем */
+        .post-images {
+            display: grid;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .post-image {
+            width: 100%;
+            height: auto;
+            max-height: 560px;
+            object-fit: contain;
+            border-radius: 8px;
+            display: block;
+            background: var(--media-bg);
+            cursor: pointer;
+        }
+
+        .img-failed {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--media-bg);
+            color: var(--text-muted);
+            font-size: 13px;
+            border-radius: 8px;
+            height: 150px;
+            margin-bottom: 8px;
+        }
+
+        /* Карусель фото (2+) */
+        .carousel-wrap {
+            position: relative;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .post-images.carousel {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 0;
+            gap: 0;
+            align-items: center;
+        }
+
+        .post-images.carousel::-webkit-scrollbar { display: none; }
+
+        .carousel-slide {
+            flex: 0 0 100%;
+            scroll-snap-align: center;
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-height: 560px;
+            overflow: hidden;
+        }
+
+        .carousel-slide .post-image {
+            width: 100%;
+            height: auto;
+            max-height: 560px;
+            object-fit: contain;
+            border-radius: 0;
+        }
+
+        .carousel-counter {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            background: rgba(0,0,0,0.68);
+            color: #fff;
+            font-size: 11.5px;
+            padding: 2px 7px;
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.48);
+            color: #fff;
+            border: none;
+            font-size: 19px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .carousel-arrow.left { left: 6px; }
+        .carousel-arrow.right { right: 6px; }
+
+        /* Превью видео */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+            margin-bottom: 8px;
+        }
+
+        .video-preview {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            background: #111;
+            cursor: pointer;
+        }
+
+        .video-poster {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .video-poster-empty {
+            position: absolute;
+            inset: 0;
+            background: #1a1a1a;
+        }
+
+        .video-play-btn {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.65);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            padding-left: 4px;
+            pointer-events: none;
+            border: 2px solid rgba(255,255,255,0.85);
+        }
+
+        .video-duration {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            background: rgba(0,0,0,0.75);
+            color: #fff;
+            font-size: 11.5px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .video-title-overlay {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 24px 10px 7px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
+        }
+
+        /* Полноэкранный видеоплеер */
+        .video-modal {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 1100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .vm-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+            color: #fff;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+
+        .vm-title {
+            font-size: 15px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-right: 12px;
+            flex: 1;
+        }
+
+        .vm-close {
+            background: rgba(255,255,255,0.16);
+            border: none;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .vm-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 8px;
+            min-height: 0;
+            position: relative;
+        }
+
+        .vm-player-fit {
+            position: relative;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.7);
+            flex-shrink: 0;
+        }
+
+        .vm-player-fit iframe {
+            position: absolute;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+            border: 0;
+            background: #000;
+            display: block;
+        }
+
+        .vm-player-native {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            border-radius: 10px;
+            background: #000;
+            display: block;
+            outline: none;
+        }
+
+        .vm-spinner-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #aaa;
+            font-size: 14px;
+            gap: 12px;
+        }
+
+        .vm-error {
+            color: #eee;
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .vm-error a {
+            color: #6ab0ff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .vm-play-overlay {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.68);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.85);
+            font-size: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-left: 4px;
+            cursor: pointer;
+            z-index: 5;
+        }
+
+        /* Карточки ссылок, документов и т.д. */
+        .link-card, .doc-card, .simple-card {
+            display: flex;
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 7px;
+            background: var(--link-card-bg);
+        }
+
+        .card-thumb {
+            width: 84px;
+            height: 84px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--media-bg);
+        }
+
+        .card-body {
+            padding: 7px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .poll-card, .audio-card, .simple-card {
+            padding: 9px 12px;
+            display: block;
+        }
+
+        .poll-question {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .poll-answer {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+
+        .audio-title {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Репост */
+        .repost-block {
+            border-left: 3px solid var(--accent);
+            padding-left: 10px;
+            margin-top: 7px;
+            margin-bottom: 7px;
+        }
+
+        .repost-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .repost-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            margin-right: 7px;
+            object-fit: cover;
+            background: var(--media-bg);
+        }
+
+        .repost-avatar-placeholder {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            margin-right: 7px;
+            background: var(--accent);
+            color: var(--accent-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .repost-author {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Кнопка избранного — только иконка */
+        .post-footer {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            padding-top: 6px;
+        }
+
+        .fav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            background: var(--btn-bg);
+            border: 1px solid transparent;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+            outline: none;
+        }
+
+        .fav-btn:active { transform: scale(0.92); }
+
+        .fav-btn .fav-icon {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: var(--btn-icon);
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: fill 0.2s ease, stroke 0.2s ease;
+            display: block;
+        }
+
+        .fav-btn.liked {
+            background: linear-gradient(135deg, var(--liked-bg-1) 0%, var(--liked-bg-2) 100%);
+            border-color: var(--liked-border);
+        }
+
+        .fav-btn.liked .fav-icon {
+            fill: var(--liked-icon);
+            stroke: var(--liked-icon);
+            animation: heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes heartPop {
+            0% { transform: scale(0.65); }
+            55% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+
+        /* Скелетоны загрузки */
+        .skeleton-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+        }
+
+        .sk-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .sk-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--skeleton-base);
+            margin-right: 9px;
+            animation: pulse 1.3s ease-in-out infinite;
+        }
+
+        .sk-lines { flex: 1; }
+
+        .sk-line {
+            height: 11px;
+            border-radius: 6px;
+            background: var(--skeleton-base);
+            margin-bottom: 6px;
+            animation: pulse 1.3s ease-in-out infinite;
+        }
+
+        .sk-line.short { width: 55%; }
+        .sk-line.medium { width: 82%; }
+        .sk-line.full { width: 100%; }
+
+        .sk-photo {
+            width: 100%;
+            height: 170px;
+            border-radius: 8px;
+            background: var(--skeleton-base);
+            animation: pulse 1.3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        .error-box {
+            background: var(--error-bg);
+            color: var(--error-text);
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        .warn-box {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            padding: 9px 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+        }
+
+        .hidden { display: none !important; }
+
+        .token-panel {
+            padding: 10px 14px 12px;
+            border-top: 1px solid var(--border);
+            background: var(--header-bg);
+        }
+
+        .token-panel label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .token-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .token-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 9px 10px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card-bg);
+            color: var(--text);
+            font: inherit;
+        }
+
+        .token-row button {
+            padding: 9px 14px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--accent);
+            color: var(--accent-text);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .token-hint {
+            margin-top: 6px;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        /* Кнопка «Наверх» */
+        .back-to-top {
+            position: fixed;
+            right: 14px;
+            bottom: 20px;
+            z-index: 500;
+            background: var(--accent);
+            color: var(--accent-text);
+            border: none;
+            border-radius: 22px;
+            padding: 9px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.28);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.94;
+        }
+
+        .back-to-top:active { transform: scale(0.95); }
+
+        /* Просмотр одного фото */
+        .lightbox-simple {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.94);
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .lightbox-simple img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 4px;
+            display: block;
+        }
+
+        /* Галерея 2+ фото */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.96);
+            z-index: 1200;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lb-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            color: #fff;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+
+        .lb-counter { font-size: 14px; }
+
+        .lb-close {
+            background: rgba(255,255,255,0.18);
+            border: none;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .lb-scroller {
+            flex: 1;
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            align-items: center;
+            min-height: 0;
+        }
+
+        .lb-scroller::-webkit-scrollbar { display: none; }
+
+        .lb-slide {
+            flex: 0 0 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            scroll-snap-align: center;
+            padding: 8px;
+        }
+
+        .lb-slide img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 4px;
+            display: block;
+        }
+
+        .lb-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.18);
+            color: #fff;
+            border: none;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 3;
+        }
+
+        .lb-nav.left { left: 10px; }
+        .lb-nav.right { right: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="header">
+        <div class="header-left">
+            <h1>Лента VK</h1>
+            <div class="update-status" id="updateStatus">Загрузка...</div>
+        </div>
+        <button class="refresh-btn" id="tokenBtn" aria-label="Настроить токен VK">🔑</button>
+        <button class="refresh-btn" id="refreshBtn" aria-label="Обновить">⟳</button>
+    </div>
+
+    <div class="token-panel hidden" id="tokenPanel">
+        <label for="tokenInput">Токен VK API</label>
+        <div class="token-row">
+            <input id="tokenInput" type="password" autocomplete="off" placeholder="Вставьте токен">
+            <button type="button" id="saveTokenBtn">Сохранить</button>
+        </div>
+        <div class="token-hint">Хранится только в localStorage этого браузера.</div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="feed">
+    <div id="loader" class="hidden">
+        <div class="skeleton-card">
+            <div class="sk-row">
+                <div class="sk-avatar"></div>
+                <div class="sk-lines">
+                    <div class="sk-line short"></div>
+                    <div class="sk-line medium" style="margin-bottom:0"></div>
+                </div>
+            </div>
+            <div class="sk-line full"></div>
+            <div class="sk-line full"></div>
+            <div class="sk-line medium" style="margin-bottom:10px"></div>
+            <div class="sk-photo"></div>
+        </div>
+        <div class="skeleton-card">
+            <div class="sk-row">
+                <div class="sk-avatar"></div>
+                <div class="sk-lines">
+                    <div class="sk-line short"></div>
+                    <div class="sk-line medium" style="margin-bottom:0"></div>
+                </div>
+            </div>
+            <div class="sk-line full"></div>
+            <div class="sk-line full"></div>
+            <div class="sk-line medium" style="margin-bottom:0"></div>
+        </div>
+    </div>
+    <div id="notices"></div>
+    <div id="content"></div>
+</div>
+
+<button class="back-to-top hidden" id="backToTop" onclick="scrollToTop()">↑ Наверх</button>
+
+<div class="video-modal hidden" id="videoModal">
+    <div class="vm-header">
+        <div class="vm-title" id="vmTitle">Видео</div>
+        <button class="vm-close" id="vmClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="vm-stage" id="vmStage"></div>
+</div>
+
+<div class="lightbox-simple hidden" id="singleLightbox" onclick="closeSinglePhoto()">
+    <img id="singleLightboxImg" src="" alt="">
+</div>
+
+<div class="lightbox hidden" id="lightbox">
+    <div class="lb-header">
+        <span class="lb-counter" id="lbCounter">1 / 1</span>
+        <button class="lb-close" onclick="closeGallery()" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="lb-scroller" id="lbScroller"></div>
+    <button class="lb-nav left" id="lbPrev" onclick="galleryNav(-1)">‹</button>
+    <button class="lb-nav right" id="lbNext" onclick="galleryNav(1)">›</button>
+</div>
+
+<script>
+    // ==================== НАСТРОЙКИ ====================
+    const VK_TOKEN_KEY = 'svetly_vk_token_v1';
+    let vkToken = '';
+    try { vkToken = localStorage.getItem(VK_TOKEN_KEY) || ''; } catch (e) {}
+    const API_VERSION = '5.199';
+    const POSTS_PER_GROUP = 10;
+
+    const SOURCES = [
+        'veruj',
+        'club222255485',
+        'nikolai.guryanov',
+        'pravoslavie_ru',
+        'optinaru',
+        'spastv',
+        'foma_magazine',
+        'azbykav',
+        'predanie',
+        'azbyka.testy',
+        'azbyka_vernosti'
+    ];
+
+    const FEED_CACHE_KEY = 'vk_feed_cache_v14';
+    const FAV_KEY = 'vk_favorites_v10';
+    const SOURCE_META_KEY = 'vk_source_meta_v2';
+    const LAST_VISIT_KEY = 'vk_last_visit_ts_v1';
+
+    let currentFilter = 'all';
+    let allLoadedPosts = [];
+    let sourceErrors = {};
+    let favPosts = {};
+
+    let sourceMeta = {
+        veruj: { name: 'Верую', avatar: '' },
+        club222255485: { name: 'Сообщество', avatar: '' },
+        'nikolai.guryanov': { name: 'О. Николай Гурьянов', avatar: '' },
+        pravoslavie_ru: { name: 'Православие.Ru', avatar: '' },
+        optinaru: { name: 'Оптина пустынь', avatar: '' },
+        spastv: { name: 'Телеканал СПАС', avatar: '' },
+        foma_magazine: { name: 'Журнал Фома', avatar: '' },
+        azbykav: { name: 'Азбука веры', avatar: '' },
+        predanie: { name: 'Предание', avatar: '' },
+        'azbyka.testy': { name: 'Богословие в тестах', avatar: '' },
+        azbyka_vernosti: { name: 'Азбука верности', avatar: '' }
+    };
+
+    let initialLastVisitTs = 0;
+    const scrollPositions = {};
+
+    const GLOBAL_GROUPS = {};
+    const GLOBAL_PROFILES = {};
+
+    // ==================== УТИЛИТЫ ====================
+    function escapeHtml(text) {
+        return String(text == null ? '' : text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function postKey(p) {
+        return `${p.owner_id}_${p.id}`;
+    }
+
+    function formatVkText(rawText) {
+        let text = escapeHtml(rawText || '');
+        text = text.replace(/\[(https?:\/\/[^\]|]+)\|([^\]]+)\]/g, '<a href="$1" target="_blank" rel="noopener">$2</a>');
+        text = text.replace(/\[(id|club|public)(\d+)\|([^\]]+)\]/g, (_, type, id, name) => {
+            const normType = type === 'public' ? 'club' : type;
+            return `<a href="https://vk.com/${normType}${id}" target="_blank" rel="noopener">${name}</a>`;
+        });
+        text = text.replace(/(^|[\s(])((https?:\/\/)[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+        text = text.replace(/(^|\s)(#[а-яёa-z0-9_]+)/gi, '$1<span class="hashtag">$2</span>');
+        text = text.replace(/\n/g, '<br>');
+        return text;
+    }
+
+    function formatDate(unix) {
+        const date = new Date(unix * 1000);
+        const now = new Date();
+        const isSameDay = (a, b) =>
+            a.getFullYear() === b.getFullYear() &&
+            a.getMonth() === b.getMonth() &&
+            a.getDate() === b.getDate();
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mm = String(date.getMinutes()).padStart(2, '0');
+        if (isSameDay(date, now)) return `сегодня в ${hh}:${mm}`;
+        if (isSameDay(date, yesterday)) return `вчера в ${hh}:${mm}`;
+        const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+        const year = date.getFullYear() !== now.getFullYear() ? ` ${date.getFullYear()}` : '';
+        return `${date.getDate()} ${months[date.getMonth()]}${year} в ${hh}:${mm}`;
+    }
+
+    function formatClock(tsMs) {
+        const d = new Date(tsMs || Date.now());
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+    }
+
+    function formatDuration(sec) {
+        sec = parseInt(sec, 10) || 0;
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function registerEntities(response) {
+        if (!response) return;
+        if (Array.isArray(response.groups)) {
+            for (const g of response.groups) if (g && g.id) GLOBAL_GROUPS[g.id] = g;
+        }
+        if (Array.isArray(response.profiles)) {
+            for (const p of response.profiles) if (p && p.id) GLOBAL_PROFILES[p.id] = p;
+        }
+    }
+
+    function getEntityInfo(ownerId) {
+        if (!ownerId) return { name: 'VK', avatar: '', url: 'https://vk.com' };
+        if (ownerId < 0) {
+            const gid = Math.abs(ownerId);
+            const g = GLOBAL_GROUPS[gid];
+            if (g) return {
+                name: g.name || ('Сообщество ' + gid),
+                avatar: g.photo_100 || g.photo_200 || '',
+                url: g.screen_name ? `https://vk.com/${g.screen_name}` : `https://vk.com/club${gid}`
+            };
+            return { name: 'Сообщество', avatar: '', url: `https://vk.com/club${gid}` };
+        } else {
+            const p = GLOBAL_PROFILES[ownerId];
+            if (p) {
+                const name = `${p.first_name || ''} ${p.last_name || ''}`.trim() || ('Пользователь ' + ownerId);
+                return {
+                    name,
+                    avatar: p.photo_100 || p.photo_200 || '',
+                    url: p.screen_name ? `https://vk.com/${p.screen_name}` : `https://vk.com/id${ownerId}`
+                };
+            }
+            return { name: 'Пользователь', avatar: '', url: `https://vk.com/id${ownerId}` };
+        }
+    }
+
+    // ==================== СЕТЬ ====================
+    function jsonpRequest(url, timeoutMs = 10000) {
+        return new Promise((resolve, reject) => {
+            const cbName = '__vk_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+            const script = document.createElement('script');
+            let done = false;
+            const cleanup = () => {
+                if (script.parentNode) script.parentNode.removeChild(script);
+                try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            };
+            window[cbName] = (data) => {
+                if (done) return;
+                done = true;
+                cleanup();
+                resolve(data);
+            };
+            script.onerror = () => {
+                if (done) return;
+                done = true;
+                cleanup();
+                reject(new Error('JSONP load error'));
+            };
+            setTimeout(() => {
+                if (done) return;
+                done = true;
+                cleanup();
+                reject(new Error('JSONP timeout'));
+            }, timeoutMs);
+            script.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cbName;
+            script.async = true;
+            document.head.appendChild(script);
+        });
+    }
+
+    async function vkApi(method, params) {
+        if (!vkToken) return { error: { error_code: 'TOKEN', error_msg: 'VK token required' } };
+        const query = new URLSearchParams({ ...params, access_token: vkToken, v: API_VERSION }).toString();
+        const url = `https://api.vk.com/method/${method}?${query}`;
+        try {
+            return await jsonpRequest(url);
+        } catch (e) {
+            return { error: { error_code: 'NET', error_msg: e.message || 'Network error' } };
+        }
+    }
+
+    // ==================== ФОТО / МЕДИА ====================
+    function uniqueUrls(list) {
+        const seen = new Set();
+        const out = [];
+        for (const u of list) {
+            if (u && typeof u === 'string' && !seen.has(u)) {
+                seen.add(u);
+                out.push(u);
+            }
+        }
+        return out;
+    }
+
+    function extractUrlsFromPhotoObject(obj) {
+        if (!obj) return [];
+        if (Array.isArray(obj)) {
+            const sorted = obj
+                .filter(s => s && typeof s.url === 'string' && s.url.length > 0)
+                .sort((a, b) => ((b.width || 0) * (b.height || 0)) - ((a.width || 0) * (a.height || 0)));
+            return uniqueUrls(sorted.map(s => s.url));
+        }
+
+        let urls = [];
+        if (Array.isArray(obj.sizes) && obj.sizes.length) {
+            const sorted = obj.sizes
+                .filter(s => s && typeof s.url === 'string' && s.url.length > 0)
+                .sort((a, b) => ((b.width || 0) * (b.height || 0)) - ((a.width || 0) * (a.height || 0)));
+            urls = sorted.map(s => s.url);
+        } else if (Array.isArray(obj.images) && obj.images.length) {
+            const sorted = obj.images
+                .filter(s => s && typeof s.url === 'string' && s.url.length > 0)
+                .sort((a, b) => ((b.width || 0) * (b.height || 0)) - ((a.width || 0) * (a.height || 0)));
+            urls = sorted.map(s => s.url);
+        }
+
+        const legacyKeys = ['url', 'photo_2560', 'photo_1280', 'photo_1080', 'photo_807', 'photo_604', 'photo_586', 'photo_320', 'photo_200', 'photo_130', 'photo_75'];
+        for (const key of legacyKeys) {
+            if (typeof obj[key] === 'string' && obj[key]) urls.push(obj[key]);
+        }
+        if (typeof obj.image === 'string' && obj.image) {
+            urls.push(obj.image);
+        } else if (Array.isArray(obj.image)) {
+            const sorted = obj.image
+                .filter(s => s && typeof s.url === 'string' && s.url.length > 0)
+                .sort((a, b) => ((b.width || 0) * (b.height || 0)) - ((a.width || 0) * (a.height || 0)));
+            urls.push(...sorted.map(s => s.url));
+        }
+        return uniqueUrls(urls);
+    }
+
+    function emptyMedia() {
+        return { photos: [], videos: [], links: [], docs: [], audios: [], polls: [], simples: [] };
+    }
+
+    function pickBestMp4(files) {
+        if (!files || typeof files !== 'object') return '';
+        const keys = ['mp4_480', 'mp4_360', 'mp4_720', 'mp4_240', 'mp4_1080', 'mp4_144'];
+        for (const k of keys) {
+            const u = files[k];
+            if (typeof u === 'string' && u.startsWith('http')) return u;
+        }
+        for (const k of Object.keys(files)) {
+            const u = files[k];
+            if (typeof u === 'string' && u.startsWith('http') && u.includes('.mp4')) return u;
+        }
+        return '';
+    }
+
+    function dedupePhotos(photos) {
+        const seen = new Set();
+        const out = [];
+        for (const p of photos) {
+            const key = (p.urls && p.urls[0]) || '';
+            if (!key || seen.has(key)) continue;
+            seen.add(key);
+            out.push(p);
+        }
+        return out;
+    }
+
+    function extractMediaFromAttachments(attachments) {
+        const media = emptyMedia();
+        if (!Array.isArray(attachments)) return media;
+
+        for (const att of attachments) {
+            if (!att || !att.type) continue;
+
+            if (att.type === 'photo' && att.photo) {
+                const urls = extractUrlsFromPhotoObject(att.photo);
+                if (urls.length) media.photos.push({ urls });
+            } else if (att.type === 'photos' && Array.isArray(att.photos)) {
+                for (const ph of att.photos) {
+                    const urls = extractUrlsFromPhotoObject(ph);
+                    if (urls.length) media.photos.push({ urls });
+                }
+            } else if (att.type === 'video' && att.video) {
+                const v = att.video;
+                const posterUrls = uniqueUrls([
+                    ...extractUrlsFromPhotoObject(v.first_frame),
+                    ...extractUrlsFromPhotoObject(v.image),
+                    ...extractUrlsFromPhotoObject(v)
+                ]);
+                const videoUrl = v.owner_id && v.id ? `https://vk.com/video${v.owner_id}_${v.id}` : '';
+                media.videos.push({
+                    id: v.id || 0,
+                    owner_id: v.owner_id || 0,
+                    title: v.title || 'Видео',
+                    duration: v.duration || 0,
+                    width: v.width || 0,
+                    height: v.height || 0,
+                    url: videoUrl,
+                    posterUrls,
+                    mp4: pickBestMp4(v.files || {})
+                });
+            } else if (att.type === 'link' && att.link) {
+                const l = att.link;
+                const urls = uniqueUrls([...extractUrlsFromPhotoObject(l.photo), ...extractUrlsFromPhotoObject(l.thumb)]);
+                media.links.push({
+                    url: l.url || l.vk_url || '#',
+                    title: l.title || l.url || 'Ссылка',
+                    desc: l.description || l.caption || '',
+                    urls
+                });
+            } else if (att.type === 'doc' && att.doc) {
+                const d = att.doc;
+                const urls = extractUrlsFromPhotoObject(d.preview && d.preview.photo);
+                media.docs.push({
+                    title: d.title || 'Документ',
+                    url: d.url || `https://vk.com/doc${d.owner_id}_${d.id}`,
+                    urls
+                });
+            } else if (att.type === 'graffiti' && att.graffiti) {
+                const urls = extractUrlsFromPhotoObject(att.graffiti);
+                if (urls.length) media.photos.push({ urls });
+            } else if (att.type === 'sticker' && att.sticker) {
+                const s = att.sticker;
+                let urls = extractUrlsFromPhotoObject(s);
+                if (!urls.length && Array.isArray(s.images)) urls = s.images.map(i => i && i.url).filter(Boolean);
+                if (!urls.length && Array.isArray(s.images_with_background)) urls = s.images_with_background.map(i => i && i.url).filter(Boolean);
+                if (urls.length) media.photos.push({ urls: uniqueUrls(urls) });
+            } else if (att.type === 'poll' && att.poll) {
+                const p = att.poll;
+                media.polls.push({
+                    question: p.question || 'Опрос',
+                    answers: (p.answers || []).map(a => ({ text: a.text || '', votes: a.votes || 0 }))
+                });
+            } else if (att.type === 'audio' && att.audio) {
+                const a = att.audio;
+                media.audios.push({ artist: a.artist || '', title: a.title || 'Аудио' });
+            } else if (att.type === 'audio_playlist' && att.audio_playlist) {
+                const ap = att.audio_playlist;
+                media.audios.push({ artist: 'Плейлист', title: `${ap.title || 'Аудиозаписи'} (${ap.count || 0})` });
+            } else if (att.type === 'article' && att.article) {
+                media.simples.push({ title: '📄 ' + (att.article.title || 'Статья'), url: att.article.url || '#' });
+            } else if (att.type === 'page' && att.page) {
+                media.simples.push({ title: '📄 ' + (att.page.title || 'Вики-страница'), url: att.page.view_url || att.page.url || '#' });
+            } else if (att.type === 'market' && att.market) {
+                const m = att.market;
+                media.simples.push({ title: '🛒 ' + (m.title || 'Товар'), url: `https://vk.com/market${m.owner_id}_${m.id}` });
+            } else if (att.type === 'note' && att.note) {
+                media.simples.push({ title: '📝 ' + (att.note.title || 'Заметка'), url: `https://vk.com/note${att.note.owner_id}_${att.note.id}` });
+            }
+        }
+
+        media.photos = dedupePhotos(media.photos);
+        return media;
+    }
+
+    function hasMedia(media) {
+        if (!media) return false;
+        return media.photos.length > 0 || media.videos.length > 0 || media.links.length > 0 ||
+               media.docs.length > 0 || media.audios.length > 0 || media.polls.length > 0 || media.simples.length > 0;
+    }
+
+    // ==================== ЗАГРУЗКА СТЕН ====================
+    function getWallParamsForSource(source) {
+        const params = { count: POSTS_PER_GROUP, filter: 'owner', extended: 1 };
+        const clubMatch = /^club(\d+)$/i.exec(source);
+        if (clubMatch) params.owner_id = -parseInt(clubMatch[1], 10);
+        else params.domain = source;
+        return params;
+    }
+
+    async function loadWallForSource(source) {
+        let res = await vkApi('wall.get', getWallParamsForSource(source));
+
+        if (res.error && (res.error.error_code === 100 || res.error.error_code === 15)) {
+            const fallback = getWallParamsForSource(source);
+            delete fallback.filter;
+            res = await vkApi('wall.get', fallback);
+        }
+        if (res.error && /^club\d+$/i.test(source)) {
+            const fallback = getWallParamsForSource(source);
+            delete fallback.domain;
+            fallback.owner_id = -parseInt(/^club(\d+)$/i.exec(source)[1], 10);
+            res = await vkApi('wall.get', fallback);
+        }
+        if (res.error) return { source, posts: [], error: res.error };
+
+        const response = res.response || {};
+        registerEntities(response);
+        return { source, posts: response.items || [], error: null };
+    }
+
+    async function resolveMetaFallback(source) {
+        try {
+            const screenName = source.replace(/^club(\d+)$/i, '$1');
+            const resolved = await vkApi('utils.resolveScreenName', { screen_name: screenName });
+            if (!resolved.response || !resolved.response.object_id) return null;
+
+            const info = resolved.response;
+            if (info.type === 'group' || info.type === 'page') {
+                const gRes = await vkApi('groups.getById', { group_id: info.object_id, fields: 'photo_100,photo_200' });
+                const group = Array.isArray(gRes.response) ? gRes.response[0] : (gRes.response && gRes.response.groups && gRes.response.groups[0]);
+                if (group) {
+                    GLOBAL_GROUPS[group.id] = group;
+                    return { name: group.name, avatar: group.photo_100 || group.photo_200 || '' };
+                }
+            } else if (info.type === 'user') {
+                const uRes = await vkApi('users.get', { user_ids: info.object_id, fields: 'photo_100,photo_200' });
+                const user = Array.isArray(uRes.response) ? uRes.response[0] : null;
+                if (user) {
+                    GLOBAL_PROFILES[user.id] = user;
+                    return { name: `${user.first_name || ''} ${user.last_name || ''}`.trim(), avatar: user.photo_100 || user.photo_200 || '' };
+                }
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    // ==================== ВКЛАДКИ И МЕТАДАННЫЕ ====================
+    function loadSourceMeta() {
+        try {
+            const raw = localStorage.getItem(SOURCE_META_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    for (const k of Object.keys(parsed)) {
+                        if (parsed[k] && (parsed[k].name || parsed[k].avatar)) {
+                            sourceMeta[k] = parsed[k];
+                        }
+                    }
+                }
+            }
+        } catch (e) {}
+    }
+
+    function saveSourceMeta() {
+        try {
+            localStorage.setItem(SOURCE_META_KEY, JSON.stringify(sourceMeta));
+        } catch (e) {}
+    }
+
+    function renderTabs() {
+        const tabsEl = document.getElementById('tabs');
+        if (!tabsEl) return;
+
+        const favCount = Object.keys(favPosts).length;
+        let html = '';
+
+        html += `<button class="tab no-avatar ${currentFilter === 'all' ? 'active' : ''}" data-source="all"><span class="tab-name">Все</span></button>`;
+
+        for (const src of SOURCES) {
+            const meta = sourceMeta[src] || { name: src, avatar: '' };
+            const active = currentFilter === src ? 'active' : '';
+            const letter = (meta.name || '?').trim().charAt(0).toUpperCase() || '?';
+            const avatarHtml = meta.avatar
+                ? `<img class="tab-avatar" src="${escapeHtml(meta.avatar)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+                : `<span class="tab-avatar-placeholder">${escapeHtml(letter)}</span>`;
+
+            html += `<button class="tab ${active}" data-source="${escapeHtml(src)}">
+                ${avatarHtml}
+                <span class="tab-name">${escapeHtml(meta.name || src)}</span>
+            </button>`;
+        }
+
+        const favLabel = favCount > 0 ? `Избранное (${favCount})` : 'Избранное';
+        html += `<button class="tab no-avatar ${currentFilter === 'favorites' ? 'active' : ''}" data-source="favorites" id="favTab">
+            <span class="tab-heart">❤</span>
+            <span class="tab-name">${favLabel}</span>
+        </button>`;
+
+        tabsEl.innerHTML = html;
+    }
+
+    function updateSourceMetaFromPosts(res, postsNorm) {
+        let updated = false;
+        if (postsNorm.length > 0 && postsNorm[0].mainMeta) {
+            const m = postsNorm[0].mainMeta;
+            if (m && m.name && m.name !== 'Сообщество' && m.name !== 'Пользователь') {
+                const prev = sourceMeta[res.source] || {};
+                if (prev.name !== m.name || prev.avatar !== (m.avatar || '')) {
+                    sourceMeta[res.source] = { name: m.name, avatar: m.avatar || '' };
+                    updated = true;
+                }
+            }
+        }
+        return updated;
+    }
+
+    // ==================== РЕНДЕР ====================
+    function renderImgTag(urls, className, clickable, extraAttr = '') {
+        if (!urls || !urls.length) return '';
+        const src = urls[0];
+        const fallbacks = JSON.stringify(urls.slice(1));
+        const clickAttr = clickable ? `onclick="${clickable}"` : '';
+        return `<img class="${className}" src="${escapeHtml(src)}" data-fallbacks="${escapeHtml(fallbacks)}" data-orig-src="${escapeHtml(src)}" ${extraAttr} referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="handleImgError(this)" ${clickAttr} alt="">`;
+    }
+
+    function renderAvatar(meta, isRepost) {
+        const cls = isRepost ? 'repost-avatar' : 'group-avatar';
+        const phCls = isRepost ? 'repost-avatar-placeholder' : 'group-avatar-placeholder';
+        const letter = (meta.name || '?').trim().charAt(0).toUpperCase() || '?';
+        if (meta.avatar) {
+            return `<img class="${cls}" data-avatar="1" data-letter="${escapeHtml(letter)}" data-placeholder-class="${phCls}" src="${escapeHtml(meta.avatar)}" referrerpolicy="no-referrer" loading="lazy" onerror="replaceAvatarWithPlaceholder(this)" alt="">`;
+        }
+        return `<div class="${phCls}">${escapeHtml(letter)}</div>`;
+    }
+
+    function renderVideoCard(v) {
+        const poster = (v.posterUrls && v.posterUrls.length) ? v.posterUrls[0] : '';
+        const posterFallbacks = JSON.stringify((v.posterUrls || []).slice(1));
+        const durStr = v.duration ? formatDuration(v.duration) : '';
+        const payload = escapeHtml(JSON.stringify({
+            url: v.url || '',
+            poster: poster || '',
+            title: v.title || 'Видео',
+            duration: v.duration || 0,
+            width: v.width || 0,
+            height: v.height || 0,
+            mp4: v.mp4 || ''
+        }));
+
+        return `
+            <div class="video-wrapper" data-video="${payload}">
+                <div class="video-preview" onclick="playVideo(this)">
+                    ${poster
+                        ? `<img class="video-poster" src="${escapeHtml(poster)}" data-fallbacks="${escapeHtml(posterFallbacks)}" data-orig-src="${escapeHtml(poster)}" referrerpolicy="no-referrer" loading="lazy" onerror="handleImgError(this)" alt="">`
+                        : `<div class="video-poster-empty"></div>`
+                    }
+                    <div class="video-play-btn">▶</div>
+                    ${durStr ? `<div class="video-duration">${durStr}</div>` : ''}
+                    <div class="video-title-overlay">${escapeHtml(v.title || 'Видео')}</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderPhotoGallery(photos) {
+        if (!photos || !photos.length) return '';
+
+        if (photos.length === 1) {
+            const urls = photos[0].urls;
+            return `<div class="post-images">
+                ${renderImgTag(urls, 'post-image', 'openSinglePhoto(this)', '')}
+            </div>`;
+        }
+
+        const galleryUrls = photos.map(p => p.urls[0]);
+        const slides = photos.map((p, idx) => `
+            <div class="carousel-slide" data-index="${idx}">
+                ${renderImgTag(p.urls, 'post-image', 'openGalleryFromCarousel(this)', `data-index="${idx}"`)}
+            </div>
+        `).join('');
+
+        return `
+            <div class="carousel-wrap" data-urls="${escapeHtml(JSON.stringify(galleryUrls))}">
+                <div class="post-images carousel">
+                    ${slides}
+                </div>
+                <div class="carousel-counter">1 / ${photos.length}</div>
+                <button class="carousel-arrow left" onclick="scrollCarousel(this, -1)" aria-label="Назад">‹</button>
+                <button class="carousel-arrow right" onclick="scrollCarousel(this, 1)" aria-label="Вперёд">›</button>
+            </div>
+        `;
+    }
+
+    function renderMedia(media) {
+        let html = '';
+        html += renderPhotoGallery(media.photos);
+
+        for (const v of media.videos) html += renderVideoCard(v);
+        for (const l of media.links) {
+            html += `<a class="link-card" href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${l.urls.length ? renderImgTag(l.urls, 'card-thumb', false) : ''}<div class="card-body"><div class="card-title">${escapeHtml(l.title)}</div>${l.desc ? `<div class="card-desc">${escapeHtml(l.desc)}</div>` : ''}</div></a>`;
+        }
+        for (const d of media.docs) {
+            html += `<a class="doc-card" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">${d.urls.length ? renderImgTag(d.urls, 'card-thumb', false) : ''}<div class="card-body"><div class="card-title">📎 ${escapeHtml(d.title)}</div><div class="card-desc">Документ</div></div></a>`;
+        }
+        for (const a of media.audios) {
+            html += `<div class="audio-card">🎵 <span class="audio-title">${escapeHtml([a.artist, a.title].filter(Boolean).join(' — '))}</span></div>`;
+        }
+        for (const p of media.polls) {
+            html += `<div class="poll-card"><div class="poll-question">📊 ${escapeHtml(p.question)}</div>${p.answers.slice(0, 5).map(a => `<div class="poll-answer">• ${escapeHtml(a.text)} (${a.votes})</div>`).join('')}</div>`;
+        }
+        for (const s of media.simples) {
+            html += `<a class="simple-card" href="${escapeHtml(s.url)}" target="_blank" rel="noopener"><div class="card-title">${escapeHtml(s.title)}</div></a>`;
+        }
+        return html;
+    }
+
+    function normalizePost(post, source) {
+        const mainText = (post.text || '').trim();
+        const copyList = Array.isArray(post.copy_history) ? post.copy_history : [];
+        const orig = copyList.length ? copyList[0] : null;
+        const origText = orig ? (orig.text || '').trim() : '';
+        const mainMedia = extractMediaFromAttachments(post.attachments);
+        const origMedia = orig ? extractMediaFromAttachments(orig.attachments) : emptyMedia();
+        const hasMain = mainText.length > 0 || hasMedia(mainMedia);
+        const hasOrig = orig && (origText.length > 0 || hasMedia(origMedia));
+        if (!hasMain && !hasOrig) return null;
+
+        const ownerId = post.owner_id || 0;
+
+        return {
+            id: post.id,
+            owner_id: ownerId,
+            date: post.date || 0,
+            mainText,
+            mainMedia,
+            hasMain,
+            orig,
+            origText,
+            origMedia,
+            hasOrig,
+            origMeta: orig ? getEntityInfo(orig.owner_id) : null,
+            mainMeta: getEntityInfo(ownerId),
+            _source: source
+        };
+    }
+
+    function renderFavButton(key, isLiked) {
+        const label = isLiked ? 'Убрать из избранного' : 'В избранное';
+        return `
+            <button class="fav-btn ${isLiked ? 'liked' : ''}" data-key="${escapeHtml(key)}" aria-label="${label}" title="${label}" onclick="toggleLike('${escapeHtml(key)}', event)">
+                <svg class="fav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </button>
+        `;
+    }
+
+    function isPostNew(p) {
+        return initialLastVisitTs > 0 && p.date > initialLastVisitTs;
+    }
+
+    function renderTextBlock(text, prefix) {
+        if (!text) return '';
+        const html = formatVkText(text);
+        const hasLong = text.length > 240;
+        const cls = hasLong ? 'post-text clamped' : 'post-text';
+        const btn = hasLong
+            ? `<button class="show-more-btn" onclick="togglePostText(this, '${prefix}', event)">Показать полностью</button>`
+            : '';
+        return `<div class="${cls}" data-prefix="${prefix}">${html}</div>${btn}`;
+    }
+
+    function renderPost(p) {
+        const dateStr = formatDate(p.date);
+        const mainTextHtml = renderTextBlock(p.mainText, postKey(p) + '_main');
+        const mainMediaHtml = p.hasMain ? renderMedia(p.mainMedia) : '';
+
+        let repostHtml = '';
+        if (p.hasOrig) {
+            const origMeta = p.origMeta || { name: 'VK', avatar: '' };
+            repostHtml = `<div class="repost-block"><div class="repost-header">${renderAvatar(origMeta, true)}<div class="repost-author">${escapeHtml(origMeta.name)}</div></div>${renderTextBlock(p.origText, postKey(p) + '_orig')}${renderMedia(p.origMedia)}</div>`;
+        }
+
+        const key = postKey(p);
+        const isLiked = !!favPosts[key];
+        const isNew = isPostNew(p);
+
+        return `<div class="post ${isNew ? 'is-new' : ''}" data-key="${escapeHtml(key)}" data-source="${escapeHtml(p._source)}">
+            <div class="post-header">
+                ${renderAvatar(p.mainMeta, false)}
+                <div class="post-header-meta">
+                    <div class="group-name-row">
+                        <div class="group-name">${escapeHtml(p.mainMeta.name)}</div>
+                        ${isNew ? '<span class="new-badge">Новое</span>' : ''}
+                    </div>
+                    <div class="post-date">${dateStr}</div>
+                </div>
+            </div>
+            ${mainTextHtml}
+            ${mainMediaHtml}
+            ${repostHtml}
+            <div class="post-footer">
+                ${renderFavButton(key, isLiked)}
+            </div>
+        </div>`;
+    }
+
+    function initCollapsibleTexts() {
+        const content = document.getElementById('content');
+        if (!content) return;
+
+        content.querySelectorAll('.post-text').forEach(el => {
+            const prefix = el.dataset.prefix;
+            const btn = content.querySelector(`.show-more-btn[onclick*="'${prefix}'"]`);
+            if (!el.classList.contains('clamped')) return;
+            if (el.scrollHeight > el.clientHeight + 3) {
+                if (btn) btn.classList.remove('hidden');
+            } else {
+                el.classList.remove('clamped');
+                if (btn) btn.classList.add('hidden');
+            }
+        });
+    }
+
+    window.togglePostText = function(btn, prefix, ev) {
+        if (ev) ev.stopPropagation();
+        const content = document.getElementById('content');
+        const el = content ? content.querySelector(`.post-text[data-prefix="${prefix}"]`) : null;
+        if (!el) return;
+
+        const isClamped = el.classList.toggle('clamped');
+        btn.textContent = isClamped ? 'Показать полностью' : 'Свернуть';
+    };
+
+    function renderFeed() {
+        const content = document.getElementById('content');
+        const notices = document.getElementById('notices');
+        notices.innerHTML = '';
+
+        const errorSources = Object.keys(sourceErrors);
+        if (errorSources.length > 0 && allLoadedPosts.length > 0 && currentFilter !== 'favorites') {
+            const readable = errorSources.map(k => (sourceMeta[k] && sourceMeta[k].name) || k).join(', ');
+            notices.innerHTML = `<div class="warn-box">Не удалось загрузить: ${escapeHtml(readable)}</div>`;
+        }
+
+        let filtered;
+        if (currentFilter === 'favorites') {
+            filtered = Object.values(favPosts).map(x => x.post);
+            filtered.sort((a, b) => b.date - a.date);
+        } else if (currentFilter === 'all') {
+            filtered = allLoadedPosts;
+        } else {
+            filtered = allLoadedPosts.filter(p => p._source === currentFilter);
+        }
+
+        if (filtered.length === 0) {
+            if (currentFilter === 'favorites') {
+                content.innerHTML = `<div class="warn-box" style="text-align:center">В избранном пока пусто. Нажмите на сердце под постом, чтобы сохранить его сюда.</div>`;
+                return;
+            }
+            const firstError = Object.values(sourceErrors)[0];
+            content.innerHTML = firstError
+                ? `<div class="error-box"><strong>Ошибка VK API:</strong> ${escapeHtml(firstError.error_msg || 'неизвестная ошибка')}<br><small>Код ошибки: ${escapeHtml(String(firstError.error_code || ''))}</small></div>`
+                : `<div class="error-box">Постов не найдено.</div>`;
+            return;
+        }
+
+        content.innerHTML = filtered.map(renderPost).join('');
+        initCollapsibleTexts();
+    }
+
+    // ==================== ИЗБРАННОЕ ====================
+    function loadFavorites() {
+        try {
+            const raw = localStorage.getItem(FAV_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    favPosts = parsed;
+                }
+            }
+        } catch (e) {
+            favPosts = {};
+        }
+    }
+
+    function saveFavorites() {
+        try {
+            localStorage.setItem(FAV_KEY, JSON.stringify(favPosts));
+        } catch (e) {}
+    }
+
+    window.toggleLike = function(key, ev) {
+        if (ev) ev.stopPropagation();
+
+        let post = allLoadedPosts.find(p => postKey(p) === key);
+        if (!post && favPosts[key]) post = favPosts[key].post;
+        if (!post) return;
+
+        if (favPosts[key]) {
+            delete favPosts[key];
+        } else {
+            favPosts[key] = { post: JSON.parse(JSON.stringify(post)), likedAt: Date.now() };
+        }
+
+        saveFavorites();
+        renderTabs();
+
+        const isLiked = !!favPosts[key];
+        const label = isLiked ? 'Убрать из избранного' : 'В избранное';
+
+        document.querySelectorAll(`.fav-btn[data-key="${key}"]`).forEach(btn => {
+            btn.classList.toggle('liked', isLiked);
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('title', label);
+        });
+
+        if (currentFilter === 'favorites') {
+            renderFeed();
+        }
+    };
+
+    // ==================== ОДИНОЧНОЕ ФОТО ====================
+    window.openSinglePhoto = function(img) {
+        if (!img || !img.src) return;
+        const lb = document.getElementById('singleLightbox');
+        const imgEl = document.getElementById('singleLightboxImg');
+        imgEl.src = img.src;
+        lb.classList.remove('hidden');
+    };
+
+    window.closeSinglePhoto = function() {
+        const lb = document.getElementById('singleLightbox');
+        lb.classList.add('hidden');
+        document.getElementById('singleLightboxImg').src = '';
+    };
+
+    // ==================== КАРУСЕЛЬ И ГАЛЕРЕЯ (2+ ФОТО) ====================
+    window.scrollCarousel = function(btn, dir) {
+        const wrap = btn.closest('.carousel-wrap');
+        if (!wrap) return;
+        const scroller = wrap.querySelector('.post-images.carousel');
+        if (!scroller) return;
+        scroller.scrollBy({ left: dir * scroller.clientWidth, behavior: 'smooth' });
+    };
+
+    window.openGalleryFromCarousel = function(img) {
+        const wrap = img.closest('.carousel-wrap');
+        const slide = img.closest('.carousel-slide');
+        if (!wrap) return;
+        let urls = [];
+        try { urls = JSON.parse(wrap.dataset.urls || '[]'); } catch (e) {}
+        const idx = slide ? parseInt(slide.dataset.index || '0', 10) : 0;
+        if (!urls.length) urls = [img.src];
+        openGallery(urls, isNaN(idx) ? 0 : idx);
+    };
+
+    let galleryUrls = [];
+    let galleryIndex = 0;
+
+    function openGallery(urls, index) {
+        if (!urls || !urls.length) return;
+        if (urls.length === 1) {
+            const lb = document.getElementById('singleLightbox');
+            document.getElementById('singleLightboxImg').src = urls[0];
+            lb.classList.remove('hidden');
+            return;
+        }
+
+        galleryUrls = urls;
+        galleryIndex = Math.max(0, Math.min(index || 0, urls.length - 1));
+
+        const lb = document.getElementById('lightbox');
+        const scroller = document.getElementById('lbScroller');
+        const counter = document.getElementById('lbCounter');
+        const prevBtn = document.getElementById('lbPrev');
+        const nextBtn = document.getElementById('lbNext');
+
+        scroller.innerHTML = urls.map(u => `<div class="lb-slide"><img src="${escapeHtml(u)}" alt=""></div>`).join('');
+        counter.textContent = `${galleryIndex + 1} / ${urls.length}`;
+
+        prevBtn.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+
+        lb.classList.remove('hidden');
+
+        requestAnimationFrame(() => {
+            scroller.scrollLeft = galleryIndex * scroller.clientWidth;
+        });
+    }
+
+    window.closeGallery = function() {
+        const lb = document.getElementById('lightbox');
+        lb.classList.add('hidden');
+        document.getElementById('lbScroller').innerHTML = '';
+    };
+
+    window.galleryNav = function(dir) {
+        const scroller = document.getElementById('lbScroller');
+        if (!scroller || galleryUrls.length <= 1) return;
+        const target = Math.max(0, Math.min(galleryIndex + dir, galleryUrls.length - 1));
+        scroller.scrollTo({ left: target * scroller.clientWidth, behavior: 'smooth' });
+    };
+
+    document.getElementById('lbScroller').addEventListener('scroll', function() {
+        const scroller = this;
+        if (!galleryUrls.length || !scroller.clientWidth) return;
+        const idx = Math.round(scroller.scrollLeft / scroller.clientWidth);
+        if (idx !== galleryIndex && idx >= 0 && idx < galleryUrls.length) {
+            galleryIndex = idx;
+            document.getElementById('lbCounter').textContent = `${idx + 1} / ${galleryUrls.length}`;
+        }
+    });
+
+    document.addEventListener('scroll', function(e) {
+        const el = e.target;
+        if (!el || !el.classList || !el.classList.contains('carousel')) return;
+        const wrap = el.closest('.carousel-wrap');
+        if (!wrap || !el.clientWidth) return;
+        const idx = Math.round(el.scrollLeft / el.clientWidth) + 1;
+        const counter = wrap.querySelector('.carousel-counter');
+        if (counter) counter.textContent = `${idx} / ${el.children.length}`;
+    }, true);
+
+    // ==================== ВИДЕО / МОДАЛЬНЫЙ ПЛЕЕР ====================
+    let activeVideoInfo = null;
+
+    function computeFitBox(w, h) {
+        const vw = Math.max(200, window.innerWidth - 16);
+        const vh = Math.max(200, window.innerHeight - 76);
+        let width = Number(w) || 16;
+        let height = Number(h) || 9;
+        let ratio = width / height;
+        if (!isFinite(ratio) || ratio <= 0) ratio = 16 / 9;
+        ratio = Math.min(Math.max(ratio, 0.42), 2.4);
+
+        let boxW, boxH;
+        if (ratio < 1) {
+            boxH = vh;
+            boxW = boxH * ratio;
+            if (boxW > vw) { boxW = vw; boxH = boxW / ratio; }
+        } else {
+            boxW = vw;
+            boxH = boxW / ratio;
+            if (boxH > vh) { boxH = vh; boxW = boxH * ratio; }
+        }
+        return { width: Math.round(boxW), height: Math.round(boxH) };
+    }
+
+    function extractIframeSrc(html) {
+        if (!html) return '';
+        const m = /<iframe[^>]+src=["']([^"']+)["']/i.exec(html);
+        if (!m) return '';
+        let src = m[1].replace(/&amp;/g, '&');
+        if (src.startsWith('//')) src = 'https:' + src;
+        return src;
+    }
+
+    function buildEmbedUrl(baseUrl) {
+        try {
+            const u = new URL(baseUrl);
+            u.searchParams.delete('autoplay');
+            u.searchParams.set('js_api', '1');
+            u.searchParams.set('mobile', '1');
+            if (!u.searchParams.has('hd')) u.searchParams.set('hd', '2');
+            return u.toString();
+        } catch (e) {
+            return baseUrl;
+        }
+    }
+
+    async function tryExtractDirectMp4(iframeSrc) {
+        if (!iframeSrc) return '';
+        const proxies = [
+            'https://api.allorigins.win/raw?url=' + encodeURIComponent(iframeSrc),
+            'https://corsproxy.io/?' + encodeURIComponent(iframeSrc)
+        ];
+        const fetchWithTimeout = (url, ms) => Promise.race([
+            fetch(url).then(r => r.ok ? r.text() : Promise.reject(new Error('http ' + r.status))),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))
+        ]);
+
+        let html = '';
+        try {
+            html = await Promise.any(proxies.map(p => fetchWithTimeout(p, 2000)));
+        } catch (e) {
+            return '';
+        }
+        if (!html) return '';
+
+        const normalized = html.replace(/\\\//g, '/').replace(/\\u0026/g, '&').replace(/&amp;/g, '&');
+        const candidates = [];
+        const regexList = [
+            /"(?:md_url_mp4_|url_mp4_|mp4_)(\d{3,4})"\s*:\s*"([^"]+)"/g,
+            /"(?:url|md_url)(\d{3,4})"\s*:\s*"([^"]+\.mp4[^"]*)"/g,
+            /(https?:\/\/[^"'\s<>]+\.mp4[^"'\s<>]*)/g
+        ];
+
+        for (const rx of regexList) {
+            let m;
+            while ((m = rx.exec(normalized)) !== null) {
+                let quality = 0, url = '';
+                if (m.length >= 3 && /^\d+$/.test(m[1])) {
+                    quality = parseInt(m[1], 10);
+                    url = m[2];
+                } else {
+                    url = m[1];
+                    const qm = /(?:mp4_|url)(\d{3,4})/i.exec(url) || /(\d{3,4})p?\.mp4/i.exec(url);
+                    quality = qm ? parseInt(qm[1], 10) : 480;
+                }
+                if (url && url.startsWith('http') && !candidates.some(c => c.url === url)) {
+                    candidates.push({ quality, url });
+                }
+            }
+        }
+        if (!candidates.length) return '';
+        const pref = [720, 480, 360, 240, 1080];
+        candidates.sort((a, b) => {
+            const ia = pref.indexOf(a.quality);
+            const ib = pref.indexOf(b.quality);
+            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        });
+        return candidates[0].url;
+    }
+
+    window.playVideo = function(previewEl) {
+        const wrapper = previewEl.closest('.video-wrapper');
+        if (!wrapper) return;
+        let info = {};
+        try { info = JSON.parse(wrapper.dataset.video || '{}'); } catch (e) {}
+        openVideoModal(info);
+    };
+
+    function openVideoModal(info) {
+        activeVideoInfo = info;
+        const modal = document.getElementById('videoModal');
+        const titleEl = document.getElementById('vmTitle');
+        const stage = document.getElementById('vmStage');
+
+        titleEl.textContent = info.title || 'Видео';
+        stage.innerHTML = `<div class="vm-spinner-box"><div class="spinner" style="margin:0"></div><div>Загрузка видео...</div></div>`;
+        modal.classList.remove('hidden');
+
+        if (info.mp4) {
+            mountNativeVideo(info.mp4, info, () => fallbackToOembed(info));
+        } else {
+            fallbackToOembed(info);
+        }
+    }
+
+    function closeVideoModal() {
+        const modal = document.getElementById('videoModal');
+        const stage = document.getElementById('vmStage');
+        stage.innerHTML = '';
+        modal.classList.add('hidden');
+        activeVideoInfo = null;
+    }
+
+    async function fallbackToOembed(info) {
+        const stage = document.getElementById('vmStage');
+        if (!info.url) {
+            stage.innerHTML = `<div class="vm-error">Ссылка на видео недоступна.</div>`;
+            return;
+        }
+
+        try {
+            const res = await vkApi('video.getOembed', { url: info.url, maxwidth: 1280 });
+            if (res.error || !res.response || !res.response.html) {
+                throw new Error((res.error && res.error.error_msg) || 'Не удалось получить плеер');
+            }
+
+            const iframeSrc = extractIframeSrc(res.response.html);
+            if (!iframeSrc) throw new Error('Нет ссылки на плеер');
+
+            const dims = { w: res.response.width || info.width || 16, h: res.response.height || info.height || 9 };
+
+            const directMp4 = await tryExtractDirectMp4(iframeSrc);
+            if (directMp4 && activeVideoInfo === info) {
+                mountNativeVideo(directMp4, info, () => mountVkIframe(iframeSrc, info, dims));
+            } else if (activeVideoInfo === info) {
+                mountVkIframe(iframeSrc, info, dims);
+            }
+        } catch (err) {
+            if (activeVideoInfo !== info) return;
+            stage.innerHTML = `<div class="vm-error">Не удалось воспроизвести видео.<br><a href="${escapeHtml(info.url)}" target="_blank" rel="noopener">Открыть видео во ВКонтакте →</a></div>`;
+        }
+    }
+
+    function mountNativeVideo(src, info, onFail) {
+        const stage = document.getElementById('vmStage');
+        stage.innerHTML = '';
+
+        const video = document.createElement('video');
+        video.className = 'vm-player-native';
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.preload = 'auto';
+        video.referrerPolicy = 'no-referrer';
+        video.muted = false;
+        video.defaultMuted = false;
+        video.volume = 1;
+        video.removeAttribute('muted');
+
+        if (info.poster) video.poster = info.poster;
+        video.src = src;
+
+        let failed = false;
+        const timer = setTimeout(() => {
+            if (!failed && video.readyState < 2) handleFail();
+        }, 4000);
+
+        function handleFail() {
+            if (failed) return;
+            failed = true;
+            clearTimeout(timer);
+            try { video.pause(); } catch (e) {}
+            if (video.parentNode) video.parentNode.removeChild(video);
+            onFail();
+        }
+
+        function showTapToPlay() {
+            if (!stage || stage.querySelector('.vm-play-overlay')) return;
+            const btn = document.createElement('button');
+            btn.className = 'vm-play-overlay';
+            btn.type = 'button';
+            btn.setAttribute('aria-label', 'Воспроизвести');
+            btn.innerHTML = '▶';
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                btn.remove();
+                video.muted = false;
+                video.volume = 1;
+                const p2 = video.play();
+                if (p2 && typeof p2.catch === 'function') {
+                    p2.catch(() => handleFail());
+                }
+            });
+            stage.appendChild(btn);
+        }
+
+        video.onerror = handleFail;
+        video.onloadedmetadata = () => clearTimeout(timer);
+        video.oncanplay = () => clearTimeout(timer);
+
+        stage.appendChild(video);
+
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(err => {
+                if (err && err.name === 'NotAllowedError') {
+                    clearTimeout(timer);
+                    showTapToPlay();
+                }
+            });
+        }
+    }
+
+    function mountVkIframe(iframeSrc, info, dims) {
+        const stage = document.getElementById('vmStage');
+        stage.innerHTML = '';
+
+        const w = (info.width && info.height) ? info.width : (dims ? dims.w : 16);
+        const h = (info.width && info.height) ? info.height : (dims ? dims.h : 9);
+        const box = computeFitBox(w, h);
+
+        const container = document.createElement('div');
+        container.className = 'vm-player-fit';
+        container.style.width = box.width + 'px';
+        container.style.height = box.height + 'px';
+
+        const iframe = document.createElement('iframe');
+        iframe.src = buildEmbedUrl(iframeSrc);
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allowfullscreen', 'true');
+        iframe.setAttribute('webkitallowfullscreen', 'true');
+        iframe.setAttribute('mozallowfullscreen', 'true');
+        iframe.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
+        iframe.setAttribute('referrerpolicy', 'no-referrer');
+
+        container.appendChild(iframe);
+        stage.appendChild(container);
+    }
+
+    document.getElementById('vmClose').addEventListener('click', closeVideoModal);
+
+    // ==================== ОШИБКИ ИЗОБРАЖЕНИЙ ====================
+    window.handleImgError = function(img) {
+        let fallbacks = [];
+        try { fallbacks = JSON.parse(img.dataset.fallbacks || '[]'); } catch (e) {}
+        if (fallbacks.length > 0) {
+            const next = fallbacks.shift();
+            img.dataset.fallbacks = JSON.stringify(fallbacks);
+            img.src = next;
+            return;
+        }
+        if (!img.dataset.proxyTried) {
+            img.dataset.proxyTried = '1';
+            const orig = img.dataset.origSrc || img.src;
+            img.src = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(orig);
+            return;
+        }
+        img.onerror = null;
+        if (img.classList.contains('video-poster')) { img.style.display = 'none'; return; }
+        if (img.dataset.avatar === '1') replaceAvatarWithPlaceholder(img);
+        else {
+            const ph = document.createElement('div');
+            ph.className = 'img-failed';
+            ph.textContent = 'Фото недоступно';
+            if (img.parentNode) img.parentNode.insertBefore(ph, img);
+            img.remove();
+        }
+    };
+
+    window.replaceAvatarWithPlaceholder = function(img) {
+        const letter = img.dataset.letter || '?';
+        const phCls = img.dataset.placeholderClass || 'group-avatar-placeholder';
+        const div = document.createElement('div');
+        div.className = phCls;
+        div.textContent = letter;
+        if (img.parentNode) img.parentNode.replaceChild(div, img);
+    };
+
+    // ==================== ПРОКРУТКА И «НАВЕРХ» ====================
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.scrollToTop = scrollToTop;
+
+    function updateBackToTopVisibility() {
+        const btn = document.getElementById('backToTop');
+        if (!btn) return;
+        if (window.scrollY > 420) btn.classList.remove('hidden');
+        else btn.classList.add('hidden');
+    }
+
+    window.addEventListener('scroll', () => {
+        updateBackToTopVisibility();
+        if (currentFilter) {
+            scrollPositions[currentFilter] = window.scrollY;
+        }
+    }, { passive: true });
+
+    function restoreScrollForCurrentFilter() {
+        const pos = scrollPositions[currentFilter] || 0;
+        window.scrollTo(0, pos);
+        updateBackToTopVisibility();
+    }
+
+    // ==================== ЗАГРУЗКА ЛЕНТЫ ====================
+    function setUpdateStatusFromTs(tsMs) {
+        const el = document.getElementById('updateStatus');
+        if (!el) return;
+        if (tsMs) {
+            el.textContent = `Обновлено в ${formatClock(tsMs)}`;
+        }
+    }
+
+    async function loadFeed(isManualRefresh) {
+        const loader = document.getElementById('loader');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const statusEl = document.getElementById('updateStatus');
+
+        if (!vkToken) {
+            loader.classList.add('hidden');
+            refreshBtn.disabled = true;
+            if (statusEl) statusEl.textContent = 'Введите токен VK API';
+            showTokenPanel(true);
+            return;
+        }
+        refreshBtn.disabled = false;
+
+        const hasContent = allLoadedPosts.length > 0;
+        if (!hasContent) {
+            loader.classList.remove('hidden');
+        } else {
+            loader.classList.add('hidden');
+        }
+
+        refreshBtn.classList.add('loading');
+        refreshBtn.disabled = true;
+        if (statusEl) {
+            statusEl.textContent = isManualRefresh ? 'Обновление...' : 'Загрузка...';
+        }
+
+        allLoadedPosts = [];
+        sourceErrors = {};
+
+        try {
+            const results = await Promise.all(SOURCES.map(src => loadWallForSource(src)));
+            let metaUpdated = false;
+
+            for (const res of results) {
+                if (res.error) {
+                    sourceErrors[res.source] = res.error;
+                    continue;
+                }
+                const sourcePosts = [];
+                for (const post of res.posts) {
+                    const norm = normalizePost(post, res.source);
+                    if (norm) {
+                        sourcePosts.push(norm);
+                        allLoadedPosts.push(norm);
+                    }
+                }
+                if (updateSourceMetaFromPosts(res, sourcePosts)) metaUpdated = true;
+            }
+
+            for (const res of results) {
+                if (res.error) continue;
+                const posts = allLoadedPosts.filter(p => p._source === res.source);
+                if (posts.length > 0) {
+                    const meta = posts[0].mainMeta;
+                    if (!meta.avatar || meta.name === 'Сообщество' || meta.name === 'Пользователь' || !sourceMeta[res.source] || !sourceMeta[res.source].avatar) {
+                        const resolved = await resolveMetaFallback(res.source);
+                        if (resolved) {
+                            for (const p of posts) p.mainMeta = { ...p.mainMeta, ...resolved };
+                            sourceMeta[res.source] = { name: resolved.name, avatar: resolved.avatar || '' };
+                            metaUpdated = true;
+                        }
+                    }
+                }
+            }
+
+            if (metaUpdated) saveSourceMeta();
+
+            allLoadedPosts.sort((a, b) => b.date - a.date);
+
+            let favChanged = false;
+            for (const p of allLoadedPosts) {
+                const k = postKey(p);
+                if (favPosts[k]) {
+                    favPosts[k].post = JSON.parse(JSON.stringify(p));
+                    favChanged = true;
+                }
+            }
+            if (favChanged) saveFavorites();
+
+            const nowMs = Date.now();
+            if (allLoadedPosts.length > 0) {
+                try {
+                    localStorage.setItem(FEED_CACHE_KEY, JSON.stringify({
+                        ts: nowMs,
+                        posts: allLoadedPosts,
+                        errors: sourceErrors
+                    }));
+                } catch (e) {}
+            }
+
+            setUpdateStatusFromTs(nowMs);
+        } catch (err) {
+            console.error('Критическая ошибка:', err);
+            sourceErrors['network'] = { error_code: 'NET', error_msg: err.message || 'Сетевая ошибка' };
+            if (statusEl) statusEl.textContent = 'Ошибка обновления';
+        } finally {
+            loader.classList.add('hidden');
+            refreshBtn.classList.remove('loading');
+            refreshBtn.disabled = false;
+            renderTabs();
+            renderFeed();
+            restoreScrollForCurrentFilter();
+        }
+    }
+
+    function showTokenPanel(show) {
+        const panel = document.getElementById('tokenPanel');
+        if (!panel) return;
+        panel.classList.toggle('hidden', !show);
+        if (show) {
+            const input = document.getElementById('tokenInput');
+            input.value = vkToken;
+            input.focus();
+        }
+    }
+
+    function saveVkToken() {
+        const input = document.getElementById('tokenInput');
+        vkToken = input.value.trim();
+        try {
+            if (vkToken) localStorage.setItem(VK_TOKEN_KEY, vkToken);
+            else localStorage.removeItem(VK_TOKEN_KEY);
+        } catch (e) {}
+        if (!vkToken) {
+            showTokenPanel(true);
+            document.getElementById('updateStatus').textContent = 'Введите токен VK API';
+            return;
+        }
+        showTokenPanel(false);
+        loadFeed(true);
+    }
+
+    // ==================== СТАРТ ====================
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFavorites();
+        loadSourceMeta();
+
+        try {
+            const storedVisit = localStorage.getItem(LAST_VISIT_KEY);
+            if (storedVisit) {
+                initialLastVisitTs = parseInt(storedVisit, 10) || 0;
+            }
+            localStorage.setItem(LAST_VISIT_KEY, String(Math.floor(Date.now() / 1000)));
+        } catch (e) {}
+
+        renderTabs();
+
+        let hasCache = false;
+        try {
+            const cached = localStorage.getItem(FEED_CACHE_KEY);
+            if (cached) {
+                const parsed = JSON.parse(cached);
+                if (parsed && Array.isArray(parsed.posts) && parsed.posts.length) {
+                    allLoadedPosts = parsed.posts;
+                    sourceErrors = parsed.errors || {};
+                    hasCache = true;
+                    if (parsed.ts) setUpdateStatusFromTs(parsed.ts);
+                    renderFeed();
+                }
+            }
+        } catch (e) {}
+
+        if (!hasCache) {
+            document.getElementById('loader').classList.remove('hidden');
+        }
+
+        document.getElementById('tabs').addEventListener('click', (e) => {
+            const btn = e.target.closest('.tab');
+            if (!btn) return;
+            const newFilter = btn.dataset.source;
+            if (!newFilter || newFilter === currentFilter) return;
+
+            scrollPositions[currentFilter] = window.scrollY;
+
+            currentFilter = newFilter;
+            renderTabs();
+            renderFeed();
+            restoreScrollForCurrentFilter();
+        });
+
+        document.getElementById('refreshBtn').addEventListener('click', () => loadFeed(true));
+        document.getElementById('tokenBtn').addEventListener('click', () => {
+            showTokenPanel(document.getElementById('tokenPanel').classList.contains('hidden'));
+        });
+        document.getElementById('saveTokenBtn').addEventListener('click', saveVkToken);
+        document.getElementById('tokenInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') saveVkToken();
+        });
+
+        loadFeed(false);
+    });
+</script>
+</body>
+</html>

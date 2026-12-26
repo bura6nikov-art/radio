@@ -61,6 +61,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .mark{font-size:22px;color:var(--accent)}
 
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;opacity:.7}
+#feedFrame{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:1}
 [hidden]{display:none!important}
 .shade{position:fixed;inset:0;background:var(--shade);z-index:10}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;max-width:640px;max-height:92vh;overflow-y:auto;margin:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:0 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:.28s}
@@ -92,7 +93,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 @keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:4px;width:min(300px,calc(100% - 32px));padding:6px;border-radius:99px;background:var(--card);background:color-mix(in srgb,var(--card) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:1px solid #ffffff55;box-shadow:0 8px 30px #0003}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:4px;width:min(360px,calc(100% - 32px));padding:6px;border-radius:99px;background:var(--card);background:color-mix(in srgb,var(--card) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:1px solid #ffffff55;box-shadow:0 8px 30px #0003}
 .bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:99px;color:var(--muted);font-size:12px;font-weight:700}
 .bar button.on{color:var(--accent);background:var(--active);box-shadow:inset 0 1px 0 #fff6}
 .mini-player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;width:min(640px,calc(100% - 32px));padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #0003}
@@ -222,6 +223,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
     <a class="more" href="https://azbyka.ru/days/calendar" target="_blank" rel="noopener">Открыть на «Азбуке веры» ›</a>
   </div>
 </section>
+<iframe id="feedFrame" title="Лента VK" data-src="feed.html" hidden></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
@@ -231,6 +233,7 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 <nav class="bar" aria-label="Разделы">
   <button data-tab="radio" class="on" aria-current="page">Радио</button>
   <button data-tab="calendar">Календарь</button>
+  <button data-tab="feed">Лента</button>
 </nav>
 
 <div class="shade" id="shade" hidden></div>
@@ -280,6 +283,7 @@ var ICONS = {
   drop: 'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',
   next: 'M5 12h14M13 6l6 6-6 6',
   wave: 'M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M12 12h.01',
+  feed: 'M4 5h16v14H4zM4 9h16M8 13h8M8 16h5',
   play: 'M8 5l11 7-11 7z', pause: 'M8 5v14M16 5v14', stop: 'M6 6l12 12M18 6L6 18',
   up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6',
   vol: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
@@ -843,11 +847,14 @@ document.addEventListener('visibilitychange', function () {
   if (!document.hidden && !el('calendar').hidden) loadCalendar();
 });
 
-var tabIcons = { radio: 'wave', calendar: 'calendar' };
+var tabIcons = { radio: 'wave', calendar: 'calendar', feed: 'feed' };
 function showTab(tab) {
   el('list').hidden = tab !== 'radio';
   el('hero').hidden = tab !== 'radio';
   el('calendar').hidden = tab !== 'calendar';
+  var feedFrame = el('feedFrame');
+  feedFrame.hidden = tab !== 'feed';
+  if (tab === 'feed' && !feedFrame.getAttribute('src')) feedFrame.setAttribute('src', feedFrame.getAttribute('data-src'));
   el('miniPlayer').hidden = tab !== 'calendar';
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     var on = b.dataset.tab === tab;
