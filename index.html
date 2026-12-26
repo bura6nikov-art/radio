@@ -1301,6 +1301,10 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         .vm-spacer{flex:1}
         .vm-close{width:44px;height:44px}
         @media (max-width:340px){.vm-volume{display:none}}
+
+        .vm-native-cover{position:absolute;left:0;right:0;bottom:0;height:64px;background:#111;z-index:2}
+        .vm-ended{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#000;color:#fff}
+        .vm-replay{padding:12px 20px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font:800 15px system-ui,Roboto,sans-serif;cursor:pointer}
     &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -2306,6 +2310,8 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     // ==================== ВИДЕО / МОДАЛЬНЫЙ ПЛЕЕР ====================
     let activeVideoInfo = null;
     let activeNativeVideo = null;
+    let activeVkPlayer = null;
+    let vkPlayerApiPromise = null;
 
     function computeFitBox(w, h) {
         const vw = Math.max(200, window.innerWidth - 16);
@@ -2440,6 +2446,10 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             try { activeNativeVideo.pause(); } catch (e) {}
             activeNativeVideo = null;
         }
+        if (activeVkPlayer) {
+            activeVkPlayer.destroy();
+            activeVkPlayer = null;
+        }
         document.getElementById(&#x27;vmControls&#x27;).hidden = true;
         activeVideoInfo = info;
         const modal = document.getElementById(&#x27;videoModal&#x27;);
@@ -2470,6 +2480,10 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         if (activeNativeVideo) {
             try { activeNativeVideo.pause(); } catch (e) {}
             activeNativeVideo = null;
+        }
+        if (activeVkPlayer) {
+            activeVkPlayer.destroy();
+            activeVkPlayer = null;
         }
         document.getElementById(&#x27;vmControls&#x27;).hidden = true;
         if (document.fullscreenElement) {
@@ -2664,6 +2678,72 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         }
     }
 
+    function loadVkPlayerApi() {
+        if (window.VK &amp;&amp; VK.VideoPlayer) return Promise.resolve();
+        if (vkPlayerApiPromise) return vkPlayerApiPromise;
+        vkPlayerApiPromise = new Promise(function (resolve, reject) {
+            const script = document.createElement(&#x27;script&#x27;);
+            script.src = &#x27;https://vk.com/js/api/videoplayer.js&#x27;;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+        });
+        return vkPlayerApiPromise;
+    }
+
+    function createVkVideoAdapter(player) {
+        const events = VK.VideoPlayer.Events;
+        const eventMap = {
+            timeupdate: [events.TIMEUPDATE],
+            durationchange: [events.TIMEUPDATE],
+            play: [events.STARTED, events.RESUMED],
+            pause: [events.PAUSED],
+            volumechange: [events.VOLUMECHANGE],
+            ended: [events.ENDED],
+            loadedmetadata: [events.INITED]
+        };
+        return {
+            get paused() { return player.getState() !== VK.VideoPlayer.States.PLAYING; },
+            get duration() { return player.getDuration() || 0; },
+            get currentTime() { return player.getCurrentTime() || 0; },
+            set currentTime(value) { player.seek(value); },
+            get muted() { return player.isMuted(); },
+            set muted(value) { if (value) player.mute(); else player.unmute(); },
+            get volume() { return player.getVolume(); },
+            set volume(value) { player.setVolume(value); },
+            play() { player.play(); return Promise.resolve(); },
+            pause() { player.pause(); },
+            addEventListener(name, callback) {
+                (eventMap[name] || []).forEach(function (eventName) { player.on(eventName, callback); });
+            },
+            webkitEnterFullscreen() { player.setFullscreenState(true); }
+        };
+    }
+
+    function showVkEndedScreen(player, container, finished) {
+        const stage = document.getElementById(&#x27;vmStage&#x27;);
+        if (stage.querySelector(&#x27;.vm-ended&#x27;)) return;
+        try { player.pause(); } catch (e) {}
+        container.style.visibility = &#x27;hidden&#x27;;
+        const box = document.createElement(&#x27;div&#x27;);
+        box.className = &#x27;vm-ended&#x27;;
+        const text = document.createElement(&#x27;div&#x27;);
+        text.textContent = finished ? &#x27;Видео завершено&#x27; : &#x27;Пауза&#x27;;
+        const replay = document.createElement(&#x27;button&#x27;);
+        replay.type = &#x27;button&#x27;;
+        replay.className = &#x27;vm-replay&#x27;;
+        replay.textContent = finished ? &#x27;Смотреть снова&#x27; : &#x27;Продолжить&#x27;;
+        replay.onclick = function () {
+            box.remove();
+            container.style.visibility = &#x27;visible&#x27;;
+            if (finished) player.seek(0);
+            player.play();
+        };
+        box.appendChild(text);
+        box.appendChild(replay);
+        stage.appendChild(box);
+    }
+
     function mountVkIframe(iframeSrc, info, dims) {
         const stage = document.getElementById(&#x27;vmStage&#x27;);
         document.getElementById(&#x27;vmControls&#x27;).hidden = true;
@@ -2687,9 +2767,32 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         iframe.setAttribute(&#x27;mozallowfullscreen&#x27;, &#x27;true&#x27;);
         iframe.setAttribute(&#x27;allow&#x27;, &#x27;autoplay; encrypted-media; fullscreen; picture-in-picture&#x27;);
         iframe.setAttribute(&#x27;referrerpolicy&#x27;, &#x27;no-referrer&#x27;);
-
         container.appendChild(iframe);
+
+        const nativeCover = document.createElement(&#x27;div&#x27;);
+        nativeCover.className = &#x27;vm-native-cover&#x27;;
+        container.appendChild(nativeCover);
         stage.appendChild(container);
+
+        loadVkPlayerApi().then(function () {
+            if (activeVideoInfo !== info) return;
+            const player = VK.VideoPlayer(iframe);
+            activeVkPlayer = player;
+            const adapter = createVkVideoAdapter(player);
+            activeNativeVideo = adapter;
+            bindNativeVideoControls(adapter);
+            player.on(VK.VideoPlayer.Events.ENDED, function () {
+                showVkEndedScreen(player, container, true);
+            });
+            player.on(VK.VideoPlayer.Events.RECOMMENDATIONS_LOADED, function () {
+                const finished = player.getState() === VK.VideoPlayer.States.ENDED;
+                showVkEndedScreen(player, container, finished);
+            });
+            player.play();
+        }).catch(function () {
+            if (activeVideoInfo !== info) return;
+            stage.innerHTML = `&lt;div class=&quot;vm-error&quot;&gt;Не удалось инициализировать плеер.&lt;br&gt;&lt;a href=&quot;${escapeHtml(info.url)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Открыть видео во ВКонтакте →&lt;/a&gt;&lt;/div&gt;`;
+        });
     }
 
     document.getElementById(&#x27;vmClose&#x27;).addEventListener(&#x27;click&#x27;, closeVideoModal);
@@ -2917,7 +3020,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     });
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
+&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
