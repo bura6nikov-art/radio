@@ -2712,7 +2712,9 @@ img{display:block;max-width:100%;margin:1em auto}
 .theme-pill.on{outline:2px solid var(--fg);outline-offset:2px}
 .reader-options{display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
 .font-block{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
-.font-choice{padding:0;border:0;border-radius:0;text-align:left;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.font-choice{padding:0;border:0;border-radius:0;text-align:left;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transform-origin:center}
+.font-choice *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.font-choice:focus:not(:focus-visible){outline:none}
 .font-name{font:28px/1.1 L,Georgia,serif;color:var(--fg)}
 .font-hint{font:12px I,system-ui,sans-serif;color:var(--mut)}
 .size-stepper{position:relative;display:grid;grid-template-columns:1fr 1px 1fr;width:150px;border:1px solid var(--fg);border-radius:999px;overflow:hidden}
@@ -2783,6 +2785,21 @@ function changeFont(direction){
   const next=current&lt;0?0:(current+direction+FONTS.length)%FONTS.length;
   S.font=FONTS[next].id;look();save()
 }
+function fontFeedback(choice,direction,swipe){
+  if(typeof navigator!==&#x27;undefined&#x27;&amp;&amp;navigator.vibrate)navigator.vibrate(swipe?[12,30,12]:12);
+  const reduced=typeof window!==&#x27;undefined&#x27;&amp;&amp;window.matchMedia&amp;&amp;window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches;
+  if(!choice||!choice.animate||reduced)return;
+  const offset=swipe?-direction*18:0;
+  const frames=swipe?[
+    {transform:&#x27;translateX(0) scale(1)&#x27;,opacity:1},
+    {transform:&#x27;translateX(&#x27;+offset+&#x27;px) scale(.96)&#x27;,opacity:.35,offset:.45},
+    {transform:&#x27;translateX(0) scale(1)&#x27;,opacity:1}
+  ]:[
+    {transform:&#x27;scale(.96)&#x27;,opacity:.65},
+    {transform:&#x27;scale(1)&#x27;,opacity:1}
+  ];
+  choice.animate(frames,{duration:swipe?280:180,easing:&#x27;ease-out&#x27;})
+}
 function readerTabbar(visible){try{window.parent.postMessage({type:&#x27;reader-tabbar&#x27;,visible:!!visible},&#x27;*&#x27;)}catch(e){}}
 function readerHomeDone(){try{window.parent.postMessage({type:&#x27;reader-home-done&#x27;},&#x27;*&#x27;)}catch(e){}}
 function openReaderHome(){
@@ -2849,9 +2866,10 @@ function makeBottom(nav){
       if(e){e.preventDefault();e.stopPropagation()}
       return
     }
-    changeFont(1)
+    changeFont(1);fontFeedback(fontChoice,1,false)
   },&#x27;font-choice&#x27;);
   fontChoice.id=&#x27;font-choice&#x27;;
+  fontChoice.onselectstart=e=&gt;e.preventDefault();
   fontChoice.onpointerdown=e=&gt;{
     fontPressX=e.clientX;fontPressY=e.clientY;fontSwiped=false;
     if(fontChoice.setPointerCapture)try{fontChoice.setPointerCapture(e.pointerId)}catch(error){}
@@ -2859,7 +2877,7 @@ function makeBottom(nav){
   fontChoice.onpointerup=e=&gt;{
     const dx=e.clientX-fontPressX,dy=e.clientY-fontPressY;
     if(Math.abs(dx)&gt;10||Math.abs(dy)&gt;10)fontSwiped=true;
-    if(Math.abs(dx)&gt;=30&amp;&amp;Math.abs(dx)&gt;Math.abs(dy))changeFont(dx&lt;0?1:-1)
+    if(Math.abs(dx)&gt;=30&amp;&amp;Math.abs(dx)&gt;Math.abs(dy)){const direction=dx&lt;0?1:-1;changeFont(direction);fontFeedback(fontChoice,direction,true)}
   };
   fontChoice.onpointercancel=()=&gt;{fontSwiped=false};
   fontChoice.onkeydown=e=&gt;{if(e.key===&#x27;Enter&#x27;||e.key===&#x27; &#x27;)fontSwiped=false};
