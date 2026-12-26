@@ -1329,6 +1329,9 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         .vm-native-cover{height:72px;background:linear-gradient(to top,#111,rgba(17,17,17,.88))}
         .vm-error a{color:var(--accent2)}
         @media (max-width:340px){.vm-volume{display:none}}
+
+        .vm-paused-overlay{justify-content:flex-end;padding:0 16px 24px;background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.08) 28%,rgba(0,0,0,.9) 55%,#000 100%)}
+        .vm-paused-overlay&gt;div:first-child{font-size:18px}
     &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -2614,20 +2617,33 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         };
         volume.oninput = function () {
             const value = Number(this.value);
-            video.volume = value;
-            video.muted = value === 0;
+            if (typeof video.setVolume === &#x27;function&#x27;) video.setVolume(value);
+            else video.volume = value;
+            if (value === 0) video.muted = true;
+            else if (video.muted) video.muted = false;
             updateNativeVideoControls();
         };
+        const modal = document.getElementById(&#x27;videoModal&#x27;);
+        const fallbackFullscreen = function () {
+            if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+            else fullscreenBtn.hidden = true;
+        };
+        fullscreenBtn.hidden = !(document.fullscreenEnabled || modal.requestFullscreen || video.webkitEnterFullscreen);
         fullscreenBtn.onclick = function () {
-            const modal = document.getElementById(&#x27;videoModal&#x27;);
             if (document.fullscreenElement) {
                 const p = document.exitFullscreen();
                 if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(() =&gt; {});
-            } else if (modal.requestFullscreen) {
+                return;
+            }
+            if (!modal.requestFullscreen) {
+                fallbackFullscreen();
+                return;
+            }
+            try {
                 const p = modal.requestFullscreen();
-                if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(() =&gt; {});
-            } else if (video.webkitEnterFullscreen) {
-                video.webkitEnterFullscreen();
+                if (p &amp;&amp; typeof p.catch === &#x27;function&#x27;) p.catch(fallbackFullscreen);
+            } catch (e) {
+                fallbackFullscreen();
             }
         };
 
@@ -2751,6 +2767,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             set muted(value) { if (value) player.mute(); else player.unmute(); },
             get volume() { return player.getVolume(); },
             set volume(value) { player.setVolume(value); },
+            setVolume(value) { player.setVolume(value); },
             play() { player.play(); return Promise.resolve(); },
             pause() { player.pause(); },
             addEventListener(name, callback) {
@@ -2763,9 +2780,9 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     function showVkEndedScreen(player, container, finished) {
         const stage = document.getElementById(&#x27;vmStage&#x27;);
         if (stage.querySelector(&#x27;.vm-ended&#x27;)) return;
-        container.style.visibility = &#x27;hidden&#x27;;
+        container.style.visibility = finished ? &#x27;hidden&#x27; : &#x27;visible&#x27;;
         const box = document.createElement(&#x27;div&#x27;);
-        box.className = &#x27;vm-ended&#x27;;
+        box.className = finished ? &#x27;vm-ended&#x27; : &#x27;vm-ended vm-paused-overlay&#x27;;
         const text = document.createElement(&#x27;div&#x27;);
         text.textContent = finished ? &#x27;Видео завершено&#x27; : &#x27;Пауза&#x27;;
         const replay = document.createElement(&#x27;button&#x27;);
@@ -3094,7 +3111,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     });
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
+&lt;/html&gt;" hidden></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
