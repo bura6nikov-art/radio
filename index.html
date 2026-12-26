@@ -2783,7 +2783,7 @@ function readerHomeDone(){try{window.parent.postMessage({type:&#x27;reader-home-
 function openReaderHome(){
   if(!readerReady||!B){readerHomePending=true;return}
   readerHomePending=false;
-  list();
+  homeMenu();
   readerHomeDone()
 }
 window.addEventListener(&#x27;message&#x27;,function(e){if(e.data&amp;&amp;e.data.type===&#x27;reader-home&#x27;)openReaderHome()});
@@ -3129,7 +3129,7 @@ window.addEventListener(&#x27;message&#x27;,e=&gt;{
 $(&#x27;#menu&#x27;).onclick=()=&gt;{const t=$(&#x27;#title&#x27;).dataset.v;if(t===&#x27;read&#x27;)return chapters(b);if(t===&#x27;ch&#x27;)return(readerChapterReturn||list)();homeMenu()};
 $(&#x27;#up&#x27;).onclick=()=&gt;scrollTo({top:0,behavior:&#x27;smooth&#x27;});
 $(&#x27;#find&#x27;).onclick=()=&gt;{if($(&#x27;#title&#x27;).dataset.v!==&#x27;read&#x27;)return search();const r=chRef(),n=S.marks.findIndex(x=&gt;x[3]===r);n&lt;0?S.marks.push([b,c,0,r]):S.marks.splice(n,1);save();star(true)};$(&#x27;#title&#x27;).onclick=()=&gt;{const t=$(&#x27;#title&#x27;).dataset.v;if(t!==&#x27;home&#x27;&amp;&amp;t!==&#x27;list&#x27;)chapters(b)};
-readerReady=true;if(readerHomePending)openReaderHome();else list()}catch(e){m.textContent=&#x27;Не удалось открыть текст. Откройте файл в свежей версии Chrome, Safari или Firefox.&#x27;}})();
+readerReady=true;if(readerHomePending)openReaderHome();else homeMenu()}catch(e){m.textContent=&#x27;Не удалось открыть текст. Откройте файл в свежей версии Chrome, Safari или Firefox.&#x27;}})();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
 " hidden></iframe>
 <div class="mini-player" id="miniPlayer" hidden>
