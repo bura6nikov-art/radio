@@ -2693,9 +2693,9 @@ p{margin:0 0 .75em}sup{font:.65em I,system-ui,sans-serif;vertical-align:baseline
 .brightness-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
 .brightness-icon{flex:none;font-size:18px;line-height:1;color:var(--mut)}
 .brightness-icon.bright{font-size:25px;color:var(--fg)}
-.brightness-input{flex:1;min-width:0;height:28px;margin:0;padding:0;border:0;border-radius:0;background:transparent;accent-color:var(--fg);-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-x}
+.brightness-input{flex:1;min-width:0;height:28px;margin:0;padding:0;border:0;border-radius:0;background:transparent;accent-color:var(--fg);-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:none}
 .brightness-input:disabled{opacity:.35}
-.brightness-input::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:linear-gradient(to right,var(--fg) 0 var(--brightness,100%),var(--line) var(--brightness,100%) 100%)}
+.brightness-input::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:linear-gradient(to right,var(--fg) 0 var(--brightness,0%),var(--line) var(--brightness,0%) 100%)}
 .brightness-input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8.5px;border:0;border-radius:50%;background:var(--fg);transition:background .2s ease}
 .brightness-input::-moz-range-track{height:5px;border-radius:99px;background:var(--line)}
 .brightness-input::-moz-range-progress{height:5px;border-radius:99px;background:var(--fg)}
@@ -2749,6 +2749,7 @@ const FONTS=[
   {id:&#x27;system&#x27;,name:&#x27;System&#x27;,family:&#x27;system-ui,sans-serif&#x27;}
 ];
 const getBrightness=()=&gt;{if(S.systemBrightness)return 1;const value=Number(S.brightness);return Number.isFinite(value)?Math.min(1,Math.max(.4,value)):1};
+const brightnessTrack=value=&gt;Math.round((value-.4)/.6*100);
 try{Object.assign(S,JSON.parse(localStorage.bible||&#x27;{}&#x27;))}catch(e){}
 const save=()=&gt;{try{localStorage.bible=JSON.stringify(S)}catch(e){}};
 const look=()=&gt;{
@@ -2791,10 +2792,10 @@ function clearReaderBottom(){document.querySelectorAll(&#x27;.reader-bottom&#x27
 function syncPanel(){
   const slider=$(&#x27;#brightness&#x27;);
   if(slider){
-    const value=Math.round(getBrightness()*100);
+    const brightness=getBrightness(),value=Math.round(brightness*100);
     if(!brightnessPointerActive&amp;&amp;document.activeElement!==slider)slider.value=value;
     slider.disabled=!!S.systemBrightness;
-    slider.style.setProperty(&#x27;--brightness&#x27;,value+&#x27;%&#x27;)
+    slider.style.setProperty(&#x27;--brightness&#x27;,brightnessTrack(brightness)+&#x27;%&#x27;)
   }
   const system=$(&#x27;#system-brightness&#x27;);
   if(system)system.checked=!!S.systemBrightness;
@@ -2819,7 +2820,7 @@ function syncPanel(){
 function makeBottom(nav){
   const brightnessRow=el(&#x27;div&#x27;,&#x27;&#x27;,null,&#x27;brightness-row&#x27;);
   const slider=el(&#x27;input&#x27;,&#x27;&#x27;,null,&#x27;brightness-input&#x27;);
-  slider.id=&#x27;brightness&#x27;;slider.type=&#x27;range&#x27;;slider.min=&#x27;40&#x27;;slider.max=&#x27;100&#x27;;slider.step=&#x27;5&#x27;;slider.value=Math.round(getBrightness()*100);slider.ariaLabel=&#x27;Яркость&#x27;;slider.setAttribute(&#x27;aria-label&#x27;,&#x27;Яркость&#x27;);
+  slider.id=&#x27;brightness&#x27;;slider.type=&#x27;range&#x27;;slider.min=&#x27;40&#x27;;slider.max=&#x27;100&#x27;;slider.step=&#x27;5&#x27;;slider.value=Math.round(getBrightness()*100);slider.style.setProperty(&#x27;--brightness&#x27;,brightnessTrack(getBrightness())+&#x27;%&#x27;);slider.ariaLabel=&#x27;Яркость&#x27;;slider.setAttribute(&#x27;aria-label&#x27;,&#x27;Яркость&#x27;);
   slider.onpointerdown=()=&gt;{brightnessPointerActive=true};
   slider.onpointerup=()=&gt;{brightnessPointerActive=false};
   slider.onpointercancel=()=&gt;{brightnessPointerActive=false};
