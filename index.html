@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2b1d16">
+<link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Светлый эфир — православное радио</title>
@@ -1345,6 +1346,24 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             .replace(/&quot;/g, &#x27;&amp;quot;&#x27;);
     }
 
+    function safeExternalUrl(value) {
+        if (typeof value !== &#x27;string&#x27;) return &#x27;&#x27;;
+        let raw = value.trim();
+        if (raw.startsWith(&#x27;//&#x27;)) raw = &#x27;https:&#x27; + raw;
+        try {
+            const url = new URL(raw);
+            return url.protocol === &#x27;http:&#x27; || url.protocol === &#x27;https:&#x27; ? url.href : &#x27;&#x27;;
+        } catch (e) {
+            return &#x27;&#x27;;
+        }
+    }
+
+    function externalCard(className, url, content) {
+        const safeUrl = safeExternalUrl(url);
+        if (!safeUrl) return `&lt;div class=&quot;${className}&quot;&gt;${content}&lt;/div&gt;`;
+        return `&lt;a class=&quot;${className}&quot; href=&quot;${escapeHtml(safeUrl)}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;${content}&lt;/a&gt;`;
+    }
+
     function postKey(p) {
         return `${p.owner_id}_${p.id}`;
     }
@@ -1855,10 +1874,12 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
 
         for (const v of media.videos) html += renderVideoCard(v);
         for (const l of media.links) {
-            html += `&lt;a class=&quot;link-card&quot; href=&quot;${escapeHtml(l.url)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;${l.urls.length ? renderImgTag(l.urls, &#x27;card-thumb&#x27;, false) : &#x27;&#x27;}&lt;div class=&quot;card-body&quot;&gt;&lt;div class=&quot;card-title&quot;&gt;${escapeHtml(l.title)}&lt;/div&gt;${l.desc ? `&lt;div class=&quot;card-desc&quot;&gt;${escapeHtml(l.desc)}&lt;/div&gt;` : &#x27;&#x27;}&lt;/div&gt;&lt;/a&gt;`;
+            const content = `${l.urls.length ? renderImgTag(l.urls, &#x27;card-thumb&#x27;, false) : &#x27;&#x27;}&lt;div class=&quot;card-body&quot;&gt;&lt;div class=&quot;card-title&quot;&gt;${escapeHtml(l.title)}&lt;/div&gt;${l.desc ? `&lt;div class=&quot;card-desc&quot;&gt;${escapeHtml(l.desc)}&lt;/div&gt;` : &#x27;&#x27;}&lt;/div&gt;`;
+            html += externalCard(&#x27;link-card&#x27;, l.url, content);
         }
         for (const d of media.docs) {
-            html += `&lt;a class=&quot;doc-card&quot; href=&quot;${escapeHtml(d.url)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;${d.urls.length ? renderImgTag(d.urls, &#x27;card-thumb&#x27;, false) : &#x27;&#x27;}&lt;div class=&quot;card-body&quot;&gt;&lt;div class=&quot;card-title&quot;&gt;📎 ${escapeHtml(d.title)}&lt;/div&gt;&lt;div class=&quot;card-desc&quot;&gt;Документ&lt;/div&gt;&lt;/div&gt;&lt;/a&gt;`;
+            const content = `${d.urls.length ? renderImgTag(d.urls, &#x27;card-thumb&#x27;, false) : &#x27;&#x27;}&lt;div class=&quot;card-body&quot;&gt;&lt;div class=&quot;card-title&quot;&gt;📎 ${escapeHtml(d.title)}&lt;/div&gt;&lt;div class=&quot;card-desc&quot;&gt;Документ&lt;/div&gt;&lt;/div&gt;`;
+            html += externalCard(&#x27;doc-card&#x27;, d.url, content);
         }
         for (const a of media.audios) {
             html += `&lt;div class=&quot;audio-card&quot;&gt;🎵 &lt;span class=&quot;audio-title&quot;&gt;${escapeHtml([a.artist, a.title].filter(Boolean).join(&#x27; — &#x27;))}&lt;/span&gt;&lt;/div&gt;`;
@@ -1867,7 +1888,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             html += `&lt;div class=&quot;poll-card&quot;&gt;&lt;div class=&quot;poll-question&quot;&gt;📊 ${escapeHtml(p.question)}&lt;/div&gt;${p.answers.slice(0, 5).map(a =&gt; `&lt;div class=&quot;poll-answer&quot;&gt;• ${escapeHtml(a.text)} (${a.votes})&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`;
         }
         for (const s of media.simples) {
-            html += `&lt;a class=&quot;simple-card&quot; href=&quot;${escapeHtml(s.url)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;div class=&quot;card-title&quot;&gt;${escapeHtml(s.title)}&lt;/div&gt;&lt;/a&gt;`;
+            html += externalCard(&#x27;simple-card&#x27;, s.url, `&lt;div class=&quot;card-title&quot;&gt;${escapeHtml(s.title)}&lt;/div&gt;`);
         }
         return html;
     }
@@ -2219,13 +2240,15 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     }
 
     function buildEmbedUrl(baseUrl) {
+        const safeUrl = safeExternalUrl(baseUrl);
+        if (!safeUrl) return &#x27;&#x27;;
         try {
-            const u = new URL(baseUrl);
+            const u = new URL(safeUrl);
             u.searchParams.delete(&#x27;autoplay&#x27;);
             if (!u.searchParams.has(&#x27;hd&#x27;)) u.searchParams.set(&#x27;hd&#x27;, &#x27;2&#x27;);
             return u.toString();
         } catch (e) {
-            return baseUrl;
+            return &#x27;&#x27;;
         }
     }
 
@@ -2301,12 +2324,13 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
 
     async function fallbackToOembed(info) {
         const stage = document.getElementById(&#x27;vmStage&#x27;);
-        if (!info.url) {
+        const safeUrl = safeExternalUrl(info.url);
+        if (!safeUrl) {
             stage.innerHTML = `&lt;div class=&quot;vm-error&quot;&gt;Ссылка на видео недоступна.&lt;/div&gt;`;
             return;
         }
         try {
-            const res = await vkApi(&#x27;video.getOembed&#x27;, { url: info.url, maxwidth: 1280 });
+            const res = await vkApi(&#x27;video.getOembed&#x27;, { url: safeUrl, maxwidth: 1280 });
             if (res.error || !res.response || !res.response.html) {
                 throw new Error((res.error &amp;&amp; res.error.error_msg) || &#x27;Не удалось получить плеер&#x27;);
             }
@@ -2316,7 +2340,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             if (activeVideoInfo === info) mountVkIframe(iframeSrc, info, dims);
         } catch (err) {
             if (activeVideoInfo !== info) return;
-            stage.innerHTML = `&lt;div class=&quot;vm-error&quot;&gt;Не удалось воспроизвести видео.&lt;br&gt;&lt;a href=&quot;${escapeHtml(info.url)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Открыть видео во ВКонтакте →&lt;/a&gt;&lt;/div&gt;`;
+            stage.innerHTML = `&lt;div class=&quot;vm-error&quot;&gt;Не удалось воспроизвести видео.&lt;br&gt;&lt;a href=&quot;${escapeHtml(safeUrl)}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Открыть видео во ВКонтакте →&lt;/a&gt;&lt;/div&gt;`;
         }
     }
 
@@ -2352,6 +2376,11 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         const stage = document.getElementById(&#x27;vmStage&#x27;);
         activeNativeVideo = null;
         stage.innerHTML = &#x27;&#x27;;
+        const embedUrl = buildEmbedUrl(iframeSrc);
+        if (!embedUrl) {
+            stage.innerHTML = `&lt;div class=&quot;vm-error&quot;&gt;Ссылка на плеер недоступна.&lt;/div&gt;`;
+            return;
+        }
         const w = (info.width &amp;&amp; info.height) ? info.width : (dims ? dims.w : 16);
         const h = (info.width &amp;&amp; info.height) ? info.height : (dims ? dims.h : 9);
         const box = computeFitBox(w, h);
@@ -2360,7 +2389,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         container.style.width = box.width + &#x27;px&#x27;;
         container.style.height = box.height + &#x27;px&#x27;;
         const iframe = document.createElement(&#x27;iframe&#x27;);
-        iframe.src = buildEmbedUrl(iframeSrc);
+        iframe.src = embedUrl;
         iframe.setAttribute(&#x27;frameborder&#x27;, &#x27;0&#x27;);
         iframe.setAttribute(&#x27;allowfullscreen&#x27;, &#x27;true&#x27;);
         iframe.setAttribute(&#x27;webkitallowfullscreen&#x27;, &#x27;true&#x27;);
@@ -2799,15 +2828,30 @@ const chRef=()=&gt;B[b].n+&#x27;, &#x27;+B[b].c[c].h;
 const bookmarkIcon=active=&gt;&#x27;&lt;svg class=&quot;bookmark-svg-icon&#x27;+(active?&#x27; active&#x27;:&#x27;&#x27;)+&#x27;&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;&lt;path d=&quot;M7 2h10a3 3 0 0 1 3 3v17l-8-5-8 5V5a3 3 0 0 1 3-3z&quot; fill=&quot;currentColor&quot;/&gt;&lt;/svg&gt;&#x27;;
 const star=on=&gt;{const s=$(&#x27;#find&#x27;),active=S.marks.some(x=&gt;x[3]===chRef());s.style.visibility=on?&#x27;visible&#x27;:&#x27;hidden&#x27;;s.innerHTML=bookmarkIcon(active);s.classList.toggle(&#x27;active&#x27;,active);s.setAttribute(&#x27;aria-pressed&#x27;,active);s.setAttribute(&#x27;aria-label&#x27;,active?&#x27;Удалить закладку&#x27;:&#x27;Добавить закладку&#x27;)};
 const norm=s=&gt;s.toLowerCase().replace(/ё/g,&#x27;е&#x27;).replace(/\u0301/g,&#x27;&#x27;);
-function readerTabbar(visible){try{window.parent.postMessage({type:&#x27;reader-tabbar&#x27;,visible:!!visible},&#x27;*&#x27;)}catch(e){}}
-function readerHomeDone(){try{window.parent.postMessage({type:&#x27;reader-home-done&#x27;},&#x27;*&#x27;)}catch(e){}}
+function readerParentOrigin(){
+  try{
+    const origin=window.parent.location.origin;
+    return origin&amp;&amp;origin!==&#x27;null&#x27;?origin:&#x27;&#x27;
+  }catch(e){return &#x27;&#x27;}
+}
+function postReaderMessage(message){
+  const origin=readerParentOrigin();
+  if(!origin)return;
+  try{window.parent.postMessage(message,origin)}catch(e){}
+}
+function readerTabbar(visible){postReaderMessage({type:&#x27;reader-tabbar&#x27;,visible:!!visible})}
+function readerHomeDone(){postReaderMessage({type:&#x27;reader-home-done&#x27;})}
 function openReaderHome(){
   if(!readerReady||!B){readerHomePending=true;return}
   readerHomePending=false;
   homeMenu();
   readerHomeDone()
 }
-window.addEventListener(&#x27;message&#x27;,function(e){if(e.data&amp;&amp;e.data.type===&#x27;reader-home&#x27;)openReaderHome()});
+window.addEventListener(&#x27;message&#x27;,function(e){
+  const origin=readerParentOrigin();
+  if(!origin||e.origin!==origin||e.source!==window.parent)return;
+  if(e.data&amp;&amp;e.data.type===&#x27;reader-home&#x27;)openReaderHome()
+});
 function clearReaderBottom(){document.querySelectorAll(&#x27;.reader-bottom&#x27;).forEach(e=&gt;e.remove())}
 function makeBottom(nav){
   nav.setAttribute(&#x27;aria-label&#x27;,&#x27;Навигация по страницам&#x27;);
@@ -3774,7 +3818,9 @@ var tabIcons = { radio: 'wave', calendar: 'calendar', reader: 'kniga', feed: 'fe
 var currentTab = 'radio', readerResetPending = false;
 function postReaderHome(frame) {
   if (!frame || frame.hidden) return;
-  try { frame.contentWindow.postMessage({ type: 'reader-home' }, '*'); } catch (e) {}
+  var origin = window.location.origin;
+  if (!origin || origin === 'null') return;
+  try { frame.contentWindow.postMessage({ type: 'reader-home' }, origin); } catch (e) {}
 }
 function showTab(tab) {
   if (currentTab === 'reader' && tab !== 'reader') readerResetPending = true;
@@ -3803,7 +3849,8 @@ function showTab(tab) {
 }
 window.addEventListener('message', function (ev) {
   var frame = el('readerFrame');
-  if (!frame || ev.source !== frame.contentWindow || !ev.data) return;
+  var origin = window.location.origin;
+  if (!frame || !frame.contentWindow || !origin || origin === 'null' || ev.source !== frame.contentWindow || ev.origin !== origin || !ev.data) return;
   if (ev.data.type === 'reader-tabbar') {
     document.body.classList.toggle('reader-book-open', !ev.data.visible && !frame.hidden);
   }
@@ -4164,11 +4211,12 @@ function applySleep() {
 }
 
 var toastTimer;
-function toast(msg) {
+function toast(msg, duration) {
   el('toast').textContent = msg;
   el('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { el('toast').hidden = true; }, 2000);
+  var delay = typeof duration === 'number' ? duration : 2000;
+  toastTimer = setTimeout(function () { el('toast').hidden = true; }, delay);
 }
 function checkStreamUrl(url) {
   if (!/^https?:\/\//i.test(url)) return 'Нужна ссылка http:// или https:// (javascript: запрещён)';
@@ -4208,6 +4256,20 @@ window.addEventListener('resize', function () { startFx(true); });
 showVolume();
 renderSettings();
 updateUI();
+
+if ('serviceWorker' in navigator) {
+  var swHadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!swHadController) return;
+    swHadController = false;
+    toast('Обновление готово. Перезагрузите приложение', 6000);
+  });
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (registration) {
+    registration.update().catch(function () {});
+  }).catch(function () {
+    toast('Не удалось включить офлайн-режим');
+  });
+}
 </script>
 </body>
 </html>
