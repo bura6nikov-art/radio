@@ -155,6 +155,9 @@ h2{margin:0 0 12px;font-size:calc(21px*var(--ui))}
 .reading-text{color:var(--muted);font-size:calc(15px*var(--ui));margin:4px 0 0;line-height:1.5}
 .widget a.more{display:inline-block;padding:12px 18px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:800}
 .fallback{color:var(--muted);font-size:calc(15px*var(--ui));margin:10px 0 0}
+.cal-block-status{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;color:var(--muted);font-size:calc(14px*var(--ui))}
+.cal-block-status[hidden]{display:none!important}
+.cal-block-status .tile-toggle{margin-top:0}
 
 #name-day .form-row{margin-bottom:10px}
 #name-day input[type=text]{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
@@ -1393,6 +1396,104 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     const SOURCE_META_KEY = &#x27;vk_source_meta_v3&#x27;;
     const LAST_VISIT_KEY = &#x27;vk_last_visit_ts_v1&#x27;;
 
+
+    const FEED_DB_NAME = &#x27;svetly_ether_feed&#x27;;
+    const FEED_DB_VERSION = 1;
+    const FEED_DB_STORE = &#x27;state&#x27;;
+    let feedDbPromise = null;
+    let storageError = &#x27;&#x27;;
+
+    function openFeedDb() {
+        if (!window.indexedDB) return Promise.reject(new Error(&#x27;IndexedDB unavailable&#x27;));
+        if (!feedDbPromise) {
+            feedDbPromise = new Promise((resolve, reject) =&gt; {
+                const request = indexedDB.open(FEED_DB_NAME, FEED_DB_VERSION);
+                request.onupgradeneeded = () =&gt; {
+                    const db = request.result;
+                    if (!db.objectStoreNames.contains(FEED_DB_STORE)) db.createObjectStore(FEED_DB_STORE);
+                };
+                request.onsuccess = () =&gt; resolve(request.result);
+                request.onerror = () =&gt; { feedDbPromise = null; reject(request.error || new Error(&#x27;IndexedDB error&#x27;)); };
+                request.onblocked = () =&gt; { feedDbPromise = null; reject(new Error(&#x27;IndexedDB blocked&#x27;)); };
+            });
+        }
+        return feedDbPromise;
+    }
+
+    function idbRequest(mode, key, value) {
+        return openFeedDb().then(db =&gt; new Promise((resolve, reject) =&gt; {
+            const tx = db.transaction(FEED_DB_STORE, mode);
+            const store = tx.objectStore(FEED_DB_STORE);
+            const request = mode === &#x27;readonly&#x27; ? store.get(key) : store.put(value, key);
+            request.onsuccess = () =&gt; resolve(request.result);
+            request.onerror = () =&gt; reject(request.error || new Error(&#x27;IndexedDB request error&#x27;));
+            tx.onerror = () =&gt; reject(tx.error || new Error(&#x27;IndexedDB transaction error&#x27;));
+        }));
+    }
+
+    function reportStorageError(error, usedFallback) {
+        storageError = usedFallback ? &#x27;IndexedDB недостupno. Данные сохранены в localStorage.&#x27; : &#x27;Не удалось сохранить данные локально. &#x27; + ((error &amp;&amp; error.message) || &#x27;Ошибка хранилища&#x27;);
+        const notices = document.getElementById(&#x27;notices&#x27;);
+        if (notices &amp;&amp; !notices.querySelector(&#x27;[data-storage-error]&#x27;)) {
+            notices.insertAdjacentHTML(&#x27;afterbegin&#x27;, `&lt;div class=&quot;warn-box&quot; data-storage-error&gt;${escapeHtml(storageError)}&lt;/div&gt;`);
+        }
+    }
+
+    function clearStorageError() {
+        storageError = &#x27;&#x27;;
+        const notices = document.getElementById(&#x27;notices&#x27;);
+        const current = notices &amp;&amp; notices.querySelector(&#x27;[data-storage-error]&#x27;);
+        if (current) current.remove();
+    }
+
+    async function readFeedStore(key, legacyKey) {
+        try {
+            const value = await idbRequest(&#x27;readonly&#x27;, key);
+            if (value !== undefined) return value;
+        } catch (e) {
+            reportStorageError(e);
+        }
+        try {
+            const raw = localStorage.getItem(legacyKey);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            try {
+                await idbRequest(&#x27;readwrite&#x27;, key, parsed);
+                localStorage.removeItem(legacyKey);
+                clearStorageError();
+            } catch (e) {
+                reportStorageError(e);
+            }
+            return parsed;
+        } catch (e) {
+            reportStorageError(e);
+            return null;
+        }
+    }
+
+    async function writeFeedStore(key, value, legacyKey) {
+        try {
+            await idbRequest(&#x27;readwrite&#x27;, key, value);
+            try { localStorage.removeItem(legacyKey); } catch (e) {}
+            clearStorageError();
+        } catch (e) {
+            try {
+                localStorage.setItem(legacyKey, JSON.stringify(value));
+                reportStorageError(e, true);
+            } catch (e2) {
+                reportStorageError(e2);
+            }
+        }
+    }
+
+    async function loadFeedCache() {
+        return readFeedStore(&#x27;feed&#x27;, FEED_CACHE_KEY);
+    }
+
+    async function saveFeedCache(value) {
+        return writeFeedStore(&#x27;feed&#x27;, value, FEED_CACHE_KEY);
+    }
+
     let currentFilter = &#x27;all&#x27;;
     let allLoadedPosts = [];
     let sourceErrors = {};
@@ -2101,18 +2202,23 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     function renderFeed() {
         const content = document.getElementById(&#x27;content&#x27;);
         const notices = document.getElementById(&#x27;notices&#x27;);
-        notices.innerHTML = &#x27;&#x27;;
+        const noticeHtml = [];
+        if (storageError) noticeHtml.push(`&lt;div class=&quot;warn-box&quot; data-storage-error&gt;${escapeHtml(storageError)}&lt;/div&gt;`);
         if (!vkToken) {
-            notices.innerHTML = `&lt;div class=&quot;warn-box&quot;&gt;Добавьте токен VK API в настройках приложения. &lt;button type=&quot;button&quot; id=&quot;openVkSettings&quot; class=&quot;show-more-btn&quot;&gt;Открыть настройки&lt;/button&gt;&lt;/div&gt;`;
-            document.getElementById(&#x27;openVkSettings&#x27;).onclick = function () {
-                postFeedMessage({ type: &#x27;app-open-settings&#x27; });
-            };
+            noticeHtml.push(`&lt;div class=&quot;warn-box&quot;&gt;Добавьте токен VK API в настройках приложения. &lt;button type=&quot;button&quot; id=&quot;openVkSettings&quot; class=&quot;show-more-btn&quot;&gt;Открыть настройки&lt;/button&gt;&lt;/div&gt;`);
         }
 
         const errorSources = Object.keys(sourceErrors);
         if (vkToken &amp;&amp; errorSources.length &gt; 0 &amp;&amp; allLoadedPosts.length &gt; 0 &amp;&amp; currentFilter !== &#x27;favorites&#x27;) {
             const readable = errorSources.map(k =&gt; (sourceMeta[k] &amp;&amp; sourceMeta[k].name) || k).join(&#x27;, &#x27;);
-            notices.innerHTML = `&lt;div class=&quot;warn-box&quot;&gt;Не удалось загрузить: ${escapeHtml(readable)}&lt;/div&gt;`;
+            noticeHtml.push(`&lt;div class=&quot;warn-box&quot;&gt;Не удалось загрузить: ${escapeHtml(readable)}&lt;/div&gt;`);
+        }
+        notices.innerHTML = noticeHtml.join(&#x27;&#x27;);
+        if (!vkToken) {
+            const settingsButton = document.getElementById(&#x27;openVkSettings&#x27;);
+            if (settingsButton) settingsButton.onclick = function () {
+                postFeedMessage({ type: &#x27;app-open-settings&#x27; });
+            };
         }
 
         let filtered;
@@ -2130,6 +2236,10 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
                 content.innerHTML = `&lt;div class=&quot;warn-box&quot; style=&quot;text-align:center&quot;&gt;В избранном пока пусто. Нажмите на сердце под постом, чтобы сохранить его сюда.&lt;/div&gt;`;
                 return;
             }
+            if (!vkToken) {
+                content.innerHTML = &#x27;&#x27;;
+                return;
+            }
             const firstError = Object.values(sourceErrors)[0];
             content.innerHTML = firstError
                 ? `&lt;div class=&quot;error-box&quot;&gt;&lt;strong&gt;Ошибка VK API:&lt;/strong&gt; ${escapeHtml(firstError.error_msg || &#x27;неизвестная ошибка&#x27;)}&lt;br&gt;&lt;small&gt;Код ошибки: ${escapeHtml(String(firstError.error_code || &#x27;&#x27;))}&lt;/small&gt;&lt;/div&gt;`
@@ -2142,27 +2252,16 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     }
 
     // ==================== ИЗБРАННОЕ ====================
-    function loadFavorites() {
-        try {
-            const raw = localStorage.getItem(FAV_KEY);
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                if (parsed &amp;&amp; typeof parsed === &#x27;object&#x27;) {
-                    favPosts = parsed;
-                }
-            }
-        } catch (e) {
-            favPosts = {};
-        }
+    async function loadFavorites() {
+        const stored = await readFeedStore(&#x27;favorites&#x27;, FAV_KEY);
+        favPosts = stored &amp;&amp; typeof stored === &#x27;object&#x27; ? stored : {};
     }
 
-    function saveFavorites() {
-        try {
-            localStorage.setItem(FAV_KEY, JSON.stringify(favPosts));
-        } catch (e) {}
+    async function saveFavorites() {
+        return writeFeedStore(&#x27;favorites&#x27;, favPosts, FAV_KEY);
     }
 
-    window.toggleLike = function(key, ev) {
+    window.toggleLike = async function(key, ev) {
         if (ev) ev.stopPropagation();
 
         let post = allLoadedPosts.find(p =&gt; postKey(p) === key);
@@ -2175,7 +2274,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             favPosts[key] = { post: JSON.parse(JSON.stringify(post)), likedAt: Date.now() };
         }
 
-        saveFavorites();
+        await saveFavorites();
         renderTabs();
 
         const isLiked = !!favPosts[key];
@@ -2608,7 +2707,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         return res;
     }
 
-    async function loadFeedInQueue() {
+    async function loadFeedInQueue(onSource) {
         const results = new Array(SOURCES.length);
         let nextIndex = 0;
         async function worker() {
@@ -2620,6 +2719,7 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
                 } catch (e) {
                     results[index] = { source, posts: [], error: { error_code: &#x27;NET&#x27;, error_msg: e.message || &#x27;Network error&#x27; } };
                 }
+                if (onSource) await onSource(results[index], index);
                 await feedDelay(FEED_REQUEST_DELAY);
             }
         }
@@ -2658,32 +2758,31 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
         }
 
         const previousPosts = allLoadedPosts;
-        const nextPosts = [];
-        const nextErrors = {};
+        let nextPosts = previousPosts.slice();
+        let nextErrors = Object.assign({}, sourceErrors);
+        let metaUpdated = false;
 
         try {
-            const results = await loadFeedInQueue();
-            const hasSuccessfulResponse = results.some(res =&gt; !res.error);
-            let metaUpdated = false;
-
-            for (const res of results) {
+            const results = await loadFeedInQueue(async res =&gt; {
+                nextPosts = nextPosts.filter(p =&gt; p._source !== res.source);
                 if (res.error) {
                     nextErrors[res.source] = res.error;
-                    for (const post of previousPosts) {
-                        if (post._source === res.source) nextPosts.push(post);
+                    nextPosts.push(...previousPosts.filter(p =&gt; p._source === res.source));
+                } else {
+                    delete nextErrors[res.source];
+                    const sourcePosts = [];
+                    for (const post of res.posts || []) {
+                        const norm = normalizePost(post, res.source);
+                        if (norm) { sourcePosts.push(norm); nextPosts.push(norm); }
                     }
-                    continue;
+                    if (updateSourceMetaFromPosts(res, sourcePosts)) metaUpdated = true;
                 }
-                const sourcePosts = [];
-                for (const post of res.posts) {
-                    const norm = normalizePost(post, res.source);
-                    if (norm) {
-                        sourcePosts.push(norm);
-                        nextPosts.push(norm);
-                    }
-                }
-                if (updateSourceMetaFromPosts(res, sourcePosts)) metaUpdated = true;
-            }
+                allLoadedPosts = nextPosts.slice().sort((a, b) =&gt; b.date - a.date);
+                sourceErrors = Object.assign({}, nextErrors);
+                renderTabs();
+                renderFeed();
+            });
+            const hasSuccessfulResponse = results.some(res =&gt; !res.error);
 
             allLoadedPosts = nextPosts;
             sourceErrors = nextErrors;
@@ -2719,17 +2818,12 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
             if (favChanged) saveFavorites();
 
             const nowMs = Date.now();
-            if (allLoadedPosts.length &gt; 0 &amp;&amp; hasSuccessfulResponse) {
-                try {
-                    localStorage.setItem(FEED_CACHE_KEY, JSON.stringify({
-                        ts: nowMs,
-                        posts: allLoadedPosts,
-                        errors: sourceErrors
-                    }));
-                } catch (e) {}
+            if (hasSuccessfulResponse) {
+                saveFeedCache({ ts: nowMs, posts: allLoadedPosts, errors: sourceErrors });
+                setUpdateStatusFromTs(nowMs);
+            } else if (statusEl) {
+                statusEl.textContent = &#x27;Ошибка обновления&#x27;;
             }
-
-            setUpdateStatusFromTs(nowMs);
         } catch (err) {
             console.error(&#x27;Критическая ошибка:&#x27;, err);
             sourceErrors[&#x27;network&#x27;] = { error_code: &#x27;NET&#x27;, error_msg: err.message || &#x27;Сетевая ошибка&#x27; };
@@ -2750,8 +2844,8 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
     };
 
     // ==================== СТАРТ ====================
-    document.addEventListener(&#x27;DOMContentLoaded&#x27;, () =&gt; {
-        loadFavorites();
+    document.addEventListener(&#x27;DOMContentLoaded&#x27;, async () =&gt; {
+        await loadFavorites();
         loadSourceMeta();
 
         try {
@@ -2764,20 +2858,15 @@ body.video-open .bar,body.video-open .mini-player,body.video-open #fx{display:no
 
         renderTabs();
 
+        const cached = await loadFeedCache();
         let hasCache = false;
-        try {
-            const cached = localStorage.getItem(FEED_CACHE_KEY);
-            if (cached) {
-                const parsed = JSON.parse(cached);
-                if (parsed &amp;&amp; Array.isArray(parsed.posts) &amp;&amp; parsed.posts.length) {
-                    allLoadedPosts = parsed.posts;
-                    sourceErrors = parsed.errors || {};
-                    hasCache = true;
-                    if (parsed.ts) setUpdateStatusFromTs(parsed.ts);
-                    renderFeed();
-                }
-            }
-        } catch (e) {}
+        if (cached &amp;&amp; Array.isArray(cached.posts) &amp;&amp; cached.posts.length) {
+            allLoadedPosts = cached.posts;
+            sourceErrors = cached.errors || {};
+            hasCache = true;
+            if (cached.ts) setUpdateStatusFromTs(cached.ts);
+            renderFeed();
+        }
 
         if (!hasCache) {
             document.getElementById(&#x27;loader&#x27;).classList.remove(&#x27;hidden&#x27;);
@@ -3591,6 +3680,7 @@ function makeLru(max, ttl) {
       while (map.size > max) map.delete(map.keys().next().value);
     },
     has: function (k) { var e = map.get(k); return !!e && Date.now() - e.t <= ttl; },
+    remove: function (k) { map.delete(k); },
     clear: function () { map.clear(); }
   };
 }
@@ -3603,9 +3693,41 @@ function pluralDays(n) {
   if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'дня';
   return 'дней';
 }
-function fetchJson(url) {
+var calActiveRequests = 0, calRequestQueue = [];
+function calAcquireRequest() {
+  return new Promise(function (resolve) {
+    function run() { calActiveRequests++; resolve(); }
+    if (calActiveRequests < 2) run(); else calRequestQueue.push(run);
+  });
+}
+function calReleaseRequest() {
+  calActiveRequests = Math.max(0, calActiveRequests - 1);
+  var next = calRequestQueue.shift();
+  if (next) next();
+}
+function fetchJson(url, options) {
   if (!window.fetch) return Promise.reject(new Error('fetch unavailable'));
-  return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  options = options || {};
+  var timeout = options.timeout || 12000;
+  return calAcquireRequest().then(function () {
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer;
+    var timeoutPromise = new Promise(function (resolve, reject) {
+      timer = setTimeout(function () {
+        if (controller) controller.abort();
+        reject(new Error('timeout'));
+      }, timeout);
+    });
+    var request = Promise.resolve().then(function () {
+      return fetch(url, controller ? { signal: controller.signal } : {});
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    function release() { clearTimeout(timer); calReleaseRequest(); }
+    return Promise.race([request, timeoutPromise]).then(function (value) {
+      release(); return value;
+    }, function (error) {
+      release(); throw error;
+    });
+  });
 }
 function pascha(y) {
   var d = (19 * (y % 19) + 15) % 30, e = (2 * (y % 4) + 4 * (y % 7) - d + 34) % 7;
@@ -3670,7 +3792,46 @@ function calDate() {
   var n = new Date();
   return new Date(n.getFullYear(), n.getMonth(), n.getDate() + calOffset);
 }
+
+var CAL_BLOCK_IDS = ['todayWidget', 'upcomingWidget', 'theophanWidget', 'quote', 'namedayTile', 'readingsWidget'];
+function setCalBlockStatus(id, state, message) {
+  var widget = el(id);
+  if (!widget) return;
+  var status = widget.querySelector('.cal-block-status');
+  if (!status) {
+    status = document.createElement('div');
+    status.className = 'cal-block-status';
+    status.setAttribute('role', 'status');
+    widget.appendChild(status);
+  }
+  status.hidden = state === 'idle';
+  status.innerHTML = '';
+  if (state === 'idle') return;
+  var text = document.createElement('span');
+  text.textContent = message || (state === 'error' ? 'Не удалось загрузить.' : 'Загрузка…');
+  status.appendChild(text);
+  if (state === 'error') {
+    var retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'tile-toggle';
+    retry.textContent = 'Повторить';
+    retry.onclick = function () { calRetryBlock(id); };
+    status.appendChild(retry);
+  }
+}
+function clearCalBlockStatuses() {
+  CAL_BLOCK_IDS.forEach(function (id) { setCalBlockStatus(id, 'idle'); });
+}
+function calRetryBlock(id) {
+  var token = calRequestToken;
+  if (id === 'todayWidget') { calCache.remove('day'); loadDayData(token); }
+  else if (id === 'upcomingWidget') { calCache.remove('upcoming'); loadUpcoming(token); }
+  else if (id === 'theophanWidget' || id === 'readingsWidget') { calCache.remove('theophan'); loadTheophan(token); }
+  else if (id === 'quote') { calCache.remove('quote'); loadQuoteWidget(token); }
+  else if (id === 'namedayTile') { namedayRequested = false; loadNamedayWidget(); }
+}
 function clearCalWidgets() {
+  clearCalBlockStatuses();
   ['feastWidget', 'saintsWidget', 'readingsWidget', 'upcomingWidget', 'theophanWidget', 'quote'].forEach(function (id) { el(id).hidden = true; });
   el('saintsList').innerHTML = '';
   el('readingsList').innerHTML = '';
@@ -3730,10 +3891,12 @@ function loadDayData(token) {
   el('todayNum').textContent = now.getDate();
   el('todayDate').textContent = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' });
   el('dayFallback').hidden = true;
+  setCalBlockStatus('todayWidget', 'loading', 'Загрузка данных календаря…');
   var calc = churchDay(now);
   var cached = calCache.get('day');
   if (cached) {
     el('dayFallback').hidden = true;
+    setCalBlockStatus('todayWidget', 'idle');
     applyDayData(cached, calc);
     return;
   }
@@ -3741,11 +3904,13 @@ function loadDayData(token) {
     .then(function (day) {
       if (token !== calRequestToken) return;
       calCache.set('day', day);
+      setCalBlockStatus('todayWidget', 'idle');
       el('dayFallback').hidden = true;
       applyDayData(day, calc);
     })
     .catch(function () {
       if (token !== calRequestToken) return;
+      setCalBlockStatus('todayWidget', 'error', 'Не удалось загрузить данные календаря.');
       el('dayFallback').hidden = false;
       applyDayData({ fast: '', feasts: [], saints: [] }, calc);
     });
@@ -3762,8 +3927,10 @@ function relativeDayLabel(date) {
   return Math.abs(diff) + ' ' + pluralDays(Math.abs(diff)) + ' назад';
 }
 function loadUpcoming(token) {
+  setCalBlockStatus('upcomingWidget', 'loading', 'Загрузка ближайших дней…');
   if (calCache.has('upcoming')) {
     var cached = calCache.get('upcoming');
+    setCalBlockStatus('upcomingWidget', 'idle');
     el('upcomingText').textContent = cached || 'Ближайших праздников не найдено.';
     el('upcomingWidget').hidden = false;
     return;
@@ -3780,11 +3947,13 @@ function loadUpcoming(token) {
       if (idx === -1) text = hasErrors ? 'Нет данных о следующих днях.' : 'Ближайших праздников не найдено.';
       else text = days[idx].feasts[0] + ' · ' + relativeDayLabel(dates[idx]);
       if (!hasErrors || idx !== -1) calCache.set('upcoming', text);
+      setCalBlockStatus('upcomingWidget', 'idle');
       el('upcomingText').textContent = text;
       el('upcomingWidget').hidden = false;
     })
     .catch(function () {
       if (token !== calRequestToken) return;
+      setCalBlockStatus('upcomingWidget', 'error', 'Не удалось загрузить ближайшие дни.');
       el('upcomingText').textContent = 'Нет данных о следующих днях.';
       el('upcomingWidget').hidden = false;
     });
@@ -3918,18 +4087,30 @@ function renderTheophan(text, token) {
   el('theophanToggle').hidden = false;
 }
 function loadTheophan(token) {
-  if (!window.fetch) return;
+  setCalBlockStatus('theophanWidget', 'loading', 'Загрузка чтения дня…');
+  setCalBlockStatus('readingsWidget', 'loading', 'Загрузка чтений…');
+  if (!window.fetch) {
+    setCalBlockStatus('theophanWidget', 'error', 'Чтение дня недоступно без интернета.');
+    setCalBlockStatus('readingsWidget', 'error', 'Чтения недоступны без интернета.');
+    el('theophanWidget').hidden = false;
+    el('readingsWidget').hidden = false;
+    return;
+  }
   var cached = calCache.get('theophan');
-  if (cached) { renderTheophan(cached, token); return; }
+  if (cached) { setCalBlockStatus('theophanWidget', 'idle'); setCalBlockStatus('readingsWidget', 'idle'); renderTheophan(cached, token); return; }
   fetchJson('https://azbyka.ru/days/api/thoughts-st-theophan/' + isoDate(calDate()) + '.json')
     .then(function (json) {
       if (token !== calRequestToken) return;
       if (!json.text) throw new Error('empty');
       calCache.set('theophan', json.text);
+      setCalBlockStatus('theophanWidget', 'idle');
+      setCalBlockStatus('readingsWidget', 'idle');
       renderTheophan(json.text, token);
     })
     .catch(function () {
       if (token !== calRequestToken) return;
+      setCalBlockStatus('theophanWidget', 'error', 'Чтение дня недоступно без интернета.');
+      setCalBlockStatus('readingsWidget', 'error', 'Чтения недоступны без интернета.');
       el('readingsList').innerHTML = '<p class="fallback">Чтения недоступны без интернета.</p>';
       el('readingsWidget').hidden = false;
       el('readingsToggle').hidden = true;
@@ -3939,10 +4120,12 @@ function loadTheophan(token) {
     });
 }
 function loadQuoteWidget(token) {
-  if (!window.fetch) return;
-  if (calOffset !== 0) { el('quote').hidden = true; return; }
+  if (calOffset !== 0) { setCalBlockStatus('quote', 'idle'); el('quote').hidden = true; return; }
+  setCalBlockStatus('quote', 'loading', 'Загрузка цитаты…');
+  if (!window.fetch) { setCalBlockStatus('quote', 'error', 'Цитата дня недоступна без интернета.'); el('quote').hidden = false; return; }
   var cached = calCache.get('quote');
   if (cached) {
+    setCalBlockStatus('quote', 'idle');
     el('az_bqod_wrap').innerHTML = sanitizeHtml(cached);
     el('quote').hidden = false;
     return;
@@ -3952,38 +4135,60 @@ function loadQuoteWidget(token) {
       if (token !== calRequestToken) return;
       if (!json.html) throw new Error('empty');
       calCache.set('quote', json.html);
+      setCalBlockStatus('quote', 'idle');
       el('az_bqod_wrap').innerHTML = sanitizeHtml(json.html);
       el('quote').hidden = false;
     })
     .catch(function () {
       if (token !== calRequestToken) return;
+      setCalBlockStatus('quote', 'error', 'Цитата дня недоступна без интернета.');
       el('az_bqod_wrap').textContent = 'Цитата дня недоступна без интернета.';
       el('quote').hidden = false;
     });
 }
 
-var namedayRequested = false;
-function showNamedayFallback() { el('namedayFallback').hidden = false; }
+var namedayRequested = false, namedayRequestToken = 0;
+function showNamedayFallback() { el('namedayFallback').hidden = false; setCalBlockStatus('namedayTile', 'error', 'Виджет именин недоступен.'); }
 function initNamedayWidget() {
   if (typeof window.namedayWidget !== 'function') { showNamedayFallback(); return; }
   try {
     window.namedayWidget({ formUrl: 'https://azbyka.ru/days/saints/nameday', searchNameUrl: 'https://azbyka.ru/days/saints/nameday/search-name', blank: true, replace: false });
+    setCalBlockStatus('namedayTile', 'idle');
     el('namedayFallback').hidden = true;
   } catch (e) { showNamedayFallback(); }
 }
 function loadNamedayWidget() {
   if (namedayRequested) return;
   namedayRequested = true;
+  var request = ++namedayRequestToken;
+  setCalBlockStatus('namedayTile', 'loading', 'Загрузка виджета именин…');
   if (typeof window.namedayWidget === 'function') { initNamedayWidget(); return; }
   var s = document.createElement('script');
+  var timeout = setTimeout(function () {
+    if (request !== namedayRequestToken) return;
+    namedayRequested = false;
+    namedayRequestToken++;
+    showNamedayFallback();
+  }, 12000);
   s.src = 'https://azbyka.ru/days/js/namedayWidget.js';
   s.async = true;
-  s.onload = initNamedayWidget;
-  s.onerror = function () { namedayRequested = false; showNamedayFallback(); };
+  s.onload = function () {
+    if (request !== namedayRequestToken) return;
+    clearTimeout(timeout);
+    initNamedayWidget();
+  };
+  s.onerror = function () {
+    if (request !== namedayRequestToken) return;
+    clearTimeout(timeout);
+    namedayRequested = false;
+    namedayRequestToken++;
+    showNamedayFallback();
+  };
   document.head.appendChild(s);
 }
 
 function loadCalendar() {
+  clearCalBlockStatuses();
   calResetDay();
   var token = ++calRequestToken;
   loadDayData(token);
