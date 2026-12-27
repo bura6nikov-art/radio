@@ -1,11 +1,9 @@
 const CACHE_PREFIX = 'svetly-ether-';
-const CACHE_NAME = CACHE_PREFIX + 'v37';
+const CACHE_NAME = CACHE_PREFIX + 'v38';
 const APP_ROOT = new URL('./', self.registration.scope);
 const INDEX_URL = new URL('index.html', APP_ROOT).href;
 const MANIFEST_URL = new URL('manifest.json', APP_ROOT).href;
-const BIBLE_DATA_URL = new URL('bible-data.js', APP_ROOT).href;
-const READER_FONTS_URL = new URL('reader-fonts.css', APP_ROOT).href;
-const APP_URLS = [INDEX_URL, MANIFEST_URL, BIBLE_DATA_URL, READER_FONTS_URL];
+const APP_URLS = [INDEX_URL, MANIFEST_URL];
 
 function putCache(key, response) {
   return caches.open(CACHE_NAME)
