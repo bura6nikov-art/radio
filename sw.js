@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'svetly-ether-';
-const CACHE_NAME = CACHE_PREFIX + 'v39';
+const CACHE_NAME = CACHE_PREFIX + 'v40';
 const APP_ROOT = new URL('./', self.registration.scope);
 const INDEX_URL = new URL('index.html', APP_ROOT).href;
 const MANIFEST_URL = new URL('manifest.json', APP_ROOT).href;

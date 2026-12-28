@@ -195,10 +195,6 @@ h1{max-width:85%;margin:5px 0 0;font-size:calc(30px*var(--ui));line-height:1.12;
 .player-art{grid-area:art;display:grid;place-items:center;width:56px;height:56px;border-radius:17px;background:var(--accent2);color:var(--on-accent2)}
 .player-art svg{width:32px;height:32px}
 .player-copy{grid-area:copy;display:flex;flex-direction:column;gap:5px;min-width:0}
-.live-badge{display:flex;align-items:center;gap:6px;width:fit-content;color:var(--kicker);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.live-badge .dot{width:7px;height:7px}
-.live-badge.idle .dot,.live-badge.connecting .dot{background:var(--accent2)}
-.live-badge.err .dot{background:#ff9b88}
 .player .pname{font-size:calc(18px*var(--ui));line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip}
 .player-play{grid-area:play;width:56px;height:56px;border-radius:50%;background:var(--accent2);color:var(--on-accent2);box-shadow:0 5px 16px #0003}
 .favorite-btn{grid-area:favorite;width:48px;height:48px;border:1px solid #ffffff30;border-radius:50%;background:#ffffff12;color:var(--hero-ink)}
@@ -244,6 +240,22 @@ h1{max-width:85%;margin:5px 0 0;font-size:calc(30px*var(--ui));line-height:1.12;
 .compact .favorite-btn{width:48px;height:48px}
 @media(max-width:340px){.home-card-grid{grid-template-columns:1fr}.home-card{min-height:88px}.hero{padding-left:16px;padding-right:16px}.home-greeting{padding:16px}.player{padding:12px;gap:8px}}
 @media(prefers-reduced-motion:reduce){.home-card{transition:none}}
+
+:root[data-theme=classic]{--bg:#f7f2e8;--card:#fffdf8;--ink:#26332f;--muted:#687069;--line:#ddd5c5;--accent:#1f4a3d;--accent2:#8f6735;--on-accent:#fffdf8;--on-accent2:#fffdf8;--active:#e9efe7;--from:#1f4a3d;--mid:#173f35;--to:#102b25;--hero-ink:#fffaf0;--kicker:#d8bd8a;--shade:#102b2580;--toast-bg:#26332f;--toast-ink:#fffaf0;--tab-accent:#1f4a3d;--tab-inactive:#687069}
+:root[data-theme=pastel]{--bg:#fdf1f5;--card:#fff8fb;--ink:#3f2634;--muted:#6f4c60;--line:#e4c7d3;--accent:#8f3457;--accent2:#8a4c68;--on-accent:#fff8fb;--on-accent2:#fff8fb;--active:#f7e4ec;--from:#714457;--mid:#5a3a48;--to:#3a2430;--hero-ink:#fff7fa;--kicker:#f4d6e2;--shade:#3a243080;--toast-bg:#3f2634;--toast-ink:#fff8fb;--tab-accent:#8f3457;--tab-inactive:#6f4c60}
+:root[data-theme=sea]{--bg:#eef7f7;--card:#f8fdfd;--ink:#17383d;--muted:#365b61;--line:#c7dfe1;--accent:#245f66;--accent2:#285f66;--on-accent:#f2ffff;--on-accent2:#f2ffff;--active:#e0eff0;--from:#2f6f78;--mid:#17363c;--to:#102b30;--hero-ink:#f2ffff;--kicker:#c4e5e5;--shade:#17363c80;--toast-bg:#17383d;--toast-ink:#f2ffff;--tab-accent:#245f66;--tab-inactive:#365b61}
+:root[data-theme=parchment]{--bg:#f8f5ee;--card:#efeae0;--ink:#231f1d;--muted:#5f554b;--line:#dcd4c6;--accent:#6f4b18;--accent2:#7d2224;--on-accent:#fffaf0;--on-accent2:#fffaf0;--active:#f1e7d2;--from:#7d2224;--mid:#5a1f22;--to:#231f1d;--hero-ink:#f8f5ee;--kicker:#f0d39a;--shade:#231f1d80;--toast-bg:#231f1d;--toast-ink:#f8f5ee;--tab-accent:#6f4b18;--tab-inactive:#5f554b}
+:root[data-theme=dark]{color-scheme:dark;--bg:#15201d;--card:#20302a;--ink:#f2eee5;--muted:#b8c0b7;--line:#35443e;--accent:#d2b47a;--accent2:#d2b47a;--on-accent:#15201d;--on-accent2:#15201d;--active:#2c3b34;--from:#3b4b40;--mid:#24352d;--to:#101915;--hero-ink:#f2eee5;--kicker:#d2b47a;--shade:#00000080;--toast-bg:#f2eee5;--toast-ink:#15201d;--tab-accent:#d2b47a;--tab-inactive:#b8c0b7}
+:root[data-theme=night]{color-scheme:dark;--bg:#121a20;--card:#1d2830;--ink:#e6e1d6;--muted:#aeb9c2;--line:#33414b;--accent:#d4a857;--accent2:#d4a857;--on-accent:#121a20;--on-accent2:#121a20;--active:#2a3740;--from:#3b2d2a;--mid:#24252b;--to:#101418;--hero-ink:#e6e1d6;--kicker:#d4a857;--shade:#00000080;--toast-bg:#e6e1d6;--toast-ink:#121a20;--tab-accent:#d4a857;--tab-inactive:#aeb9c2}
+:root[data-theme=graphite]{color-scheme:dark;--bg:#101113;--card:#1b1d20;--ink:#eeeeee;--muted:#b0b5bc;--line:#303338;--accent:#8fb8ff;--accent2:#8fb8ff;--on-accent:#101113;--on-accent2:#101113;--active:#232a36;--from:#2c3442;--mid:#1b1f27;--to:#0b0c0e;--hero-ink:#fff;--kicker:#8fb8ff;--shade:#00000080;--toast-bg:#eeeeee;--toast-ink:#101113;--tab-accent:#8fb8ff;--tab-inactive:#b0b5bc}
+.player .status{margin:0;padding:0;background:transparent;font-size:12px;font-weight:700;line-height:1.2}
+.player .status .dot{width:7px;height:7px}
+.home-sections{padding-bottom:8px}
+.station-list-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;max-width:720px;margin:0 auto;padding:5px 16px 0}
+.station-list-heading .kicker{color:var(--accent2)}
+.station-list-heading h2{margin:2px 0 0;font-size:24px}
+.station-hint{color:var(--muted);font-size:13px;text-align:right}
+@media(max-width:340px){.station-hint{display:none}}
 </style>
 </head>
 <body>
@@ -254,7 +266,6 @@ h1{max-width:85%;margin:5px 0 0;font-size:calc(30px*var(--ui));line-height:1.12;
     <button class="gear" id="openBtn" aria-label="Настройки"></button>
     <div class="kicker">Светлый эфир</div>
     <h1>Православное радио</h1>
-    <div class="status idle" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="statusText"></span></div>
   </div>
   <section class="home-greeting" aria-labelledby="homeGreetingTitle">
     <div class="home-date" id="homeDate">Сегодня</div>
@@ -265,7 +276,7 @@ h1{max-width:85%;margin:5px 0 0;font-size:calc(30px*var(--ui));line-height:1.12;
   <section class="player" aria-label="Радиоплеер">
     <div class="player-art" id="playerArt" aria-hidden="true"></div>
     <div class="player-copy">
-      <span class="live-badge idle" id="liveBadge"><span class="dot"></span><span id="liveText">Радио</span></span>
+      <div class="status idle" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="statusText"></span></div>
       <span class="pname" id="pname"></span>
     </div>
     <button class="hbtn player-play" id="playBtn"></button>
@@ -279,7 +290,6 @@ h1{max-width:85%;margin:5px 0 0;font-size:calc(30px*var(--ui));line-height:1.12;
     <button class="hbtn" id="compactBtn" aria-label="Свернуть панель" aria-expanded="true"></button>
   </section>
 </header>
-<main class="list" id="list" aria-label="Радиостанции"></main>
 <section class="home-sections" id="homeSections" aria-label="Духовные материалы">
   <div class="home-section-heading"><span class="kicker">Светлый эфир</span><h2>На сегодня</h2></div>
   <div class="home-card-grid">
@@ -305,6 +315,11 @@ h1{max-width:85%;margin:5px 0 0;font-size:calc(30px*var(--ui));line-height:1.12;
     </button>
   </div>
 </section>
+<div class="station-list-heading" id="stationListHeading">
+  <div><span class="kicker">Радио</span><h2>Выберите волну</h2></div>
+  <span class="station-hint">Прямой эфир</span>
+</div>
+<main class="list" id="list" aria-label="Радиостанции"></main>
 <section class="cal" id="calendar" hidden>
   <div class="cal-head">
     <button class="gear section-settings" id="calendarSettingsBtn" aria-label="Настройки"></button>
@@ -4577,6 +4592,7 @@ function showTab(tab, fromHistory) {
     document.body.classList.remove('reader-book-open');
   }
   el('list').hidden = tab !== 'radio';
+  el('stationListHeading').hidden = tab !== 'radio';
   el('hero').hidden = tab !== 'radio';
   el('homeSections').hidden = tab !== 'radio';
   el('calendar').hidden = tab !== 'calendar';
@@ -4708,12 +4724,9 @@ function toggleFavorite() {
 function updateUI() {
   var st = find(state.lastStationId) || STATIONS[0];
   var texts = { idle: 'Нажмите на волну, чтобы включить', loading: 'Подключение…', playing: 'В эфире', paused: 'Пауза', error: 'Поток недоступен' };
-  var liveTexts = { idle: 'Радио', loading: 'Подключение', playing: 'Прямой эфир', paused: 'Пауза', error: 'Эфир недоступен' };
   el('statusText').textContent = playState === 'loading' && retries ? 'Переподключение… ' + retries + ' из ' + DELAYS.length : texts[playState];
   updateMedia(st);
   el('status').className = 'status ' + { idle: 'idle', paused: 'idle', loading: 'connecting', error: 'err', playing: '' }[playState];
-  el('liveBadge').className = 'live-badge ' + { idle: 'idle', paused: 'idle', loading: 'connecting', error: 'err', playing: '' }[playState];
-  el('liveText').textContent = liveTexts[playState];
   el('playerArt').innerHTML = icon(st.id);
   el('pname').textContent = st.name;
   el('miniName').textContent = st.name;
@@ -4779,7 +4792,7 @@ function renderSettings() {
 
 var canvas = el('fx'), ctx = canvas.getContext('2d');
 var fxColor = '#d99a2b';
-var SWATCH = { classic:'#1f4a3d', parchment:'#B58938', pastel:'#d98ba5', sea:'#3f8f96', dark:'#20252c', night:'#D4A857', graphite:'#101113' };
+var SWATCH = { classic:'#1f4a3d', parchment:'#6f4b18', pastel:'#8f3457', sea:'#245f66', dark:'#d2b47a', night:'#d4a857', graphite:'#8fb8ff' };
 var frame = null, fxType = 'none', parts = [];
 var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 function startFx(force) {
