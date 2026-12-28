@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d1224">
+<meta name="theme-color" content="#2b1d16">
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -176,308 +176,29 @@ a:focus-visible,[role=button]:focus-visible,[tabindex]:focus-visible{outline:3px
 .reading-open{display:block;min-height:48px;padding:8px 0;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:800;text-align:left;cursor:pointer}
 .reading-open:disabled{color:var(--muted);cursor:default}
 .noscript{padding:16px;background:var(--card);color:var(--ink);text-align:center}
-
-:root{--bg:#f7f2e8;--card:#fffdf8;--ink:#26332f;--muted:#687069;--line:#ddd5c5;--accent:#1f4a3d;--accent2:#8f6735;--on-accent:#fffdf8;--on-accent2:#fffdf8;--active:#e9efe7;--from:#1f4a3d;--mid:#173f35;--to:#102b25;--hero-ink:#fffaf0;--kicker:#d8bd8a;--shade:#102b2580;--toast-bg:#26332f;--toast-ink:#fffaf0;--tab-accent:#1f4a3d;--tab-inactive:#687069}
-html{background:var(--bg)}
-body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
-h1,h2,.cal-title,.tile-label,.home-card-title{font-family:Georgia,"Times New Roman",serif;font-weight:600}
-.hero{position:relative;max-width:720px;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;border-radius:0 0 30px 30px;background:linear-gradient(145deg,var(--from),var(--mid) 58%,var(--to));box-shadow:0 12px 30px #102b2518}
-.hero-heading{position:relative}
-.gear{top:calc(16px + env(safe-area-inset-top));border-radius:16px}
-.kicker{font-size:11px;letter-spacing:2px}
-h1{max-width:85%;margin:5px 0 0;font-size:calc(30px*var(--ui));line-height:1.12;letter-spacing:-.02em}
-.home-greeting{margin:22px 0 16px;padding:18px;border:1px solid #ffffff24;border-radius:20px;background:#ffffff0d;color:var(--hero-ink)}
-.home-date{color:var(--kicker);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.home-greeting h2{margin:8px 0 6px;font-size:calc(25px*var(--ui));line-height:1.15}
-.home-greeting p{margin:0 0 14px;color:var(--hero-ink);font-size:14px;line-height:1.45;opacity:.86}
-.home-calendar-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:14px;background:var(--accent2);color:var(--on-accent2);font-weight:800}
-.player{display:grid;grid-template-columns:56px minmax(0,1fr) 56px 48px;grid-template-areas:"art copy play favorite" "volume volume volume volume" "mute mute compact compact";align-items:center;gap:10px;margin-top:0;padding:14px;border:1px solid #ffffff20;border-radius:22px;background:#ffffff12}
-.player-art{grid-area:art;display:grid;place-items:center;width:56px;height:56px;border-radius:17px;background:var(--accent2);color:var(--on-accent2)}
-.player-art svg{width:32px;height:32px}
-.player-copy{grid-area:copy;display:flex;flex-direction:column;gap:5px;min-width:0}
-.player .pname{font-size:calc(18px*var(--ui));line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip}
-.player-play{grid-area:play;width:56px;height:56px;border-radius:50%;background:var(--accent2);color:var(--on-accent2);box-shadow:0 5px 16px #0003}
-.favorite-btn{grid-area:favorite;width:48px;height:48px;border:1px solid #ffffff30;border-radius:50%;background:#ffffff12;color:var(--hero-ink)}
-.favorite-btn[aria-pressed=true]{background:var(--accent2);color:var(--on-accent2)}
-.favorite-btn[aria-pressed=true] svg{fill:currentColor}
-.player .volume{grid-area:volume;order:initial;flex-basis:auto;min-width:0}
-.player .mute-btn{grid-area:mute;justify-self:start}
-.player #compactBtn{grid-area:compact;justify-self:end}
-.list{max-width:720px;gap:10px;padding:16px}
-.station{padding:12px;border-radius:18px;box-shadow:0 4px 14px #102b2508}
-.station.active{box-shadow:0 0 0 1px var(--accent)}
-.pic{width:56px;height:56px;border-radius:16px}
-.mark{display:grid;place-items:center;min-width:24px;color:var(--accent)}
-.mark svg{width:22px;height:22px}
-.home-sections{max-width:720px;margin:auto;padding:2px 16px 22px}
-.home-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:4px 2px 12px}
-.home-section-heading .kicker{color:var(--accent2)}
-.home-section-heading h2{margin:0;font-size:24px}
-.home-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.home-card{display:flex;align-items:center;gap:12px;min-height:104px;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);text-align:left;box-shadow:0 4px 14px #102b2508;transition:transform .2s ease,box-shadow .2s ease}
-.home-card:active{transform:scale(.98)}
-.home-card-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;background:var(--active);color:var(--accent)}
-.home-card-icon svg{width:25px;height:25px}
-.home-card-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
-.home-card-title{font-size:18px;line-height:1.15}
-.home-card-text{color:var(--muted);font-size:13px;line-height:1.3}
-.home-card-arrow{flex:none;color:var(--accent);font-size:22px}
-.bar{padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -8px 24px #102b250d}
-.bar button{min-height:58px;padding:4px 2px;border-radius:15px;color:var(--muted)}
-.bar button .tab-icon{width:40px;height:32px;border-radius:11px}
-.bar button.on{color:var(--accent);background:var(--active)}
-.bar button.on .tab-icon{background:var(--accent);color:var(--on-accent)}
-.mini-player{max-width:720px;padding:9px 10px;border-radius:20px;box-shadow:0 8px 30px #102b2524}
-.widget{border-radius:20px;box-shadow:0 4px 14px #102b2508}
-.cal{max-width:720px}
-.sheet{max-width:640px}
-.compact{padding:8px 12px}
-.compact .hero-heading .kicker,.compact .hero-heading h1{display:none}
-.compact .home-greeting{display:none}
-.compact .player{grid-template-columns:48px minmax(0,1fr) 48px 48px;padding:8px}
-.compact .player-art{width:48px;height:48px;border-radius:14px}
-.compact .player-play{width:48px;height:48px}
-.compact .favorite-btn{width:48px;height:48px}
-@media(max-width:340px){.home-card-grid{grid-template-columns:1fr}.home-card{min-height:88px}.hero{padding-left:16px;padding-right:16px}.home-greeting{padding:16px}.player{padding:12px;gap:8px}}
-@media(prefers-reduced-motion:reduce){.home-card{transition:none}}
-
-:root[data-theme=classic]{--bg:#f7f2e8;--card:#fffdf8;--ink:#26332f;--muted:#687069;--line:#ddd5c5;--accent:#1f4a3d;--accent2:#8f6735;--on-accent:#fffdf8;--on-accent2:#fffdf8;--active:#e9efe7;--from:#1f4a3d;--mid:#173f35;--to:#102b25;--hero-ink:#fffaf0;--kicker:#d8bd8a;--shade:#102b2580;--toast-bg:#26332f;--toast-ink:#fffaf0;--tab-accent:#1f4a3d;--tab-inactive:#687069}
-:root[data-theme=pastel]{--bg:#fdf1f5;--card:#fff8fb;--ink:#3f2634;--muted:#6f4c60;--line:#e4c7d3;--accent:#8f3457;--accent2:#8a4c68;--on-accent:#fff8fb;--on-accent2:#fff8fb;--active:#f7e4ec;--from:#714457;--mid:#5a3a48;--to:#3a2430;--hero-ink:#fff7fa;--kicker:#f4d6e2;--shade:#3a243080;--toast-bg:#3f2634;--toast-ink:#fff8fb;--tab-accent:#8f3457;--tab-inactive:#6f4c60}
-:root[data-theme=sea]{--bg:#eef7f7;--card:#f8fdfd;--ink:#17383d;--muted:#365b61;--line:#c7dfe1;--accent:#245f66;--accent2:#285f66;--on-accent:#f2ffff;--on-accent2:#f2ffff;--active:#e0eff0;--from:#2f6f78;--mid:#17363c;--to:#102b30;--hero-ink:#f2ffff;--kicker:#c4e5e5;--shade:#17363c80;--toast-bg:#17383d;--toast-ink:#f2ffff;--tab-accent:#245f66;--tab-inactive:#365b61}
-:root[data-theme=parchment]{--bg:#f8f5ee;--card:#efeae0;--ink:#231f1d;--muted:#5f554b;--line:#dcd4c6;--accent:#6f4b18;--accent2:#7d2224;--on-accent:#fffaf0;--on-accent2:#fffaf0;--active:#f1e7d2;--from:#7d2224;--mid:#5a1f22;--to:#231f1d;--hero-ink:#f8f5ee;--kicker:#f0d39a;--shade:#231f1d80;--toast-bg:#231f1d;--toast-ink:#f8f5ee;--tab-accent:#6f4b18;--tab-inactive:#5f554b}
-:root[data-theme=dark]{color-scheme:dark;--bg:#15201d;--card:#20302a;--ink:#f2eee5;--muted:#b8c0b7;--line:#35443e;--accent:#d2b47a;--accent2:#d2b47a;--on-accent:#15201d;--on-accent2:#15201d;--active:#2c3b34;--from:#3b4b40;--mid:#24352d;--to:#101915;--hero-ink:#f2eee5;--kicker:#d2b47a;--shade:#00000080;--toast-bg:#f2eee5;--toast-ink:#15201d;--tab-accent:#d2b47a;--tab-inactive:#b8c0b7}
-:root[data-theme=night]{color-scheme:dark;--bg:#121a20;--card:#1d2830;--ink:#e6e1d6;--muted:#aeb9c2;--line:#33414b;--accent:#d4a857;--accent2:#d4a857;--on-accent:#121a20;--on-accent2:#121a20;--active:#2a3740;--from:#3b2d2a;--mid:#24252b;--to:#101418;--hero-ink:#e6e1d6;--kicker:#d4a857;--shade:#00000080;--toast-bg:#e6e1d6;--toast-ink:#121a20;--tab-accent:#d4a857;--tab-inactive:#aeb9c2}
-:root[data-theme=graphite]{color-scheme:dark;--bg:#101113;--card:#1b1d20;--ink:#eeeeee;--muted:#b0b5bc;--line:#303338;--accent:#8fb8ff;--accent2:#8fb8ff;--on-accent:#101113;--on-accent2:#101113;--active:#232a36;--from:#2c3442;--mid:#1b1f27;--to:#0b0c0e;--hero-ink:#fff;--kicker:#8fb8ff;--shade:#00000080;--toast-bg:#eeeeee;--toast-ink:#101113;--tab-accent:#8fb8ff;--tab-inactive:#b0b5bc}
-.player .status{margin:0;padding:0;background:transparent;font-size:12px;font-weight:700;line-height:1.2}
-.player .status .dot{width:7px;height:7px}
-.home-sections{padding-bottom:8px}
-.station-list-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;max-width:720px;margin:0 auto;padding:5px 16px 0}
-.station-list-heading .kicker{color:var(--accent2)}
-.station-list-heading h2{margin:2px 0 0;font-size:24px}
-.station-hint{color:var(--muted);font-size:13px;text-align:right}
-@media(max-width:340px){.station-hint{display:none}}
-
-:root,:root[data-theme=classic]{--bg:#101714;--card:#19231f;--ink:#f3eee2;--muted:#b5b9aa;--line:#33443a;--accent:#d2b47a;--accent2:#d2b47a;--on-accent:#101714;--on-accent2:#101714;--active:#26372e;--from:#26372e;--mid:#17251f;--to:#0c120f;--hero-ink:#f3eee2;--kicker:#d2b47a;--shade:#00000080;--toast-bg:#f3eee2;--toast-ink:#101714;--tab-accent:#d2b47a;--tab-inactive:#b5b9aa;--marian:#8fc7e8;--trinity:#9fd3a8;--great-fast:#c5a3e0}
-body{background:var(--bg);color:var(--ink)}
-.hero{max-width:720px;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;border-radius:0 0 28px 28px;background:linear-gradient(160deg,var(--from),var(--mid) 55%,var(--to));box-shadow:none}
-.hero-heading{position:relative}
-.brand-line{display:flex;align-items:center;gap:9px;padding-right:56px}
-.brand-mark{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--accent2);border-radius:50%;color:var(--accent2);font-size:18px;line-height:1}
-.hero-heading .gear{top:calc(14px + env(safe-area-inset-top));right:0;border-radius:16px}
-h1{max-width:90%;margin:12px 0 0;font-size:calc(32px*var(--ui));line-height:1.08;letter-spacing:-.035em}
-.player{grid-template-columns:64px minmax(0,1fr) 64px 48px;grid-template-areas:"art copy play favorite" "volume volume volume volume" "mute mute compact compact";gap:11px;padding:16px;border:1px solid #ffffff20;border-radius:24px;background:#ffffff0d}
-.player-art{width:64px;height:64px;border-radius:20px}
-.player-play{width:64px;height:64px}
-.player .pname{font-size:calc(20px*var(--ui));line-height:1.15}
-.player .status{font-size:11px;line-height:1.25}
-.home-greeting{margin:14px 0 0;padding:14px 16px;border:1px solid #ffffff24;border-radius:18px;background:#ffffff0d}
-.home-greeting h2{margin:6px 0 5px;font-size:calc(21px*var(--ui))}
-.home-greeting p{margin-bottom:12px;font-size:13px}
-.home-calendar-link{min-height:46px;padding:9px 14px}
-.home-sections{padding-top:14px;padding-bottom:10px}
-.home-section-heading h2{font-size:26px}
-.home-card{min-height:112px;border-radius:22px}
-.home-card-title{font-size:19px}
-.station-list-heading{padding-top:7px}
-.station-list-heading h2{font-size:26px}
-.list{display:flex;gap:12px;max-width:720px;padding:12px 16px 18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.list::-webkit-scrollbar{display:none}
-.station{flex:0 0 272px;max-width:82vw;min-height:92px;scroll-snap-align:start;border-radius:20px}
-.station .pic{width:52px;height:52px;border-radius:15px}
-.bar{background:var(--card);border-top:1px solid var(--line)}
-.bar button.on .tab-icon{background:var(--accent);color:var(--on-accent)}
-.mini-player{background:var(--card)}
-.sheet{background:var(--bg)}
-.compact .player{grid-template-columns:48px minmax(0,1fr) 48px 48px}
-.compact .player-art,.compact .player-play{width:48px;height:48px}
-.compact .home-greeting{display:none}
-@media(max-width:340px){.player{grid-template-columns:56px minmax(0,1fr) 56px 48px;gap:8px;padding:12px}.player-art,.player-play{width:56px;height:56px}.brand-mark{width:30px;height:30px}h1{font-size:calc(28px*var(--ui))}.station{flex-basis:250px}}
-@media(prefers-reduced-motion:reduce){.list{scroll-behavior:auto}}
-
-:root,:root[data-theme=classic]{--bg:#0d1224;--card:#181e34;--ink:#f7f3e8;--muted:#b9bdd0;--line:#343b58;--accent:#f2c14e;--accent2:#a99bf5;--on-accent:#0d1224;--on-accent2:#0d1224;--active:#252b48;--from:#302454;--mid:#1b2342;--to:#0d1224;--hero-ink:#fff8e8;--kicker:#f2c14e;--shade:#05070d80;--toast-bg:#f7f3e8;--toast-ink:#0d1224;--tab-accent:#f2c14e;--tab-inactive:#b9bdd0;--marian:#8fc7e8;--trinity:#9fd3a8;--great-fast:#c5a3e0}
-body{padding-bottom:calc(9rem + env(safe-area-inset-bottom));background:radial-gradient(circle at 90% -10%,#a99bf51c,transparent 42%),radial-gradient(circle at -20% 35%,#f2c14e10,transparent 35%),var(--bg);color:var(--ink)}
-.hero{max-width:720px;padding:calc(18px + env(safe-area-inset-top)) 18px 18px;border-radius:0 0 36px 36px;background:linear-gradient(145deg,var(--from),var(--mid) 52%,var(--to));box-shadow:none}
-.brand-mark{width:38px;height:38px;border-color:var(--accent2);color:var(--accent2);box-shadow:0 0 0 5px #a99bf512}
-h1{max-width:94%;margin-top:14px;font-size:calc(38px*var(--ui));line-height:1.02;letter-spacing:-.045em}
-.player{grid-template-columns:76px minmax(0,1fr) 64px 48px;gap:10px;padding:10px 0 12px;border:0;border-radius:0;background:transparent}
-.player-art{position:relative;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--accent2),var(--accent) 72%);color:var(--on-accent2);box-shadow:0 0 0 7px #a99bf51a}
-.player-art::before{content:'';position:absolute;inset:-13px;border:1px solid var(--accent2);border-radius:50%;opacity:.35;transform:rotate(-25deg) scaleY(.45);pointer-events:none}
-.player-art::after{content:'';position:absolute;inset:-21px;border:1px solid var(--accent);border-radius:50%;opacity:.18;transform:rotate(35deg) scaleY(.6);pointer-events:none}
-.player-art svg{position:relative;z-index:1;width:38px;height:38px}
-.player .pname{font-size:calc(21px*var(--ui));line-height:1.1}
-.player-play{width:64px;height:64px;background:var(--accent);color:var(--on-accent);box-shadow:0 8px 24px #f2c14e33}
-.favorite-btn{width:48px;height:48px;border-color:#ffffff30;background:#ffffff0d}
-.player .volume{padding:8px 10px;border:1px solid #ffffff14;border-radius:16px;background:#ffffff0d}
-.player .mute-btn,.player #compactBtn{background:#ffffff12;color:var(--hero-ink)}
-.home-greeting{margin:18px 4px 0;padding:0 0 0 18px;border:0;border-left:3px solid var(--accent2);border-radius:0;background:transparent}
-.home-greeting h2{font-size:calc(26px*var(--ui));line-height:1.08}
-.home-greeting p{color:var(--hero-ink);opacity:.78}
-.home-calendar-link{min-height:48px;padding:0;background:transparent;color:var(--kicker)}
-.home-sections{padding-top:20px;padding-bottom:12px}
-.home-section-heading h2{font-size:28px}
-.home-card-grid{gap:12px}
-.home-card{position:relative;min-height:140px;padding:16px;border-radius:26px;background:var(--card);box-shadow:none;overflow:hidden}
-.home-card::after{content:'';position:absolute;right:-24px;top:-24px;width:90px;height:90px;border-radius:50%;background:var(--tile-accent);opacity:.16;pointer-events:none}
-.home-card> *{position:relative;z-index:1}
-.home-card:nth-child(1){--tile-accent:#a99bf5}
-.home-card:nth-child(2){--tile-accent:#f2c14e}
-.home-card:nth-child(3){--tile-accent:#65c8b8}
-.home-card:nth-child(4){--tile-accent:#e89ab5}
-.home-card-icon{width:52px;height:52px;border-radius:18px;background:var(--tile-accent);color:#0d1224}
-.home-card-title{font-size:20px}
-.home-card-arrow{color:var(--accent)}
-.station-list-heading h2{font-size:28px}
-.list{padding:12px 16px 18px}
-.station{flex:0 0 282px;max-width:84vw;min-height:104px;padding:14px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:none}
-.station.active{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
-.station .pic{width:56px;height:56px;border-radius:50%;background:var(--active);color:var(--accent2)}
-.station .mark{display:grid;place-items:center;flex:none;width:44px;height:44px;min-width:44px;border-radius:50%;background:var(--accent);color:var(--on-accent)}
-.station .mark svg{width:20px;height:20px}
-.station.active .mark{background:var(--accent2);color:var(--on-accent2)}
-.bar{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-width:600px;margin:auto;padding:6px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:0 12px 40px #0006}
-.bar button{min-height:54px;border-radius:18px}
-.bar button .tab-icon{width:36px;height:28px}
-.bar button.on{background:var(--active)}
-.bar button.on .tab-icon{background:var(--accent);color:var(--on-accent)}
-.mini-player{bottom:calc(96px + env(safe-area-inset-bottom));border-radius:22px}
-.toast{bottom:calc(112px + env(safe-area-inset-bottom))}
-.compact .player{grid-template-columns:56px minmax(0,1fr) 56px 48px;padding:8px 0}
-.compact .player-art{width:56px;height:56px}
-.compact .player-play{width:56px;height:56px}
-.compact .home-greeting{display:none}
-@media(max-width:340px){.hero{padding-left:14px;padding-right:14px}h1{font-size:calc(32px*var(--ui))}.player{grid-template-columns:64px minmax(0,1fr) 56px 48px;gap:8px}.player-art{width:64px;height:64px}.player-play{width:56px;height:56px}.home-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.home-card{min-height:132px;padding:12px;gap:8px}.home-card-icon{width:42px;height:42px;border-radius:14px}.home-card-title{font-size:16px}.home-card-text{font-size:12px}.home-card-arrow{display:none}.station{flex-basis:258px}.bar{left:8px;right:8px}}
-@media(prefers-reduced-motion:reduce){.player-art::before,.player-art::after{display:none}.list{scroll-behavior:auto}}
-
-.bar{display:none}
-.orbit-stage{position:relative;width:min(340px,100%);aspect-ratio:1;margin:10px auto 0}
-.orbit-core{position:absolute;left:23%;top:23%;width:54%;height:54%;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"art play" "copy copy" "favorite favorite";align-items:center;justify-items:center;gap:3px;padding:6%;border:1px solid var(--accent2);border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 0 0 8px #a99bf512}
-.orbit-core .player-art{grid-area:art;width:48px;height:48px;border-radius:50%;box-shadow:none}
-.orbit-core .player-art::before,.orbit-core .player-art::after{display:none}
-.orbit-core .player-copy{grid-area:copy;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
-.orbit-core .status{margin:0;padding:0;background:transparent;font-size:calc(9px*var(--ui));line-height:1.1}
-.orbit-core .status .dot{width:6px;height:6px}
-.orbit-core .pname{font-size:calc(14px*var(--ui));line-height:1.1;white-space:normal;overflow:visible;text-overflow:clip}
-.orbit-core .player-play{grid-area:play;width:48px;height:48px;box-shadow:none}
-.orbit-core .favorite-btn{grid-area:favorite;width:48px;height:48px}
-.orbit-nav{position:absolute;inset:0;pointer-events:none}
-.orbit-item{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:22%;height:22%;min-width:48px;min-height:48px;padding:4px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);pointer-events:auto;box-shadow:0 6px 20px #0003}
-.orbit-item svg{width:22px;height:22px;flex:none}
-.orbit-item>span:last-child{font-size:calc(10px*var(--ui));line-height:1.1;text-align:center;overflow-wrap:anywhere}
-.orbit-reader{top:0;left:39%}
-.orbit-calendar{top:39%;right:0}
-.orbit-feed{bottom:0;left:39%}
-.orbit-settings{top:39%;left:0}
-.orbit-fallback{display:none;gap:8px;margin-top:12px}
-.orbit-fallback button{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-weight:700;text-align:left;font-size:calc(14px*var(--ui))}
-.player-details{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;grid-template-areas:"volume volume volume" "drawer mute compact";align-items:center;gap:8px;max-width:340px;margin:0 auto;padding:10px 0 0}
-.player-details .volume{grid-area:volume;min-width:0;padding:8px 10px;border:1px solid #ffffff14;border-radius:16px;background:#ffffff0d}
-.player-details .station-drawer-btn{grid-area:drawer;display:flex;align-items:center;justify-content:center;gap:6px;justify-self:start;width:auto;min-width:48px;min-height:48px;padding:0 12px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff12;color:var(--hero-ink)}
-.player-details .station-drawer-btn svg{width:20px;height:20px}
-.player-details .station-drawer-btn span{font-size:calc(12px*var(--ui));font-weight:700}
-.player-details .mute-btn{grid-area:mute;justify-self:end}
-.player-details #compactBtn{grid-area:compact;justify-self:end}
-.player-details .mute-btn,.player-details #compactBtn{width:48px;height:48px}
-.home-greeting{margin:14px 4px 0;padding:0 0 0 16px;border:0;border-left:3px solid var(--accent2);border-radius:0;background:transparent}
-.home-greeting h2{font-size:calc(22px*var(--ui));margin:5px 0}
-.home-greeting p{margin:0;color:var(--hero-ink);opacity:.75;font-size:calc(13px*var(--ui))}
-.home-sections{padding-top:18px}
-.timeline{position:relative;margin:0 4px}
-.timeline:before{content:'';position:absolute;left:19px;top:20px;bottom:20px;width:1px;background:var(--line)}
-.timeline-item{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);text-align:left}
-.timeline-item:last-child{border-bottom:0}
-.timeline-number{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid var(--accent2);border-radius:50%;background:var(--bg);color:var(--accent2);font-size:calc(12px*var(--ui));font-weight:800}
-.timeline-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
-.timeline-title{font-family:Georgia,"Times New Roman",serif;font-size:calc(19px*var(--ui));font-weight:600}
-.timeline-text{color:var(--muted);font-size:calc(13px*var(--ui))}
-.timeline-arrow{color:var(--accent);font-size:22px}
-.station-drawer{margin:0 16px 16px;padding:14px;border:1px solid var(--line);border-radius:24px;background:var(--card)}
-.station-drawer .station-list-heading{padding:0 0 10px}
-.station-drawer .list{padding:0;max-width:none}
-.station-drawer .station{flex-basis:260px}
-#stationDrawerClose{width:48px;height:48px;border-radius:50%}
-.orbit-home{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:8;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--accent);color:var(--on-accent);box-shadow:0 8px 24px #0004}
-.orbit-home svg{width:24px;height:24px}
-body.reader-book-open .orbit-home,body.video-open .orbit-home{display:none!important}
-.compact .orbit-stage{width:300px}
-.compact .player-details{max-width:300px}
-.compact .home-greeting{display:none}
-.compact .hero-heading h1,.compact .hero-heading .kicker{display:none}
-@media(max-width:340px){.orbit-nav{display:none}.orbit-fallback{display:grid}.orbit-stage{width:min(300px,100%)}.orbit-core{padding:4%;gap:2px}.orbit-core .player-art{width:42px;height:42px}.orbit-core .pname{font-size:calc(12px*var(--ui))}.orbit-core .status{font-size:calc(8px*var(--ui))}.player-details{max-width:300px}.station-drawer{margin-left:12px;margin-right:12px}}
-@media(prefers-reduced-motion:reduce){.orbit-item,.timeline-item{transition:none}.list{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <noscript><div class="noscript">Для работы радио, ленты и читалки включите JavaScript.</div></noscript>
 <canvas id="fx" aria-hidden="true" hidden></canvas>
 <header class="hero" id="hero">
-  <div class="hero-heading">
-    <div class="brand-line"><span class="brand-mark" aria-hidden="true">◉</span><span class="kicker">Светлый эфир</span></div>
-    <h1>Православное радио</h1>
-    <button class="gear" id="openBtn" aria-label="Настройки"></button>
-  </div>
-  <section class="orbit-stage" aria-label="Орбита эфира">
-    <div class="orbit-core" role="group" aria-label="Текущая станция">
-      <div class="player-art" id="playerArt" aria-hidden="true"></div>
-      <div class="player-copy">
-        <div class="status idle" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="statusText"></span></div>
-        <span class="pname" id="pname"></span>
-      </div>
-      <button type="button" class="hbtn player-play" id="playBtn"></button>
-      <button type="button" class="hbtn favorite-btn" id="favoriteBtn" aria-label="Добавить станцию в избранное" aria-pressed="false"></button>
-    </div>
-    <nav class="orbit-nav" aria-label="Орбита разделов">
-      <button type="button" class="orbit-item orbit-reader" data-orbit-tab="reader" aria-label="Чтение"><span data-orbit-icon="kniga"></span><span>Чтение</span></button>
-      <button type="button" class="orbit-item orbit-calendar" data-orbit-tab="calendar" aria-label="Календарь"><span data-orbit-icon="calendar"></span><span>Календарь</span></button>
-      <button type="button" class="orbit-item orbit-feed" data-orbit-tab="feed" aria-label="Лента"><span data-orbit-icon="feed"></span><span>Лента</span></button>
-      <button type="button" class="orbit-item orbit-settings" id="orbitSettingsBtn" data-orbit-settings aria-label="Настройки"><span data-orbit-icon="gear"></span><span>Настройки</span></button>
-    </nav>
-  </section>
-  <nav class="orbit-fallback" aria-label="Разделы приложения">
-    <button type="button" data-orbit-tab="reader">Чтение <span aria-hidden="true">→</span></button>
-    <button type="button" data-orbit-tab="calendar">Календарь <span aria-hidden="true">→</span></button>
-    <button type="button" data-orbit-tab="feed">Лента <span aria-hidden="true">→</span></button>
-    <button type="button" data-orbit-settings>Настройки <span aria-hidden="true">→</span></button>
-  </nav>
-  <section class="player-details" aria-label="Управление радио">
+  <button class="gear" id="openBtn" aria-label="Настройки"></button>
+  <div class="kicker">Светлый эфир</div>
+  <h1>Православное радио</h1>
+  <div class="status idle" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="statusText"></span></div>
+  <div class="player">
+    <span class="pname" id="pname"></span>
+    <button class="hbtn" id="playBtn"></button>
     <div class="volume">
       <span class="vicon" aria-hidden="true"></span>
       <input type="range" id="vol" min="0" max="1" step="0.02" aria-label="Громкость">
       <span class="pct" id="pct"></span>
     </div>
-    <button type="button" class="hbtn station-drawer-btn" id="stationDrawerBtn" aria-label="Выбрать радиостанцию" aria-controls="stationDrawer" aria-expanded="false"></button>
     <button class="hbtn small-btn mute-btn" id="muteBtn" aria-label="Без звука" aria-pressed="false"></button>
     <button class="hbtn" id="compactBtn" aria-label="Свернуть панель" aria-expanded="true"></button>
-  </section>
-  <section class="home-greeting" aria-labelledby="homeGreetingTitle">
-    <div class="home-date" id="homeDate">Сегодня</div>
-    <h2 id="homeGreetingTitle">С Богом начинается день</h2>
-    <p>Настройтесь на молитву, чтение и добрые мысли.</p>
-  </section>
+  </div>
 </header>
-<section class="station-drawer" id="stationDrawer" aria-label="Радиостанции" hidden>
-  <div class="station-list-heading" id="stationListHeading">
-    <div><span class="kicker">Радио</span><h2>Выберите волну</h2></div>
-    <button type="button" class="hbtn" id="stationDrawerClose" aria-label="Закрыть список станций"></button>
-  </div>
-  <main class="list" id="list" aria-label="Радиостанции"></main>
-</section>
-<section class="home-sections" id="homeSections" aria-label="Духовные материалы">
-  <div class="home-section-heading"><span class="kicker">Лента дня</span><h2>Духовный день</h2></div>
-  <div class="timeline">
-    <button class="timeline-item" type="button" data-home-tab="reader">
-      <span class="timeline-number">01</span><span class="timeline-copy"><span class="timeline-title">Духовное чтение</span><span class="timeline-text">Евангелие и Апостол</span></span><span class="timeline-arrow" aria-hidden="true">→</span>
-    </button>
-    <button class="timeline-item" type="button" data-home-tab="calendar" data-home-target="todayWidget">
-      <span class="timeline-number">02</span><span class="timeline-copy"><span class="timeline-title">Календарь</span><span class="timeline-text">Праздники и святые</span></span><span class="timeline-arrow" aria-hidden="true">→</span>
-    </button>
-    <button class="timeline-item" type="button" data-home-tab="calendar" data-home-target="quote">
-      <span class="timeline-number">03</span><span class="timeline-copy"><span class="timeline-title">Цитата дня</span><span class="timeline-text">Мысли святых отцов</span></span><span class="timeline-arrow" aria-hidden="true">→</span>
-    </button>
-    <button class="timeline-item" type="button" data-home-tab="calendar" data-home-target="namedayTile">
-      <span class="timeline-number">04</span><span class="timeline-copy"><span class="timeline-title">Именины</span><span class="timeline-text">Святые покровители</span></span><span class="timeline-arrow" aria-hidden="true">→</span>
-    </button>
-  </div>
-</section>
+<main class="list" id="list"></main>
 <section class="cal" id="calendar" hidden>
   <div class="cal-head">
     <button class="gear section-settings" id="calendarSettingsBtn" aria-label="Настройки"></button>
@@ -1501,18 +1222,7 @@ body.reader-book-open .orbit-home,body.video-open .orbit-home{display:none!impor
         .source-select,.favorites-btn{height:48px;min-height:48px}
         .tab,.show-more-btn{min-height:48px}
         .fav-btn,.source-select,.favorites-btn,.refresh-btn,.tab,.show-more-btn{border-color:var(--muted)}
-        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-:root{--bg:#f7f2e8;--card:#fffdf8;--ink:#26332f;--muted:#687069;--line:#ddd5c5;--accent:#1f4a3d;--accent2:#8f6735;--on-accent:#fffdf8;--on-accent2:#fffdf8;--active:#e9efe7;--from:#1f4a3d;--mid:#173f35;--to:#102b25;--hero-ink:#fffaf0;--kicker:#d8bd8a;--shade:#102b2580;--toast-bg:#26332f;--toast-ink:#fffaf0}
-body{font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,sans-serif}
-.top-bar{box-shadow:0 5px 18px #102b2514}
-.feed{max-width:720px}
-.post,.skeleton-card{border-radius:20px;box-shadow:0 4px 14px #102b2508}
-.tab{border-radius:14px}
-.tab.active{background:var(--accent);color:var(--on-accent)}
-.fav-btn{border-radius:14px}
-body{padding-bottom:104px}
-.feed{padding-bottom:104px}
-&lt;/style&gt;
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
 
@@ -3315,14 +3025,6 @@ button,input{border-color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .reader-notice{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 14px;border-radius:16px;background:var(--fg);color:var(--bg);font:14px I,system-ui,sans-serif;text-align:center}
 .reader-notice button{min-height:48px;padding:8px 10px;border:1px solid currentColor;border-radius:10px;color:inherit}
-
-:root{--bg:#f7f2e8;--fg:#26332f;--mut:#687069;--line:#ddd5c5;--acc:#1f4a3d;--gold:#80602f;--hi:#e9dfc9}
-:root[data-th=light]{--bg:#f7f2e8;--fg:#26332f;--mut:#687069;--line:#ddd5c5;--acc:#1f4a3d;--gold:#80602f;--hi:#e9dfc9}
-:root[data-th=dark]{color-scheme:dark;--bg:#15201d;--fg:#f2eee5;--mut:#b8c0b7;--line:#35443e;--acc:#d2b47a;--gold:#d2b47a;--hi:#3c4b40}
-@media(prefers-color-scheme:dark){:root:not([data-th]){color-scheme:dark;--bg:#15201d;--fg:#f2eee5;--mut:#b8c0b7;--line:#35443e;--acc:#d2b47a;--gold:#d2b47a;--hi:#3c4b40}}
-header{background:var(--bg)}
-main{max-width:36em}
-.reader-bottom{max-width:36em;box-shadow:0 -8px 30px #102b2512}
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
 &lt;header&gt;&lt;button id=&quot;menu&quot; aria-label=&quot;Назад&quot;&gt;‹&lt;/button&gt;&lt;button id=&quot;title&quot;&gt;&lt;/button&gt;&lt;button id=&quot;readerDone&quot; class=&quot;reader-done&quot; aria-label=&quot;На главную&quot; hidden&gt;На главную&lt;/button&gt;&lt;button id=&quot;find&quot; aria-label=&quot;Закладка&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;&lt;button id=&quot;appSettingsButton&quot; class=&quot;reader-app-settings&quot; aria-label=&quot;Настройки приложения&quot; title=&quot;Настройки приложения&quot;&gt;⚙&lt;/button&gt;&lt;button id=&quot;readerSettingsButton&quot; class=&quot;reader-settings-button&quot; aria-label=&quot;Настройки чтения&quot; title=&quot;Настройки чтения&quot;&gt;Аа&lt;/button&gt;&lt;/header&gt;&lt;button id=&quot;up&quot; aria-label=&quot;Наверх&quot; hidden&gt;↑&lt;/button&gt;
 &lt;main id=&quot;m&quot;&gt;Открываю книгу…&lt;/main&gt;
@@ -3856,7 +3558,6 @@ document.addEventListener(&#x27;keydown&#x27;,e=&gt;{
 readerReady=true;if(readerHomePending)openReaderHome();else homeMenuBase();readerPages[0]=homeMenu;readerCurrentPage=0;readerHistoryReady=true;if(readerLastState)readerApplyState(readerLastState);if(readerPendingReference)readerOpenReference(readerPendingReference);postReaderMessage({type:&#x27;reader-ready&#x27;})}catch(e){m.textContent=&#x27;Не удалось загрузить текст Библии. Проверьте подключение и перезагрузите приложение.&#x27;}})();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
 " hidden></iframe>
-<button type="button" class="orbit-home hbtn" id="orbitHomeBtn" aria-label="Вернуться к орбите радио" title="Орбита радио" hidden></button>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
@@ -3931,20 +3632,19 @@ var ICONS = {
   up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6',
   vol: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
   mute: 'M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6',
-  gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
-  heart: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z'
+  gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4'
 };
 function icon(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICONS[n] || ICONS.wave) + '"/></svg>'; }
 
 var OPTIONS = [
   ['uiSize', 'Размер интерфейса', { normal: 'Обычный', large: 'Крупный', xlarge: 'Очень крупный' }],
-  ['theme', 'Цветовая тема', { classic: 'Ночной эфир', parchment: 'Пергамент и Охра', pastel: 'Пастельно-розовая', sea: 'Морской бриз', dark: 'Тёмная ночь', night: 'Ночное бдение', graphite: 'Графит' }],
+  ['theme', 'Цветовая тема', { classic: 'Классическая', parchment: 'Пергамент и Охра', pastel: 'Пастельно-розовая', sea: 'Морской бриз', dark: 'Тёмная ночь', night: 'Ночное бдение', graphite: 'Графит' }],
   ['effect', 'Визуальные эффекты', { none: 'Выкл', snow: 'Снежинки', stars: 'Звёзды', petals: 'Лепестки', rain: 'Дождь' }]
 ];
 
 var STORE = 'svetly_posts_v3';
 var LEGACY_STORE = 'svetly_posts_v2';
-var state = { customStations: [], favoriteStations: [], volume: 0.85, lastStationId: 'vera', uiSize: 'normal', theme: 'classic', effect: 'none', muted: false };
+var state = { customStations: [], volume: 0.85, lastStationId: 'vera', uiSize: 'normal', theme: 'classic', effect: 'none', muted: false };
 var usedLegacy = false;
 try {
   var raw = localStorage.getItem(STORE);
@@ -3959,7 +3659,6 @@ try {
     if (typeof saved.volume === 'number') state.volume = Math.min(1, Math.max(0, saved.volume));
     if (typeof saved.lastStationId === 'string') state.lastStationId = saved.lastStationId;
     if (typeof saved.muted === 'boolean') state.muted = saved.muted;
-    if (Array.isArray(saved.favoriteStations)) state.favoriteStations = saved.favoriteStations.filter(function (id) { return typeof id === 'string'; });
     OPTIONS.forEach(function (o) { if (o[2].hasOwnProperty(saved[o[0]])) state[o[0]] = saved[o[0]]; });
   }
 } catch (e) {}
@@ -4678,7 +4377,6 @@ function loadCalendar() {
   var n = new Date();
   setTimeout(function () {
     calResetDay();
-    updateHomeDate();
     if (!el('calendar').hidden) loadCalendar();
     calMidnight();
   }, new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 1) - n);
@@ -4746,24 +4444,6 @@ function updateMiniPlayer() {
   var show = currentTab !== 'radio' && busy() && !document.body.classList.contains('reader-book-open') && !document.body.classList.contains('video-open');
   el('miniPlayer').hidden = !show;
 }
-function hideStationDrawer() {
-  var drawer = el('stationDrawer'), button = el('stationDrawerBtn');
-  if (drawer) drawer.hidden = true;
-  if (button) button.setAttribute('aria-expanded', 'false');
-}
-function openStationDrawer() {
-  var drawer = el('stationDrawer'), button = el('stationDrawerBtn');
-  if (!drawer || !button) return;
-  drawer.hidden = false;
-  button.setAttribute('aria-expanded', 'true');
-  el('stationDrawerClose').focus();
-}
-function closeStationDrawer() {
-  var drawer = el('stationDrawer');
-  if (!drawer || drawer.hidden) return;
-  hideStationDrawer();
-  el('stationDrawerBtn').focus();
-}
 function showTab(tab, fromHistory) {
   var changed = tab !== currentTab;
   if (currentTab === 'reader' && tab !== 'reader') readerResetPending = true;
@@ -4771,13 +4451,8 @@ function showTab(tab, fromHistory) {
     document.body.classList.remove('reader-book-open');
   }
   el('list').hidden = tab !== 'radio';
-  el('stationListHeading').hidden = tab !== 'radio';
   el('hero').hidden = tab !== 'radio';
-  el('homeSections').hidden = tab !== 'radio';
   el('calendar').hidden = tab !== 'calendar';
-  var orbitHome = el('orbitHomeBtn');
-  if (orbitHome) orbitHome.hidden = tab === 'radio';
-  hideStationDrawer();
   var feedFrame = el('feedFrame');
   feedFrame.hidden = tab !== 'feed';
   if (tab === 'feed' && !feedFrame.getAttribute('srcdoc')) feedFrame.setAttribute('srcdoc', feedFrame.getAttribute('data-srcdoc'));
@@ -4797,7 +4472,6 @@ function showTab(tab, fromHistory) {
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   if (tab === 'calendar') loadCalendar();
-  if (tab === 'radio') updateHomeDate();
   if (fromHistory !== true && changed && !appApplyingState) {
     var patch = { tab: tab };
     if (tab !== 'reader' || readerResetPending) { patch.readerPage = 0; patch.readerSettings = false; }
@@ -4844,8 +4518,6 @@ document.querySelectorAll('[data-tab]').forEach(function (b) {
 document.querySelectorAll('.tile-label[data-icon]').forEach(function (h) {
   h.innerHTML = icon(h.getAttribute('data-icon')) + '<span>' + h.textContent + '</span>';
 });
-document.querySelectorAll('[data-home-icon]').forEach(function (node) { node.innerHTML = icon(node.getAttribute('data-home-icon')); });
-document.querySelectorAll('[data-orbit-icon]').forEach(function (node) { node.innerHTML = icon(node.getAttribute('data-orbit-icon')); });
 el('readingsToggle').onclick = function () { setReadingsExpanded(!readingsExpanded); };
 el('theophanToggle').onclick = function () {
   var expanded = el('theophanText').classList.toggle('expanded');
@@ -4856,7 +4528,7 @@ function stationCard(s) {
   return '<article class="station" data-play="' + esc(s.id) + '" role="button" tabindex="0" aria-label="Слушать: ' + esc(s.name) + '">' +
     '<div class="pic">' + icon(s.id) + '</div>' +
     '<div class="info"><div class="name">' + esc(s.name) + '</div><div class="desc">' + esc(s.desc) + '</div></div>' +
-    '<span class="mark" aria-hidden="true">' + icon('play') + '</span></article>';
+    '<span class="mark"></span></article>';
 }
 var stationsDirty = true;
 function renderStations() { el('list').innerHTML = orderedStations().map(stationCard).join(''); stationsDirty = false; }
@@ -4866,43 +4538,12 @@ function updateStationCards() {
   el('list').querySelectorAll('[data-play]').forEach(function (card) {
     var id = card.getAttribute('data-play');
     var on = id === st.id;
-    var favorite = state.favoriteStations.indexOf(id) !== -1;
     card.classList.toggle('active', on);
-    card.classList.toggle('favorite', favorite);
     var playing = on && playState === 'playing', loading = on && playState === 'loading';
-    card.querySelector('.mark').innerHTML = playing ? icon('pause') : loading ? icon('stop') : favorite ? icon('heart') : icon('play');
+    card.querySelector('.mark').innerHTML = playing ? icon('pause') : loading ? '…' : '';
     var action = playing ? 'Пауза' : loading ? 'Отменить подключение' : 'Слушать';
-    card.setAttribute('aria-label', action + ': ' + card.querySelector('.name').textContent + (favorite ? ', в избранном' : ''));
+    card.setAttribute('aria-label', action + ': ' + card.querySelector('.name').textContent);
   });
-}
-function updateHomeDate() {
-  var node = el('homeDate');
-  if (node) node.textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
-}
-function updateFavoriteUI() {
-  var st = find(state.lastStationId) || STATIONS[0];
-  var favorite = state.favoriteStations.indexOf(st.id) !== -1;
-  var button = el('favoriteBtn');
-  button.innerHTML = icon('heart');
-  button.classList.toggle('on', favorite);
-  button.setAttribute('aria-pressed', favorite ? 'true' : 'false');
-  var label = (favorite ? 'Удалить ' : 'Добавить ') + st.name + (favorite ? ' из избранного' : ' в избранное');
-  button.setAttribute('aria-label', label);
-  button.setAttribute('title', label);
-}
-function toggleFavorite() {
-  var st = find(state.lastStationId) || STATIONS[0];
-  var previous = state.favoriteStations.slice();
-  var favorite = previous.indexOf(st.id) !== -1;
-  state.favoriteStations = favorite ? previous.filter(function (id) { return id !== st.id; }) : previous.concat(st.id);
-  if (!save()) {
-    state.favoriteStations = previous;
-    toast('Не удалось сохранить избранное');
-    return;
-  }
-  updateFavoriteUI();
-  updateStationCards();
-  toast(favorite ? 'Станция удалена из избранного' : 'Станция добавлена в избранное');
 }
 function updateUI() {
   var st = find(state.lastStationId) || STATIONS[0];
@@ -4910,10 +4551,8 @@ function updateUI() {
   el('statusText').textContent = playState === 'loading' && retries ? 'Переподключение… ' + retries + ' из ' + DELAYS.length : texts[playState];
   updateMedia(st);
   el('status').className = 'status ' + { idle: 'idle', paused: 'idle', loading: 'connecting', error: 'err', playing: '' }[playState];
-  el('playerArt').innerHTML = icon(st.id);
   el('pname').textContent = st.name;
   el('miniName').textContent = st.name;
-  updateFavoriteUI();
   var playIcon = playState === 'loading' ? 'stop' : playState === 'playing' ? 'pause' : 'play';
   var playLabel = playState === 'loading' ? 'Отменить подключение' : playState === 'playing' ? 'Пауза' : 'Слушать';
   el('playBtn').innerHTML = icon(playIcon);
@@ -4943,11 +4582,7 @@ function syncFeedTheme() {
   if (!frame || !frame.contentWindow) return;
   try {
     var root = frame.contentWindow.document.documentElement;
-    var styles = getComputedStyle(document.documentElement);
     root.setAttribute('data-theme', state.theme);
-    ['--bg', '--card', '--ink', '--muted', '--line', '--accent', '--accent2', '--on-accent', '--on-accent2', '--active', '--from', '--mid', '--to', '--hero-ink', '--kicker', '--shade', '--toast-bg', '--toast-ink', '--tab-accent', '--tab-inactive'].forEach(function (property) {
-      root.style.setProperty(property, styles.getPropertyValue(property));
-    });
     root.style.setProperty('--ui', { normal: 1, large: 1.15, xlarge: 1.3 }[state.uiSize]);
   } catch (e) {}
 }
@@ -4975,7 +4610,7 @@ function renderSettings() {
 
 var canvas = el('fx'), ctx = canvas.getContext('2d');
 var fxColor = '#d99a2b';
-var SWATCH = { classic:'#f2c14e', parchment:'#6f4b18', pastel:'#8f3457', sea:'#245f66', dark:'#d2b47a', night:'#d4a857', graphite:'#8fb8ff' };
+var SWATCH = { classic:'#b85b2c', parchment:'#B58938', pastel:'#d98ba5', sea:'#3f8f96', dark:'#20252c', night:'#D4A857', graphite:'#101113' };
 var frame = null, fxType = 'none', parts = [];
 var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 function startFx(force) {
@@ -5106,7 +4741,6 @@ function closeConfirm(fromHistory) {
 }
 function deleteCustom(id) {
   state.customStations = state.customStations.filter(function (s) { return s.id !== id; });
-  state.favoriteStations = state.favoriteStations.filter(function (favoriteId) { return favoriteId !== id; });
   if (state.lastStationId === id) {
     stopAudio();
     state.lastStationId = STATIONS[0].id;
@@ -5123,20 +4757,6 @@ el('confirmX').onclick = closeConfirm;
 el('confirmShade').onclick = closeConfirm;
 
 document.addEventListener('click', function (ev) {
-  var orbitTab = ev.target.closest('[data-orbit-tab]');
-  if (orbitTab) { showTab(orbitTab.getAttribute('data-orbit-tab')); return; }
-  var orbitSettings = ev.target.closest('[data-orbit-settings]');
-  if (orbitSettings) { showSheet(true); return; }
-  var homeButton = ev.target.closest('[data-home-tab]');
-  if (homeButton) {
-    showTab(homeButton.getAttribute('data-home-tab'));
-    var target = homeButton.getAttribute('data-home-target');
-    if (target) setTimeout(function () {
-      var node = el(target);
-      if (node && !node.hidden && node.scrollIntoView) node.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
-    }, 300);
-    return;
-  }
   var sleepButton = ev.target.closest('[data-sleep]');
   if (sleepButton) {
     sleepMinutes = Number(sleepButton.getAttribute('data-sleep'));
@@ -5166,12 +4786,10 @@ document.addEventListener('click', function (ev) {
   var del = ev.target.closest('[data-delete]');
   if (del) { openConfirm(del.getAttribute('data-delete')); return; }
   var card = ev.target.closest('[data-play]');
-  if (card) { play(card.dataset.play); closeStationDrawer(); }
+  if (card) play(card.dataset.play);
 });
 document.addEventListener('keydown', function (ev) {
   if (ev.key === 'Escape') {
-    var drawer = el('stationDrawer');
-    if (drawer && !drawer.hidden) { ev.preventDefault(); closeStationDrawer(); return; }
     if (pendingDeleteId) { ev.preventDefault(); closeConfirm(); }
     else if (el('sheet').classList.contains('show')) { ev.preventDefault(); showSheet(false); }
     return;
@@ -5182,11 +4800,10 @@ document.addEventListener('keydown', function (ev) {
     return;
   }
   var card = ev.target.closest('[data-play]');
-  if (card && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); play(card.dataset.play); closeStationDrawer(); }
+  if (card && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); play(card.dataset.play); }
 });
 el('playBtn').onclick = function () { if (busy()) pauseRadio(); else play((find(state.lastStationId) || STATIONS[0]).id); };
 el('miniPlay').onclick = el('playBtn').onclick;
-el('favoriteBtn').onclick = toggleFavorite;
 el('compactBtn').onclick = function () {
   var compact = el('hero').classList.toggle('compact');
   this.innerHTML = icon(compact ? 'down' : 'up');
@@ -5194,15 +4811,9 @@ el('compactBtn').onclick = function () {
   this.setAttribute('aria-expanded', !compact);
 };
 el('openBtn').onclick = el('calendarSettingsBtn').onclick = function () { showSheet(true); };
-el('orbitHomeBtn').onclick = function () { showTab('radio'); };
-el('stationDrawerBtn').onclick = openStationDrawer;
-el('stationDrawerClose').onclick = closeStationDrawer;
 el('closeBtn').onclick = el('shade').onclick = el('xBtn').onclick = function () { showSheet(false); };
 
 el('openBtn').innerHTML = icon('gear');
-el('orbitHomeBtn').innerHTML = icon('wave');
-el('stationDrawerBtn').innerHTML = icon('wave') + '<span>Волны</span>';
-el('stationDrawerClose').innerHTML = icon('stop');
 el('calendarSettingsBtn').innerHTML = icon('gear');
 el('xBtn').innerHTML = icon('stop');
 el('confirmX').innerHTML = icon('stop');
@@ -5352,7 +4963,6 @@ el('saveVkTokenBtn').onclick = function () {
 };
 
 window.addEventListener('resize', function () { startFx(true); });
-updateHomeDate();
 showVolume();
 renderSettings();
 updateUI();
