@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#173f35">
+<meta name="theme-color" content="#101714">
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -256,6 +256,43 @@ h1{max-width:85%;margin:5px 0 0;font-size:calc(30px*var(--ui));line-height:1.12;
 .station-list-heading h2{margin:2px 0 0;font-size:24px}
 .station-hint{color:var(--muted);font-size:13px;text-align:right}
 @media(max-width:340px){.station-hint{display:none}}
+
+:root,:root[data-theme=classic]{--bg:#101714;--card:#19231f;--ink:#f3eee2;--muted:#b5b9aa;--line:#33443a;--accent:#d2b47a;--accent2:#d2b47a;--on-accent:#101714;--on-accent2:#101714;--active:#26372e;--from:#26372e;--mid:#17251f;--to:#0c120f;--hero-ink:#f3eee2;--kicker:#d2b47a;--shade:#00000080;--toast-bg:#f3eee2;--toast-ink:#101714;--tab-accent:#d2b47a;--tab-inactive:#b5b9aa;--marian:#8fc7e8;--trinity:#9fd3a8;--great-fast:#c5a3e0}
+body{background:var(--bg);color:var(--ink)}
+.hero{max-width:720px;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;border-radius:0 0 28px 28px;background:linear-gradient(160deg,var(--from),var(--mid) 55%,var(--to));box-shadow:none}
+.hero-heading{position:relative}
+.brand-line{display:flex;align-items:center;gap:9px;padding-right:56px}
+.brand-mark{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--accent2);border-radius:50%;color:var(--accent2);font-size:18px;line-height:1}
+.hero-heading .gear{top:calc(14px + env(safe-area-inset-top));right:0;border-radius:16px}
+h1{max-width:90%;margin:12px 0 0;font-size:calc(32px*var(--ui));line-height:1.08;letter-spacing:-.035em}
+.player{grid-template-columns:64px minmax(0,1fr) 64px 48px;grid-template-areas:"art copy play favorite" "volume volume volume volume" "mute mute compact compact";gap:11px;padding:16px;border:1px solid #ffffff20;border-radius:24px;background:#ffffff0d}
+.player-art{width:64px;height:64px;border-radius:20px}
+.player-play{width:64px;height:64px}
+.player .pname{font-size:calc(20px*var(--ui));line-height:1.15}
+.player .status{font-size:11px;line-height:1.25}
+.home-greeting{margin:14px 0 0;padding:14px 16px;border:1px solid #ffffff24;border-radius:18px;background:#ffffff0d}
+.home-greeting h2{margin:6px 0 5px;font-size:calc(21px*var(--ui))}
+.home-greeting p{margin-bottom:12px;font-size:13px}
+.home-calendar-link{min-height:46px;padding:9px 14px}
+.home-sections{padding-top:14px;padding-bottom:10px}
+.home-section-heading h2{font-size:26px}
+.home-card{min-height:112px;border-radius:22px}
+.home-card-title{font-size:19px}
+.station-list-heading{padding-top:7px}
+.station-list-heading h2{font-size:26px}
+.list{display:flex;gap:12px;max-width:720px;padding:12px 16px 18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.list::-webkit-scrollbar{display:none}
+.station{flex:0 0 272px;max-width:82vw;min-height:92px;scroll-snap-align:start;border-radius:20px}
+.station .pic{width:52px;height:52px;border-radius:15px}
+.bar{background:var(--card);border-top:1px solid var(--line)}
+.bar button.on .tab-icon{background:var(--accent);color:var(--on-accent)}
+.mini-player{background:var(--card)}
+.sheet{background:var(--bg)}
+.compact .player{grid-template-columns:48px minmax(0,1fr) 48px 48px}
+.compact .player-art,.compact .player-play{width:48px;height:48px}
+.compact .home-greeting{display:none}
+@media(max-width:340px){.player{grid-template-columns:56px minmax(0,1fr) 56px 48px;gap:8px;padding:12px}.player-art,.player-play{width:56px;height:56px}.brand-mark{width:30px;height:30px}h1{font-size:calc(28px*var(--ui))}.station{flex-basis:250px}}
+@media(prefers-reduced-motion:reduce){.list{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -263,16 +300,10 @@ h1{max-width:85%;margin:5px 0 0;font-size:calc(30px*var(--ui));line-height:1.12;
 <canvas id="fx" aria-hidden="true" hidden></canvas>
 <header class="hero" id="hero">
   <div class="hero-heading">
-    <button class="gear" id="openBtn" aria-label="Настройки"></button>
-    <div class="kicker">Светлый эфир</div>
+    <div class="brand-line"><span class="brand-mark" aria-hidden="true">✦</span><span class="kicker">Светлый эфир</span></div>
     <h1>Православное радио</h1>
+    <button class="gear" id="openBtn" aria-label="Настройки"></button>
   </div>
-  <section class="home-greeting" aria-labelledby="homeGreetingTitle">
-    <div class="home-date" id="homeDate">Сегодня</div>
-    <h2 id="homeGreetingTitle">С Богом начинается день</h2>
-    <p>Настройтесь на молитву, чтение и добрые мысли.</p>
-    <button class="home-calendar-link" type="button" data-home-tab="calendar">Открыть календарь <span aria-hidden="true">→</span></button>
-  </section>
   <section class="player" aria-label="Радиоплеер">
     <div class="player-art" id="playerArt" aria-hidden="true"></div>
     <div class="player-copy">
@@ -288,6 +319,12 @@ h1{max-width:85%;margin:5px 0 0;font-size:calc(30px*var(--ui));line-height:1.12;
     </div>
     <button class="hbtn small-btn mute-btn" id="muteBtn" aria-label="Без звука" aria-pressed="false"></button>
     <button class="hbtn" id="compactBtn" aria-label="Свернуть панель" aria-expanded="true"></button>
+  </section>
+  <section class="home-greeting" aria-labelledby="homeGreetingTitle">
+    <div class="home-date" id="homeDate">Сегодня</div>
+    <h2 id="homeGreetingTitle">С Богом начинается день</h2>
+    <p>Настройтесь на молитву, чтение и добрые мысли.</p>
+    <button class="home-calendar-link" type="button" data-home-tab="calendar">Открыть календарь <span aria-hidden="true">→</span></button>
   </section>
 </header>
 <section class="home-sections" id="homeSections" aria-label="Духовные материалы">
@@ -3777,7 +3814,7 @@ function icon(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="
 
 var OPTIONS = [
   ['uiSize', 'Размер интерфейса', { normal: 'Обычный', large: 'Крупный', xlarge: 'Очень крупный' }],
-  ['theme', 'Цветовая тема', { classic: 'Тёплая классика', parchment: 'Пергамент и Охра', pastel: 'Пастельно-розовая', sea: 'Морской бриз', dark: 'Тёмная ночь', night: 'Ночное бдение', graphite: 'Графит' }],
+  ['theme', 'Цветовая тема', { classic: 'Обсидиан', parchment: 'Пергамент и Охра', pastel: 'Пастельно-розовая', sea: 'Морской бриз', dark: 'Тёмная ночь', night: 'Ночное бдение', graphite: 'Графит' }],
   ['effect', 'Визуальные эффекты', { none: 'Выкл', snow: 'Снежинки', stars: 'Звёзды', petals: 'Лепестки', rain: 'Дождь' }]
 ];
 
@@ -4792,7 +4829,7 @@ function renderSettings() {
 
 var canvas = el('fx'), ctx = canvas.getContext('2d');
 var fxColor = '#d99a2b';
-var SWATCH = { classic:'#1f4a3d', parchment:'#6f4b18', pastel:'#8f3457', sea:'#245f66', dark:'#d2b47a', night:'#d4a857', graphite:'#8fb8ff' };
+var SWATCH = { classic:'#d2b47a', parchment:'#6f4b18', pastel:'#8f3457', sea:'#245f66', dark:'#d2b47a', night:'#d4a857', graphite:'#8fb8ff' };
 var frame = null, fxType = 'none', parts = [];
 var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 function startFx(force) {
