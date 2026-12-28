@@ -347,6 +347,63 @@ h1{max-width:94%;margin-top:14px;font-size:calc(38px*var(--ui));line-height:1.02
 .compact .home-greeting{display:none}
 @media(max-width:340px){.hero{padding-left:14px;padding-right:14px}h1{font-size:calc(32px*var(--ui))}.player{grid-template-columns:64px minmax(0,1fr) 56px 48px;gap:8px}.player-art{width:64px;height:64px}.player-play{width:56px;height:56px}.home-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.home-card{min-height:132px;padding:12px;gap:8px}.home-card-icon{width:42px;height:42px;border-radius:14px}.home-card-title{font-size:16px}.home-card-text{font-size:12px}.home-card-arrow{display:none}.station{flex-basis:258px}.bar{left:8px;right:8px}}
 @media(prefers-reduced-motion:reduce){.player-art::before,.player-art::after{display:none}.list{scroll-behavior:auto}}
+
+.bar{display:none}
+.orbit-stage{position:relative;width:min(340px,100%);aspect-ratio:1;margin:10px auto 0}
+.orbit-core{position:absolute;left:23%;top:23%;width:54%;height:54%;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"art play" "copy copy" "favorite favorite";align-items:center;justify-items:center;gap:3px;padding:6%;border:1px solid var(--accent2);border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 0 0 8px #a99bf512}
+.orbit-core .player-art{grid-area:art;width:48px;height:48px;border-radius:50%;box-shadow:none}
+.orbit-core .player-art::before,.orbit-core .player-art::after{display:none}
+.orbit-core .player-copy{grid-area:copy;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
+.orbit-core .status{margin:0;padding:0;background:transparent;font-size:calc(9px*var(--ui));line-height:1.1}
+.orbit-core .status .dot{width:6px;height:6px}
+.orbit-core .pname{font-size:calc(14px*var(--ui));line-height:1.1;white-space:normal;overflow:visible;text-overflow:clip}
+.orbit-core .player-play{grid-area:play;width:48px;height:48px;box-shadow:none}
+.orbit-core .favorite-btn{grid-area:favorite;width:48px;height:48px}
+.orbit-nav{position:absolute;inset:0;pointer-events:none}
+.orbit-item{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:22%;height:22%;min-width:48px;min-height:48px;padding:4px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);pointer-events:auto;box-shadow:0 6px 20px #0003}
+.orbit-item svg{width:22px;height:22px;flex:none}
+.orbit-item>span:last-child{font-size:calc(10px*var(--ui));line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.orbit-reader{top:0;left:39%}
+.orbit-calendar{top:39%;right:0}
+.orbit-feed{bottom:0;left:39%}
+.orbit-settings{top:39%;left:0}
+.orbit-fallback{display:none;gap:8px;margin-top:12px}
+.orbit-fallback button{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-weight:700;text-align:left;font-size:calc(14px*var(--ui))}
+.player-details{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;grid-template-areas:"volume volume volume" "drawer mute compact";align-items:center;gap:8px;max-width:340px;margin:0 auto;padding:10px 0 0}
+.player-details .volume{grid-area:volume;min-width:0;padding:8px 10px;border:1px solid #ffffff14;border-radius:16px;background:#ffffff0d}
+.player-details .station-drawer-btn{grid-area:drawer;display:flex;align-items:center;justify-content:center;gap:6px;justify-self:start;width:auto;min-width:48px;min-height:48px;padding:0 12px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff12;color:var(--hero-ink)}
+.player-details .station-drawer-btn svg{width:20px;height:20px}
+.player-details .station-drawer-btn span{font-size:calc(12px*var(--ui));font-weight:700}
+.player-details .mute-btn{grid-area:mute;justify-self:end}
+.player-details #compactBtn{grid-area:compact;justify-self:end}
+.player-details .mute-btn,.player-details #compactBtn{width:48px;height:48px}
+.home-greeting{margin:14px 4px 0;padding:0 0 0 16px;border:0;border-left:3px solid var(--accent2);border-radius:0;background:transparent}
+.home-greeting h2{font-size:calc(22px*var(--ui));margin:5px 0}
+.home-greeting p{margin:0;color:var(--hero-ink);opacity:.75;font-size:calc(13px*var(--ui))}
+.home-sections{padding-top:18px}
+.timeline{position:relative;margin:0 4px}
+.timeline:before{content:'';position:absolute;left:19px;top:20px;bottom:20px;width:1px;background:var(--line)}
+.timeline-item{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);text-align:left}
+.timeline-item:last-child{border-bottom:0}
+.timeline-number{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid var(--accent2);border-radius:50%;background:var(--bg);color:var(--accent2);font-size:calc(12px*var(--ui));font-weight:800}
+.timeline-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.timeline-title{font-family:Georgia,"Times New Roman",serif;font-size:calc(19px*var(--ui));font-weight:600}
+.timeline-text{color:var(--muted);font-size:calc(13px*var(--ui))}
+.timeline-arrow{color:var(--accent);font-size:22px}
+.station-drawer{margin:0 16px 16px;padding:14px;border:1px solid var(--line);border-radius:24px;background:var(--card)}
+.station-drawer .station-list-heading{padding:0 0 10px}
+.station-drawer .list{padding:0;max-width:none}
+.station-drawer .station{flex-basis:260px}
+#stationDrawerClose{width:48px;height:48px;border-radius:50%}
+.orbit-home{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:8;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--accent);color:var(--on-accent);box-shadow:0 8px 24px #0004}
+.orbit-home svg{width:24px;height:24px}
+body.reader-book-open .orbit-home,body.video-open .orbit-home{display:none!important}
+.compact .orbit-stage{width:300px}
+.compact .player-details{max-width:300px}
+.compact .home-greeting{display:none}
+.compact .hero-heading h1,.compact .hero-heading .kicker{display:none}
+@media(max-width:340px){.orbit-nav{display:none}.orbit-fallback{display:grid}.orbit-stage{width:min(300px,100%)}.orbit-core{padding:4%;gap:2px}.orbit-core .player-art{width:42px;height:42px}.orbit-core .pname{font-size:calc(12px*var(--ui))}.orbit-core .status{font-size:calc(8px*var(--ui))}.player-details{max-width:300px}.station-drawer{margin-left:12px;margin-right:12px}}
+@media(prefers-reduced-motion:reduce){.orbit-item,.timeline-item{transition:none}.list{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -358,19 +415,36 @@ h1{max-width:94%;margin-top:14px;font-size:calc(38px*var(--ui));line-height:1.02
     <h1>Православное радио</h1>
     <button class="gear" id="openBtn" aria-label="Настройки"></button>
   </div>
-  <section class="player" aria-label="Радиоплеер">
-    <div class="player-art" id="playerArt" aria-hidden="true"></div>
-    <div class="player-copy">
-      <div class="status idle" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="statusText"></span></div>
-      <span class="pname" id="pname"></span>
+  <section class="orbit-stage" aria-label="Орбита эфира">
+    <div class="orbit-core" role="group" aria-label="Текущая станция">
+      <div class="player-art" id="playerArt" aria-hidden="true"></div>
+      <div class="player-copy">
+        <div class="status idle" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="statusText"></span></div>
+        <span class="pname" id="pname"></span>
+      </div>
+      <button type="button" class="hbtn player-play" id="playBtn"></button>
+      <button type="button" class="hbtn favorite-btn" id="favoriteBtn" aria-label="Добавить станцию в избранное" aria-pressed="false"></button>
     </div>
-    <button class="hbtn player-play" id="playBtn"></button>
-    <button class="hbtn favorite-btn" id="favoriteBtn" aria-label="Добавить станцию в избранное" aria-pressed="false"></button>
+    <nav class="orbit-nav" aria-label="Орбита разделов">
+      <button type="button" class="orbit-item orbit-reader" data-orbit-tab="reader" aria-label="Чтение"><span data-orbit-icon="kniga"></span><span>Чтение</span></button>
+      <button type="button" class="orbit-item orbit-calendar" data-orbit-tab="calendar" aria-label="Календарь"><span data-orbit-icon="calendar"></span><span>Календарь</span></button>
+      <button type="button" class="orbit-item orbit-feed" data-orbit-tab="feed" aria-label="Лента"><span data-orbit-icon="feed"></span><span>Лента</span></button>
+      <button type="button" class="orbit-item orbit-settings" id="orbitSettingsBtn" data-orbit-settings aria-label="Настройки"><span data-orbit-icon="gear"></span><span>Настройки</span></button>
+    </nav>
+  </section>
+  <nav class="orbit-fallback" aria-label="Разделы приложения">
+    <button type="button" data-orbit-tab="reader">Чтение <span aria-hidden="true">→</span></button>
+    <button type="button" data-orbit-tab="calendar">Календарь <span aria-hidden="true">→</span></button>
+    <button type="button" data-orbit-tab="feed">Лента <span aria-hidden="true">→</span></button>
+    <button type="button" data-orbit-settings>Настройки <span aria-hidden="true">→</span></button>
+  </nav>
+  <section class="player-details" aria-label="Управление радио">
     <div class="volume">
       <span class="vicon" aria-hidden="true"></span>
       <input type="range" id="vol" min="0" max="1" step="0.02" aria-label="Громкость">
       <span class="pct" id="pct"></span>
     </div>
+    <button type="button" class="hbtn station-drawer-btn" id="stationDrawerBtn" aria-label="Выбрать радиостанцию" aria-controls="stationDrawer" aria-expanded="false"></button>
     <button class="hbtn small-btn mute-btn" id="muteBtn" aria-label="Без звука" aria-pressed="false"></button>
     <button class="hbtn" id="compactBtn" aria-label="Свернуть панель" aria-expanded="true"></button>
   </section>
@@ -378,39 +452,32 @@ h1{max-width:94%;margin-top:14px;font-size:calc(38px*var(--ui));line-height:1.02
     <div class="home-date" id="homeDate">Сегодня</div>
     <h2 id="homeGreetingTitle">С Богом начинается день</h2>
     <p>Настройтесь на молитву, чтение и добрые мысли.</p>
-    <button class="home-calendar-link" type="button" data-home-tab="calendar">Открыть календарь <span aria-hidden="true">→</span></button>
   </section>
 </header>
+<section class="station-drawer" id="stationDrawer" aria-label="Радиостанции" hidden>
+  <div class="station-list-heading" id="stationListHeading">
+    <div><span class="kicker">Радио</span><h2>Выберите волну</h2></div>
+    <button type="button" class="hbtn" id="stationDrawerClose" aria-label="Закрыть список станций"></button>
+  </div>
+  <main class="list" id="list" aria-label="Радиостанции"></main>
+</section>
 <section class="home-sections" id="homeSections" aria-label="Духовные материалы">
-  <div class="home-section-heading"><span class="kicker">Светлый эфир</span><h2>На сегодня</h2></div>
-  <div class="home-card-grid">
-    <button class="home-card" type="button" data-home-tab="reader">
-      <span class="home-card-icon" data-home-icon="kniga"></span>
-      <span class="home-card-copy"><span class="home-card-title">Духовное чтение</span><span class="home-card-text">Евангелие и Апостол</span></span>
-      <span class="home-card-arrow" aria-hidden="true">→</span>
+  <div class="home-section-heading"><span class="kicker">Лента дня</span><h2>Духовный день</h2></div>
+  <div class="timeline">
+    <button class="timeline-item" type="button" data-home-tab="reader">
+      <span class="timeline-number">01</span><span class="timeline-copy"><span class="timeline-title">Духовное чтение</span><span class="timeline-text">Евангелие и Апостол</span></span><span class="timeline-arrow" aria-hidden="true">→</span>
     </button>
-    <button class="home-card" type="button" data-home-tab="calendar" data-home-target="todayWidget">
-      <span class="home-card-icon" data-home-icon="calendar"></span>
-      <span class="home-card-copy"><span class="home-card-title">Календарь</span><span class="home-card-text">Праздники и святые</span></span>
-      <span class="home-card-arrow" aria-hidden="true">→</span>
+    <button class="timeline-item" type="button" data-home-tab="calendar" data-home-target="todayWidget">
+      <span class="timeline-number">02</span><span class="timeline-copy"><span class="timeline-title">Календарь</span><span class="timeline-text">Праздники и святые</span></span><span class="timeline-arrow" aria-hidden="true">→</span>
     </button>
-    <button class="home-card" type="button" data-home-tab="calendar" data-home-target="quote">
-      <span class="home-card-icon" data-home-icon="azbyka-psaltir"></span>
-      <span class="home-card-copy"><span class="home-card-title">Цитата дня</span><span class="home-card-text">Мысли святых отцов</span></span>
-      <span class="home-card-arrow" aria-hidden="true">→</span>
+    <button class="timeline-item" type="button" data-home-tab="calendar" data-home-target="quote">
+      <span class="timeline-number">03</span><span class="timeline-copy"><span class="timeline-title">Цитата дня</span><span class="timeline-text">Мысли святых отцов</span></span><span class="timeline-arrow" aria-hidden="true">→</span>
     </button>
-    <button class="home-card" type="button" data-home-tab="calendar" data-home-target="namedayTile">
-      <span class="home-card-icon" data-home-icon="vera"></span>
-      <span class="home-card-copy"><span class="home-card-title">Именины</span><span class="home-card-text">Святые покровители</span></span>
-      <span class="home-card-arrow" aria-hidden="true">→</span>
+    <button class="timeline-item" type="button" data-home-tab="calendar" data-home-target="namedayTile">
+      <span class="timeline-number">04</span><span class="timeline-copy"><span class="timeline-title">Именины</span><span class="timeline-text">Святые покровители</span></span><span class="timeline-arrow" aria-hidden="true">→</span>
     </button>
   </div>
 </section>
-<div class="station-list-heading" id="stationListHeading">
-  <div><span class="kicker">Радио</span><h2>Выберите волну</h2></div>
-  <span class="station-hint">Прямой эфир</span>
-</div>
-<main class="list" id="list" aria-label="Радиостанции"></main>
 <section class="cal" id="calendar" hidden>
   <div class="cal-head">
     <button class="gear section-settings" id="calendarSettingsBtn" aria-label="Настройки"></button>
@@ -3789,6 +3856,7 @@ document.addEventListener(&#x27;keydown&#x27;,e=&gt;{
 readerReady=true;if(readerHomePending)openReaderHome();else homeMenuBase();readerPages[0]=homeMenu;readerCurrentPage=0;readerHistoryReady=true;if(readerLastState)readerApplyState(readerLastState);if(readerPendingReference)readerOpenReference(readerPendingReference);postReaderMessage({type:&#x27;reader-ready&#x27;})}catch(e){m.textContent=&#x27;Не удалось загрузить текст Библии. Проверьте подключение и перезагрузите приложение.&#x27;}})();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
 " hidden></iframe>
+<button type="button" class="orbit-home hbtn" id="orbitHomeBtn" aria-label="Вернуться к орбите радио" title="Орбита радио" hidden></button>
 <div class="mini-player" id="miniPlayer" hidden>
   <span class="mini-name" id="miniName"></span>
   <button class="hbtn mini-btn" id="miniPlay" aria-label="Пауза или воспроизведение"></button>
@@ -4678,6 +4746,24 @@ function updateMiniPlayer() {
   var show = currentTab !== 'radio' && busy() && !document.body.classList.contains('reader-book-open') && !document.body.classList.contains('video-open');
   el('miniPlayer').hidden = !show;
 }
+function hideStationDrawer() {
+  var drawer = el('stationDrawer'), button = el('stationDrawerBtn');
+  if (drawer) drawer.hidden = true;
+  if (button) button.setAttribute('aria-expanded', 'false');
+}
+function openStationDrawer() {
+  var drawer = el('stationDrawer'), button = el('stationDrawerBtn');
+  if (!drawer || !button) return;
+  drawer.hidden = false;
+  button.setAttribute('aria-expanded', 'true');
+  el('stationDrawerClose').focus();
+}
+function closeStationDrawer() {
+  var drawer = el('stationDrawer');
+  if (!drawer || drawer.hidden) return;
+  hideStationDrawer();
+  el('stationDrawerBtn').focus();
+}
 function showTab(tab, fromHistory) {
   var changed = tab !== currentTab;
   if (currentTab === 'reader' && tab !== 'reader') readerResetPending = true;
@@ -4689,6 +4775,9 @@ function showTab(tab, fromHistory) {
   el('hero').hidden = tab !== 'radio';
   el('homeSections').hidden = tab !== 'radio';
   el('calendar').hidden = tab !== 'calendar';
+  var orbitHome = el('orbitHomeBtn');
+  if (orbitHome) orbitHome.hidden = tab === 'radio';
+  hideStationDrawer();
   var feedFrame = el('feedFrame');
   feedFrame.hidden = tab !== 'feed';
   if (tab === 'feed' && !feedFrame.getAttribute('srcdoc')) feedFrame.setAttribute('srcdoc', feedFrame.getAttribute('data-srcdoc'));
@@ -4756,6 +4845,7 @@ document.querySelectorAll('.tile-label[data-icon]').forEach(function (h) {
   h.innerHTML = icon(h.getAttribute('data-icon')) + '<span>' + h.textContent + '</span>';
 });
 document.querySelectorAll('[data-home-icon]').forEach(function (node) { node.innerHTML = icon(node.getAttribute('data-home-icon')); });
+document.querySelectorAll('[data-orbit-icon]').forEach(function (node) { node.innerHTML = icon(node.getAttribute('data-orbit-icon')); });
 el('readingsToggle').onclick = function () { setReadingsExpanded(!readingsExpanded); };
 el('theophanToggle').onclick = function () {
   var expanded = el('theophanText').classList.toggle('expanded');
@@ -5033,6 +5123,10 @@ el('confirmX').onclick = closeConfirm;
 el('confirmShade').onclick = closeConfirm;
 
 document.addEventListener('click', function (ev) {
+  var orbitTab = ev.target.closest('[data-orbit-tab]');
+  if (orbitTab) { showTab(orbitTab.getAttribute('data-orbit-tab')); return; }
+  var orbitSettings = ev.target.closest('[data-orbit-settings]');
+  if (orbitSettings) { showSheet(true); return; }
   var homeButton = ev.target.closest('[data-home-tab]');
   if (homeButton) {
     showTab(homeButton.getAttribute('data-home-tab'));
@@ -5072,10 +5166,12 @@ document.addEventListener('click', function (ev) {
   var del = ev.target.closest('[data-delete]');
   if (del) { openConfirm(del.getAttribute('data-delete')); return; }
   var card = ev.target.closest('[data-play]');
-  if (card) play(card.dataset.play);
+  if (card) { play(card.dataset.play); closeStationDrawer(); }
 });
 document.addEventListener('keydown', function (ev) {
   if (ev.key === 'Escape') {
+    var drawer = el('stationDrawer');
+    if (drawer && !drawer.hidden) { ev.preventDefault(); closeStationDrawer(); return; }
     if (pendingDeleteId) { ev.preventDefault(); closeConfirm(); }
     else if (el('sheet').classList.contains('show')) { ev.preventDefault(); showSheet(false); }
     return;
@@ -5086,7 +5182,7 @@ document.addEventListener('keydown', function (ev) {
     return;
   }
   var card = ev.target.closest('[data-play]');
-  if (card && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); play(card.dataset.play); }
+  if (card && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); play(card.dataset.play); closeStationDrawer(); }
 });
 el('playBtn').onclick = function () { if (busy()) pauseRadio(); else play((find(state.lastStationId) || STATIONS[0]).id); };
 el('miniPlay').onclick = el('playBtn').onclick;
@@ -5098,9 +5194,15 @@ el('compactBtn').onclick = function () {
   this.setAttribute('aria-expanded', !compact);
 };
 el('openBtn').onclick = el('calendarSettingsBtn').onclick = function () { showSheet(true); };
+el('orbitHomeBtn').onclick = function () { showTab('radio'); };
+el('stationDrawerBtn').onclick = openStationDrawer;
+el('stationDrawerClose').onclick = closeStationDrawer;
 el('closeBtn').onclick = el('shade').onclick = el('xBtn').onclick = function () { showSheet(false); };
 
 el('openBtn').innerHTML = icon('gear');
+el('orbitHomeBtn').innerHTML = icon('wave');
+el('stationDrawerBtn').innerHTML = icon('wave') + '<span>Волны</span>';
+el('stationDrawerClose').innerHTML = icon('stop');
 el('calendarSettingsBtn').innerHTML = icon('gear');
 el('xBtn').innerHTML = icon('stop');
 el('confirmX').innerHTML = icon('stop');
