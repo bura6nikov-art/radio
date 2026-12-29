@@ -176,6 +176,51 @@ a:focus-visible,[role=button]:focus-visible,[tabindex]:focus-visible{outline:3px
 .reading-open{display:block;min-height:48px;padding:8px 0;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:800;text-align:left;cursor:pointer}
 .reading-open:disabled{color:var(--muted);cursor:default}
 .noscript{padding:16px;background:var(--card);color:var(--ink);text-align:center}
+
+:root{--age-bar-space:13rem}
+html{font-size:112.5%}
+body{font-size:calc(1rem*var(--ui));line-height:1.55;padding-bottom:calc(var(--age-bar-space) + env(safe-area-inset-bottom))}
+h1{font-size:calc(1.55rem*var(--ui));line-height:1.2}
+h2,.cal-title{font-size:calc(1.35rem*var(--ui));line-height:1.25}
+.cal{font-size:calc(1.05rem*var(--ui))}
+.cal-date,.desc,.tile-sub,.reading-text,.fallback{font-size:calc(1rem*var(--ui));line-height:1.5}
+.station .name,.tile-label{font-size:calc(1.1rem*var(--ui))}
+.widget,.group,.sheet,.field,.pill,.btn,.date-nav button,.tile-toggle{font-size:calc(1rem*var(--ui))}
+button,.station{min-height:56px}
+.gear,.hbtn,.small-btn,.top button,.mini-btn{width:56px;height:56px}
+#playBtn{min-width:120px;min-height:56px;padding:0 16px;display:flex;gap:8px;border-radius:28px}
+.hbtn-text{font-size:1rem;font-weight:700;white-space:nowrap}
+.station{min-height:88px;padding:16px;gap:14px;flex-wrap:wrap;row-gap:8px}
+.station .mark{display:flex;align-items:center;justify-content:flex-start;flex:1 1 100%;gap:6px;min-height:40px;padding-left:77px;color:var(--accent)}
+.station-action-label{font-size:1rem;font-weight:700;white-space:nowrap}
+.list{gap:16px;padding:16px}
+.widget,.group{padding:18px;margin-bottom:16px}
+.options,.date-nav{gap:12px}
+.options .pill,.pill,.btn,.field,.date-nav button,.tile-toggle{min-height:56px}
+.bar{flex-wrap:wrap;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.age-progress{flex:0 0 100%;min-height:24px;color:var(--muted);font-size:0.9rem;font-weight:700;line-height:1.3}
+.age-utils{display:flex;flex:0 0 100%;gap:8px}
+.age-utils button{flex:1;min-width:0;min-height:56px;padding:8px 4px;font-size:1rem;line-height:1.2;display:flex;align-items:center;justify-content:center;gap:6px}
+.bar [data-tab]{flex:1;min-height:72px}
+.bar button .tab-icon{width:40px;height:40px}
+.bar button .tab-label{font-size:1rem}
+.kicker,.status{font-size:calc(1rem*var(--ui))}
+#readerFrame{height:calc(100% - var(--age-bar-space) - env(safe-area-inset-bottom))}
+.mini-player{bottom:calc(var(--age-bar-space) + 1rem + env(safe-area-inset-bottom))}
+.toast{bottom:calc(var(--age-bar-space) + 2rem + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px)}
+.toast-action{min-height:48px;padding:8px 12px;border:1px solid currentColor;border-radius:12px;color:inherit;font-weight:700;white-space:nowrap}
+.age-help{position:fixed;left:50%;bottom:calc(var(--age-bar-space) + 1rem + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;width:min(640px,calc(100% - 32px));max-height:60vh;overflow-y:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 12px 40px #0004}
+.age-help-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.age-help-top h2{margin:0}
+.age-help p{font-size:1rem;line-height:1.55;margin:0 0 14px}
+#ageHelpClose{width:56px;height:56px;flex:none;border-radius:50%;background:var(--card);border:1px solid var(--line)}
+.age-disclosure{padding:0}
+.age-disclosure>summary{display:flex;align-items:center;min-height:56px;margin:0;cursor:pointer;font-weight:800}
+.age-disclosure[open]>summary{margin-bottom:12px}
+#customFormHint{margin:8px 0 0;color:var(--muted);font-size:0.9rem;line-height:1.4}
+@media(max-width:360px){.age-utils{gap:6px}.age-utils button{padding:6px 2px}.age-utils button svg{display:none}.bar{padding-left:8px;padding-right:8px}.station .mark{padding-left:0}}
+button:focus-visible,input:focus-visible,.station:focus-visible{outline:3px solid var(--accent)}
+@media(prefers-reduced-motion:reduce){.age-help,.age-utils button,.bar button{transition:none}}
 </style>
 </head>
 <body>
@@ -1222,7 +1267,22 @@ a:focus-visible,[role=button]:focus-visible,[tabindex]:focus-visible{outline:3px
         .source-select,.favorites-btn{height:48px;min-height:48px}
         .tab,.show-more-btn{min-height:48px}
         .fav-btn,.source-select,.favorites-btn,.refresh-btn,.tab,.show-more-btn{border-color:var(--muted)}
-        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}&lt;/style&gt;
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html{font-size:112.5%}
+body{font-size:calc(1rem*var(--ui));line-height:1.55;padding-bottom:13rem}
+.feed{padding-bottom:13rem}
+.post{padding:16px}
+.post-text{font-size:calc(1.05rem*var(--ui));line-height:1.55}
+.group-name{font-size:calc(1.1rem*var(--ui))}
+.post-date,.update-status{font-size:calc(.9rem*var(--ui))}
+.tab{font-size:calc(1rem*var(--ui));min-height:56px}
+.fav-btn,.vm-close,.lb-close,.lb-nav,.carousel-arrow,.refresh-btn,.show-more-btn,.token-row button{min-width:56px;min-height:56px}
+.token-row input{min-height:56px}
+.show-more-btn{font-size:1rem}
+.source-select,.favorites-btn{height:56px;min-height:56px}
+.tabs,.source-controls{gap:12px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent)}
+&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
 
@@ -3025,6 +3085,21 @@ button,input{border-color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .reader-notice{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 14px;border-radius:16px;background:var(--fg);color:var(--bg);font:14px I,system-ui,sans-serif;text-align:center}
 .reader-notice button{min-height:48px;padding:8px 10px;border:1px solid currentColor;border-radius:10px;color:inherit}
+
+:root[data-th=light]{--gold:#7d5d24}
+html{font-size:112.5%}
+body{font-size:var(--fs,20px);line-height:var(--line-height,1.6)}
+header button,.reader-bottom button,.reader-settings-sheet button,.reader-settings-sheet select{min-width:56px;min-height:56px}
+.toc-chapter{min-width:56px;min-height:56px;max-width:56px}
+.reader-setting-button,.reader-settings-close,.reader-app-settings,.reader-settings-button,#up{width:56px;height:56px}
+.reader-theme-pill{min-height:56px}
+.reader-setting-label,.reader-setting-value{font-size:calc(16px*var(--ui,1))}
+.toc-chapters{grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:12px}
+.reader-setting-stepper{grid-template-columns:56px minmax(0,1fr) 56px}
+.grid button,.cols button{min-height:56px}
+.kick,.reader-bottom nav span,nav span{font-size:16px}
+.reader-action{font-size:16px;min-height:56px}
+.reader-notice button{min-height:56px}
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
 &lt;header&gt;&lt;button id=&quot;menu&quot; aria-label=&quot;Назад&quot;&gt;‹&lt;/button&gt;&lt;button id=&quot;title&quot;&gt;&lt;/button&gt;&lt;button id=&quot;readerDone&quot; class=&quot;reader-done&quot; aria-label=&quot;На главную&quot; hidden&gt;На главную&lt;/button&gt;&lt;button id=&quot;find&quot; aria-label=&quot;Закладка&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;&lt;button id=&quot;appSettingsButton&quot; class=&quot;reader-app-settings&quot; aria-label=&quot;Настройки приложения&quot; title=&quot;Настройки приложения&quot;&gt;⚙&lt;/button&gt;&lt;button id=&quot;readerSettingsButton&quot; class=&quot;reader-settings-button&quot; aria-label=&quot;Настройки чтения&quot; title=&quot;Настройки чтения&quot;&gt;Аа&lt;/button&gt;&lt;/header&gt;&lt;button id=&quot;up&quot; aria-label=&quot;Наверх&quot; hidden&gt;↑&lt;/button&gt;
 &lt;main id=&quot;m&quot;&gt;Открываю книгу…&lt;/main&gt;
@@ -3565,32 +3640,45 @@ readerReady=true;if(readerHomePending)openReaderHome();else homeMenuBase();reade
   <input type="range" id="miniVol" min="0" max="1" step="0.02" aria-label="Громкость">
 </div>
 <nav class="bar" aria-label="Разделы">
+  <div class="age-progress" id="ageProgress" role="status">Радио · шаг 1 из 4</div>
+  <div class="age-utils" role="group" aria-label="Навигация и помощь">
+    <button type="button" id="ageBackBtn">Назад</button>
+    <button type="button" id="ageHomeBtn">Домой</button>
+    <button type="button" id="ageHelpBtn" aria-controls="ageHelp" aria-expanded="false">Помощь</button>
+    <button type="button" id="ageVoiceBtn" aria-pressed="false">Голос</button>
+  </div>
   <button data-tab="radio" class="on" aria-current="page" aria-label="Радио">Радио</button>
   <button data-tab="calendar" aria-label="Календарь">Календарь</button>
   <button data-tab="reader" aria-label="Чтение">Чтение</button>
   <button data-tab="feed" aria-label="Лента">Лента</button>
 </nav>
 
+<section class="age-help" id="ageHelp" aria-label="Контекстная помощь" hidden>
+  <div class="age-help-top"><h2 id="ageHelpTitle">Помощь</h2><button type="button" id="ageHelpClose" aria-label="Закрыть помощь"></button></div>
+  <p id="ageHelpText"></p>
+  <button type="button" class="btn" id="ageHelpDone">Понятно</button>
+</section>
 <div class="shade" id="shade" hidden></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Настройки" aria-hidden="true" tabindex="-1">
   <div class="top"><h2>Настройки</h2><button id="xBtn" aria-label="Закрыть"></button></div>
   <div id="settings"></div>
-  <div class="group">
-    <div class="label">Токен VK для ленты</div>
+  <details class="group age-disclosure">
+    <summary class="label">Токен VK для ленты</summary>
     <label class="sr-only" for="vkTokenInput">Токен VK API</label>
     <input class="field" id="vkTokenInput" type="password" placeholder="Токен VK API" autocomplete="off" aria-describedby="vkTokenHelp">
     <div class="tile-sub" id="vkTokenHelp">Хранится только в localStorage этого браузера</div>
     <button class="btn primary" id="saveVkTokenBtn">Сохранить токен</button>
-  </div>
-  <div class="label">Мои волны</div>
-  <div id="customPanel">
+  </details>
+  <details class="group age-disclosure" id="customPanel">
+    <summary class="label">Мои волны</summary>
     <div id="customList"></div>
     <label class="sr-only" for="cName">Название станции</label>
     <input class="field" id="cName" placeholder="Название станции" required>
     <label class="sr-only" for="cUrl">Ссылка на поток</label>
     <input class="field" id="cUrl" type="url" placeholder="Ссылка http:// или https://..." required>
+    <div class="tile-sub" id="customFormHint">Введите название и ссылку на поток</div>
     <button class="btn primary" id="addBtn">Добавить волну</button>
-  </div>
+  </details>
   <button class="btn" id="closeBtn">Готово</button>
 </section>
 <div class="shade" id="confirmShade" hidden></div>
@@ -3632,7 +3720,8 @@ var ICONS = {
   up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6',
   vol: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
   mute: 'M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6',
-  gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4'
+  gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+  mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM5 11a7 7 0 0 0 14 0M12 18v3M8 21h8'
 };
 function icon(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICONS[n] || ICONS.wave) + '"/></svg>'; }
 
@@ -4444,6 +4533,92 @@ function updateMiniPlayer() {
   var show = currentTab !== 'radio' && busy() && !document.body.classList.contains('reader-book-open') && !document.body.classList.contains('video-open');
   el('miniPlayer').hidden = !show;
 }
+function hideAgeHelp() {
+  var panel = el('ageHelp'), button = el('ageHelpBtn');
+  if (panel) panel.hidden = true;
+  if (button) button.setAttribute('aria-expanded', 'false');
+}
+function openAgeHelp() {
+  var panel = el('ageHelp'), button = el('ageHelpBtn');
+  if (!panel || !button) return;
+  var texts = {
+    radio: 'Нажмите «Слушать» на нужной станции. Громкость и таймер сна находятся в настройках.',
+    calendar: 'Выберите дату кнопками «Вчера», «Сегодня» или «Завтра». При ошибке загрузки нажмите «Повторить».',
+    reader: 'Сначала откройте книгу, затем выберите главу. Закладку можно добавить или удалить кнопкой с закладкой.',
+    feed: 'Выберите источник или «Избранное». Для обновления ленты нажмите кнопку обновления.'
+  };
+  el('ageHelpText').textContent = texts[currentTab] || texts.radio;
+  panel.hidden = false;
+  button.setAttribute('aria-expanded', 'true');
+  el('ageHelpClose').focus();
+}
+function closeAgeHelp() {
+  var panel = el('ageHelp');
+  if (!panel || panel.hidden) return;
+  hideAgeHelp();
+  el('ageHelpBtn').focus();
+}
+function ageGoBack() {
+  if (!el('ageHelp').hidden) { closeAgeHelp(); return; }
+  if (pendingDeleteId) { closeConfirm(); return; }
+  if (el('sheet').classList.contains('show')) { showSheet(false); return; }
+  if (currentTab === 'radio') { toast('Это главный экран'); return; }
+  appBack();
+}
+function ageGoHome() {
+  closeAgeHelp();
+  var sheetOpen = el('sheet').classList.contains('show');
+  if (currentTab === 'radio' && !sheetOpen && pendingDeleteId === null) { toast('Вы на главном экране'); return; }
+  appApplyState({ app: 'svetly', tab: 'radio', sheet: false, confirm: null, feedOverlay: null, readerPage: 0, readerSettings: false });
+  appPushState({ tab: 'radio', sheet: false, confirm: null, feedOverlay: null, readerPage: 0, readerSettings: false });
+}
+var voiceRecognition = null, voiceListening = false;
+function initVoiceRecognition() {
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) return;
+  try {
+    voiceRecognition = new Recognition();
+    voiceRecognition.lang = 'ru-RU';
+    voiceRecognition.interimResults = false;
+    voiceRecognition.continuous = false;
+    voiceRecognition.maxAlternatives = 1;
+    voiceRecognition.onstart = function () {
+      voiceListening = true;
+      el('ageVoiceBtn').classList.add('listening');
+      el('ageVoiceBtn').setAttribute('aria-pressed', 'true');
+      el('ageVoiceBtn').setAttribute('aria-label', 'Остановить голосовой ввод');
+    };
+    voiceRecognition.onend = function () {
+      voiceListening = false;
+      el('ageVoiceBtn').classList.remove('listening');
+      el('ageVoiceBtn').setAttribute('aria-pressed', 'false');
+      el('ageVoiceBtn').setAttribute('aria-label', 'Голосовые команды');
+    };
+    voiceRecognition.onerror = function () { toast('Не удалось распознать голос. Попробуйте ещё раз или используйте кнопки.'); };
+    voiceRecognition.onresult = function (event) { handleVoiceCommand(event.results[0][0].transcript); };
+  } catch (e) { voiceRecognition = null; }
+}
+function handleVoiceCommand(text) {
+  var command = text.toLowerCase().replace(/ё/g, 'е');
+  if (/пауз|останов/.test(command) && busy()) { pauseRadio(); toast('Радио остановлено'); return; }
+  if (/слуш|включи|воспроизвед/.test(command)) { play(state.lastStationId); return; }
+  if (/радио/.test(command)) { showTab('radio'); return; }
+  if (/календар/.test(command)) { showTab('calendar'); return; }
+  if (/чтени|библи/.test(command)) { showTab('reader'); return; }
+  if (/лента|vk/.test(command)) { showTab('feed'); return; }
+  if (/домой|главн/.test(command)) { ageGoHome(); return; }
+  if (/назад|верни/.test(command)) { ageGoBack(); return; }
+  if (/помощ|помоги/.test(command)) { openAgeHelp(); return; }
+  toast('Команда не распознана. Скажите: «Радио», «Календарь», «Чтение», «Лента» или «Помощь».');
+}
+function toggleVoiceRecognition() {
+  if (!voiceRecognition) { toast('Голосовой ввод не поддерживается этим браузером. Используйте кнопки.'); return; }
+  if (voiceListening) { voiceRecognition.stop(); return; }
+  try {
+    voiceRecognition.start();
+    toast('Говорите: «Радио», «Календарь», «Чтение», «Лента» или «Помощь».', 4000);
+  } catch (e) { toast('Голосовой ввод уже запущен. Подождите завершения.'); }
+}
 function showTab(tab, fromHistory) {
   var changed = tab !== currentTab;
   if (currentTab === 'reader' && tab !== 'reader') readerResetPending = true;
@@ -4453,6 +4628,9 @@ function showTab(tab, fromHistory) {
   el('list').hidden = tab !== 'radio';
   el('hero').hidden = tab !== 'radio';
   el('calendar').hidden = tab !== 'calendar';
+  var ageProgress = el('ageProgress');
+  if (ageProgress) ageProgress.textContent = { radio: 'Радио', calendar: 'Календарь', reader: 'Чтение', feed: 'Лента' }[tab] + ' · шаг ' + { radio: 1, calendar: 2, reader: 3, feed: 4 }[tab] + ' из 4';
+  hideAgeHelp();
   var feedFrame = el('feedFrame');
   feedFrame.hidden = tab !== 'feed';
   if (tab === 'feed' && !feedFrame.getAttribute('srcdoc')) feedFrame.setAttribute('srcdoc', feedFrame.getAttribute('data-srcdoc'));
@@ -4540,9 +4718,10 @@ function updateStationCards() {
     var on = id === st.id;
     card.classList.toggle('active', on);
     var playing = on && playState === 'playing', loading = on && playState === 'loading';
-    card.querySelector('.mark').innerHTML = playing ? icon('pause') : loading ? '…' : '';
-    var action = playing ? 'Пауза' : loading ? 'Отменить подключение' : 'Слушать';
-    card.setAttribute('aria-label', action + ': ' + card.querySelector('.name').textContent);
+    var action = playing ? 'Пауза' : loading ? 'Отменить' : 'Слушать';
+    var ariaAction = playing ? 'Пауза' : loading ? 'Отменить подключение' : 'Слушать';
+    card.querySelector('.mark').innerHTML = (playing ? icon('pause') : loading ? icon('stop') : icon('play')) + '<span class="station-action-label">' + action + '</span>';
+    card.setAttribute('aria-label', ariaAction + ': ' + card.querySelector('.name').textContent);
   });
 }
 function updateUI() {
@@ -4555,7 +4734,8 @@ function updateUI() {
   el('miniName').textContent = st.name;
   var playIcon = playState === 'loading' ? 'stop' : playState === 'playing' ? 'pause' : 'play';
   var playLabel = playState === 'loading' ? 'Отменить подключение' : playState === 'playing' ? 'Пауза' : 'Слушать';
-  el('playBtn').innerHTML = icon(playIcon);
+  el('playBtn').innerHTML = icon(playIcon) + '<span class="hbtn-text">' + (playState === 'loading' ? 'Отменить' : playLabel) + '</span>';
+  el('playBtn').setAttribute('title', playLabel);
   el('playBtn').setAttribute('aria-label', playLabel);
   el('miniPlay').innerHTML = icon(playIcon);
   el('miniPlay').setAttribute('aria-label', playLabel);
@@ -4740,16 +4920,47 @@ function closeConfirm(fromHistory) {
   if (wasOpen) { restoreMainFocus(mainConfirmReturnFocus); mainConfirmReturnFocus = null; }
 }
 function deleteCustom(id) {
+  var index = state.customStations.findIndex(function (s) { return s.id === id; });
+  if (index < 0) return;
+  var previous = state.customStations.slice(), removed = state.customStations[index];
+  var wasLast = state.lastStationId === id, previousLast = state.lastStationId;
   state.customStations = state.customStations.filter(function (s) { return s.id !== id; });
-  if (state.lastStationId === id) {
+  if (wasLast) {
     stopAudio();
     state.lastStationId = STATIONS[0].id;
     playState = 'idle';
   }
-  save();
+  if (!save()) {
+    state.customStations = previous;
+    state.lastStationId = previousLast;
+    playState = 'idle';
+    stationsDirty = true;
+    renderSettings();
+    updateUI();
+    toast('Не удалось удалить волну. Попробуйте ещё раз.');
+    return;
+  }
   stationsDirty = true;
   renderSettings();
   updateUI();
+  toastWithAction('Волна удалена', 'Отменить', function () {
+    if (state.customStations.some(function (s) { return s.id === removed.id; })) return;
+    state.customStations.splice(Math.min(index, state.customStations.length), 0, removed);
+    if (wasLast) state.lastStationId = removed.id;
+    if (!save()) {
+      state.customStations = state.customStations.filter(function (s) { return s.id !== removed.id; });
+      state.lastStationId = previousLast;
+      stationsDirty = true;
+      renderSettings();
+      updateUI();
+      toast('Не удалось восстановить волну');
+      return;
+    }
+    stationsDirty = true;
+    renderSettings();
+    updateUI();
+    toast('Волна восстановлена');
+  });
 }
 el('confirmYes').onclick = function () { var id = pendingDeleteId; closeConfirm(true); if (id) deleteCustom(id); appBack(); };
 el('confirmNo').onclick = closeConfirm;
@@ -4790,6 +5001,8 @@ document.addEventListener('click', function (ev) {
 });
 document.addEventListener('keydown', function (ev) {
   if (ev.key === 'Escape') {
+    var ageHelp = el('ageHelp');
+    if (ageHelp && !ageHelp.hidden) { ev.preventDefault(); closeAgeHelp(); return; }
     if (pendingDeleteId) { ev.preventDefault(); closeConfirm(); }
     else if (el('sheet').classList.contains('show')) { ev.preventDefault(); showSheet(false); }
     return;
@@ -4811,9 +5024,17 @@ el('compactBtn').onclick = function () {
   this.setAttribute('aria-expanded', !compact);
 };
 el('openBtn').onclick = el('calendarSettingsBtn').onclick = function () { showSheet(true); };
+el('ageBackBtn').onclick = ageGoBack;
+el('ageHomeBtn').onclick = ageGoHome;
+el('ageHelpBtn').onclick = openAgeHelp;
+el('ageHelpClose').onclick = closeAgeHelp;
+el('ageHelpDone').onclick = closeAgeHelp;
+el('ageVoiceBtn').onclick = toggleVoiceRecognition;
 el('closeBtn').onclick = el('shade').onclick = el('xBtn').onclick = function () { showSheet(false); };
 
 el('openBtn').innerHTML = icon('gear');
+el('ageVoiceBtn').innerHTML = icon('mic') + '<span>Голос</span>';
+el('ageHelpClose').innerHTML = icon('stop');
 el('calendarSettingsBtn').innerHTML = icon('gear');
 el('xBtn').innerHTML = icon('stop');
 el('confirmX').innerHTML = icon('stop');
@@ -4912,6 +5133,22 @@ function toast(msg, duration) {
   var delay = typeof duration === 'number' ? duration : 2000;
   toastTimer = setTimeout(function () { el('toast').hidden = true; }, delay);
 }
+function toastWithAction(msg, actionLabel, action) {
+  var box = el('toast');
+  box.innerHTML = '';
+  var text = document.createElement('span');
+  text.textContent = msg;
+  box.appendChild(text);
+  var button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'toast-action';
+  button.textContent = actionLabel;
+  button.onclick = function () { box.hidden = true; clearTimeout(toastTimer); action(); };
+  box.appendChild(button);
+  box.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { box.hidden = true; }, 6000);
+}
 function checkStreamUrl(url) {
   if (!url) return 'Введите ссылку на поток';
   var parsed;
@@ -4921,6 +5158,19 @@ function checkStreamUrl(url) {
   if (parsed.protocol === 'http:' && location.protocol === 'https:') return 'HTTP-поток заблокирован на защищённой странице';
   return '';
 }
+function updateCustomForm() {
+  var name = el('cName').value.trim(), url = el('cUrl').value.trim();
+  var error = checkStreamUrl(url);
+  var hint = el('customFormHint');
+  if (!name && !url) hint.textContent = 'Введите название и ссылку на поток';
+  else if (!name) hint.textContent = 'Введите название станции';
+  else if (error) hint.textContent = error;
+  else hint.textContent = 'Можно добавить волну';
+  el('addBtn').disabled = !name || !!error;
+}
+el('cName').addEventListener('input', updateCustomForm);
+el('cUrl').addEventListener('input', updateCustomForm);
+updateCustomForm();
 el('addBtn').onclick = function () {
   var name = el('cName').value.trim(), url = el('cUrl').value.trim();
   if (!name) { toast('Введите название'); return; }
@@ -4934,6 +5184,7 @@ el('addBtn').onclick = function () {
     return;
   }
   el('cName').value = el('cUrl').value = '';
+  updateCustomForm();
   stationsDirty = true;
   renderSettings();
   updateUI();
@@ -4963,6 +5214,7 @@ el('saveVkTokenBtn').onclick = function () {
 };
 
 window.addEventListener('resize', function () { startFx(true); });
+initVoiceRecognition();
 showVolume();
 renderSettings();
 updateUI();
